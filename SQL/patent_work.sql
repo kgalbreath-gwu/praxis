@@ -7,8 +7,7 @@ WHERE	p.basic_patent_id = cpc.patent_id
 */
 
 SELECT	*
-FROM	ALTER TABLE stage_patents
- ADD process_steps TEXT;
+FROM	stage_patents
 WHERE	cpc_codes IS NOT NULL
 		AND jurisdiction = 'US'
 LIMIT 100
@@ -216,7 +215,8 @@ WHERE	jurisdiction = 'US'
 			metrics = 'Y'
 		)
 		AND short_abstract_length = 'N'
-		AND claims > 10
+		AND claims > 10;
+
 
 
 
