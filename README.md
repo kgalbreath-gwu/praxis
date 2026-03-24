@@ -99,3 +99,44 @@ Batch-level hallucination rates are computed across all documents in a run.
 
 1. Run Experiment
 	* python experiments/harness.py 
+
+## Batch Experiments
+	* Multi-document batches (e.g., 5, 20, 50 patents)
+	* Random sampling with seed tracking
+	* Stored batch metadata for reproducibility
+
+## Outputs
+	* Induced ontology (JSON / graph format)
+	* Evaluation metrics (F1, hallucination rate, etc.)
+	* Experiment metadata (model, parameters, dataset, seed)
+
+## Key Design Decisions
+	* PostgreSQL for experiment tracking and reproducibility
+	* Hybrid storage (database + JSON artifacts)
+	* Modular LLM abstraction layer for model comparison
+	* Batch-aware evaluation pipeline
+
+## Future Work
+	* Paragraph-aware semantic chunking (vs fixed windows)
+	* Ontology alignment scoring against expert-defined schemas
+	* Knowledge graph integration (Neo4j / RDF)
+	* Cross-domain generalization experiments
+	* Fine-tuning strategies for domain adaptation
+
+## Contributions
+
+This is an academic research project; collaboration and feedback are welcome.
+
+## Author
+
+Kevin Galbreath  
+Doctor of Engineering (AI/ML) Candidate  
+George Washington University  
+
+## License
+
+For academic and research use. Licensing TBD.
+
+## Notes
+
+This repository is under active development as part of ongoing doctoral research. Experimental results and structure may evolve.
