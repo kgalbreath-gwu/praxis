@@ -41,30 +41,8 @@ Evaluation Metrics
 	•	Hallucination Rate
 
 ## Project Structure
-.
-├── app/
-│   ├── llm/                 # LLM interfaces and prompt engineering
-│   ├── ontology/           # Ontology construction and normalization
-│   ├── evaluation/         # Metrics and scoring logic
-│   └── utils/              # Helper utilities
-│
-├── data/
-│   ├── patents/            # Patent corpus (primary dataset)
-│   ├── standards/          # SEMI and related standards
-│   └── papers/             # Conference publications
-│
-├── db/
-│   ├── schema.sql          # Experiment tracking schema
-│   └── migrations/
-│
-├── experiments/
-│   ├── harness.py          # Experiment runner
-│   └── configs/            # Configurations (models, prompts, batches)
-│
-├── notebooks/              # Analysis and exploration
-├── tests/
-├── requirements.txt
-└── README.md
+
+![Project Structure Diagram](Images/project_structure.png)
 
 ## Data Sources
 
