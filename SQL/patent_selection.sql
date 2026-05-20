@@ -27,3 +27,15 @@ WHERE   jurisdiction = 'US'
         AND grant_date >= '2020-01-01'
         AND grant_date < '2025-01-01'
         AND process_steps = 'Y';
+
+SELECT  COUNT(*)
+FROM    patents p
+        INNER JOIN patent_relevance_scores r
+            ON p.patent_id = r.patent_id
+WHERE   p.jurisdiction = 'US'
+        AND p.short_abstract_length = 'N'
+        AND p.claims > 10
+        AND r.total_relevance_score > 50
+        AND p.grant_date >= '2025-01-01'
+        AND p.grant_date < '2026-01-01';
+
