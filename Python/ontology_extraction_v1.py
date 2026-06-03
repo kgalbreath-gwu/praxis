@@ -243,7 +243,7 @@ EXPERIMENT_NAME = "exp4_single_doc_ontology_extraction_multiple_patents"
 EXPERIMENT_DESCRIPTION = "Single-document ontology extraction from semiconductor patents scored against gold standard."
 
 PATENT_DATA_ROOT = Path(os.environ["PATENT_DATA_ROOT"])
-OUTPUT_ROOT = Path(os.environ["OUTPUT_ROOT"])
+OUTPUT_ROOT = Path(os.environ["EXPERIMENT_OUTPUT_ROOT"])
 
 client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 

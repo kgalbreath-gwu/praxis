@@ -319,18 +319,31 @@ def score_entities(
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]], Set[str], Set[str]]:
     gold_ids = set(gold_entities.keys())
     predicted_ids: Set[str] = set()
+    unresolved_terms: Set[str] = set()
     rows: List[Dict[str, Any]] = []
 
     for i, ent in enumerate(llm_entities, start=1):
-        raw_name = ent.get("entity_id") or ent.get("id") or ent.get("preferred_name") or ent.get("name") or ent.get("term")
+        raw_name = (
+            ent.get("entity_id")
+            or ent.get("id")
+            or ent.get("preferred_name")
+            or ent.get("name")
+            or ent.get("term")
+        )
+
+        normalized_raw = normalize_text(raw_name)
         resolved = resolve_entity(raw_name, entity_lookup)
         matched = resolved in gold_ids if resolved else False
-        if matched and resolved:
+
+        if resolved:
             predicted_ids.add(resolved)
+        elif normalized_raw:
+            unresolved_terms.add(normalized_raw)
 
         rows.append({
             "llm_row": i,
             "raw_entity": raw_name,
+            "normalized_raw_entity": normalized_raw,
             "predicted_class_id": ent.get("class_id", ent.get("primary_class_id", "")),
             "matched": matched,
             "matched_entity_id": resolved or "",
@@ -340,7 +353,7 @@ def score_entities(
         })
 
     tp = len(predicted_ids & gold_ids)
-    fp = len(predicted_ids - gold_ids) + sum(1 for r in rows if not r["matched"])
+    fp = len(predicted_ids - gold_ids) + len(unresolved_terms)
     fn = len(gold_ids - predicted_ids)
 
     metrics = {
@@ -350,7 +363,9 @@ def score_entities(
         **prf(tp, fp, fn),
         "gold_entity_count": len(gold_ids),
         "predicted_entity_count": len(llm_entities),
-        "unique_matched_entity_count": len(predicted_ids),
+        "unique_resolved_predicted_entity_count": len(predicted_ids),
+        "unique_unresolved_entity_count": len(unresolved_terms),
+        "unique_matched_entity_count": len(predicted_ids & gold_ids),
     }
 
     return metrics, rows, predicted_ids, gold_ids
@@ -470,6 +485,7 @@ def run_score(gold_dir: Path, llm_output: Path, out_dir: Path) -> Dict[str, Any]
         [
             "llm_row",
             "raw_entity",
+            "normalized_raw_entity",
             "predicted_class_id",
             "matched",
             "matched_entity_id",
