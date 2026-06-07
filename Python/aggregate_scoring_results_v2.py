@@ -151,6 +151,7 @@ def aggregate(experiment_root: Path, gold_dir: Path, out_dir: Path) -> Dict[str,
 
     run_rows: List[Dict[str, Any]] = []
     hallucination_rows: List[Dict[str, Any]] = []
+    triple_match_rows: List[Dict[str, Any]] = []
 
     matched_entity_counter: Counter[str] = Counter()
     matched_triple_counter: Counter[Tuple[str, str, str]] = Counter()
@@ -219,7 +220,43 @@ def aggregate(experiment_root: Path, gold_dir: Path, out_dir: Path) -> Dict[str,
             sid = row.get("resolved_subject_id", "").strip()
             rid = row.get("resolved_relation_id", "").strip()
             oid = row.get("resolved_object_id", "").strip()
-            if is_true(row.get("matched")) and sid and rid and oid:
+
+            raw_subject = row.get("raw_subject", "").strip()
+            raw_relation = row.get("raw_relation", "").strip()
+            raw_object = row.get("raw_object", "").strip()
+
+            resolved_complete = is_true(row.get("resolved_complete"))
+            matched = is_true(row.get("matched"))
+
+            # Add every row to aggregate triple match rollup
+            triple_match_rows.append({
+                "run_label": run_dir.name,
+                "patent_id": patent_id,
+                "llm_row": row.get("llm_row", ""),
+                "raw_subject": raw_subject,
+                "raw_relation": raw_relation,
+                "raw_object": raw_object,
+                "resolved_subject_id": sid,
+                "resolved_relation_id": rid,
+                "resolved_object_id": oid,
+                "resolved_complete": resolved_complete,
+                "matched": matched,
+                "failure_reason": (
+                    "matched"
+                    if matched
+                    else "unresolved_subject"
+                    if not sid
+                    else "unresolved_relation"
+                    if not rid
+                    else "unresolved_object"
+                    if not oid
+                    else "resolved_but_not_in_gold"
+                ),
+                "evidence_text": row.get("evidence_text", ""),
+                "source_doc": row.get("source_doc", ""),
+            })
+
+            if matched and sid and rid and oid:
                 key = (sid, rid, oid)
                 matched_triple_counter[key] += 1
                 matched_relation_counter[rid] += 1
@@ -316,6 +353,23 @@ def aggregate(experiment_root: Path, gold_dir: Path, out_dir: Path) -> Dict[str,
                 "runs_scored": len(run_rows),
             })
 
+    write_csv(out_dir / "triple_matches_rollup.csv", triple_match_rows, [
+        "run_label",
+        "patent_id",
+        "llm_row",
+        "raw_subject",
+        "raw_relation",
+        "raw_object",
+        "resolved_subject_id",
+        "resolved_relation_id",
+        "resolved_object_id",
+        "resolved_complete",
+        "matched",
+        "failure_reason",
+        "evidence_text",
+        "source_doc",
+    ])
+    
     unmatched_gold_triple_rows = []
     for key, gold in gold_triples.items():
         if matched_triple_counter.get(key, 0) == 0:
