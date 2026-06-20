@@ -63,7 +63,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
-
 # -----------------------------
 # Utility functions
 # -----------------------------
@@ -439,7 +438,7 @@ def score_triples(
     return metrics, rows, hallucinations
 
 
-def run_score(gold_dir: Path, llm_output: Path, out_dir: Path) -> Dict[str, Any]:
+def run_score(gold_dir: Path, llm_output: Path, out_dir: Path, ontology_version: str) -> Dict[str, Any]:
     gold_entities = load_gold_entities(gold_dir)
     gold_triples = load_gold_triples(gold_dir)
     norm_dict = load_normalization_dictionary(gold_dir)
@@ -460,6 +459,7 @@ def run_score(gold_dir: Path, llm_output: Path, out_dir: Path) -> Dict[str, Any]
 
     summary = {
         "gold_dir": str(gold_dir),
+        "ontology_version": ontology_version,
         "llm_output": str(llm_output),
         "entity_metrics": entity_metrics,
         "triple_metrics": triple_metrics,
@@ -540,10 +540,12 @@ def main() -> None:
     parser.add_argument("--gold-dir", required=True, help="Directory containing gold standard CSV/YAML files.")
     parser.add_argument("--llm-output", required=True, help="Path to LLM output JSON.")
     parser.add_argument("--out-dir", required=True, help="Directory to write scoring results.")
+    parser.add_argument("--ontology-version", required=True, help="Version of the ontology to use.")
     args = parser.parse_args()
 
     summary = run_score(
         gold_dir=Path(args.gold_dir),
+        ontology_version=args.ontology_version,
         llm_output=Path(args.llm_output),
         out_dir=Path(args.out_dir),
     )

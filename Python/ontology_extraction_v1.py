@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+from dotenv import load_dotenv
 import psycopg
 from psycopg import rows
 from openai import OpenAI
@@ -14,16 +15,27 @@ from openai import OpenAI
 import random
 import hashlib
 
-from dotenv import load_dotenv
+import argparse
 
-load_dotenv()
-
-SAMPLE_SEED = int(os.getenv("SAMPLE_SEED", 42))
-SAMPLE_SIZE = int(os.getenv("SAMPLE_SIZE", 20))
+from config import PROJECT_ROOT
+load_dotenv(PROJECT_ROOT / ".env")
 
 # =========================================================
 # HELPERS
 # =========================================================
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run ontology extraction over sampled patent JSON files."
+    )
+
+    parser.add_argument("--sample-size", type=int, default=int(os.getenv("SAMPLE_SIZE", 20)))
+    parser.add_argument("--sample-seed", type=int, default=int(os.getenv("SAMPLE_SEED", 42)))
+    parser.add_argument("--claims-to-use", type=int, default=int(os.getenv("CLAIMS_TO_USE", 2)))
+    parser.add_argument("--chunks-to-use", type=int, default=int(os.getenv("CHUNKS_TO_USE", 2)))
+    parser.add_argument("--max-output-tokens", type=int, default=int(os.getenv("MAX_OUTPUT_TOKENS", 1200)))
+
+    return parser.parse_args()
 
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -237,6 +249,14 @@ MODEL = os.getenv("OPENAI_MODEL")
 PROMPT_VERSION = "v3_ontology_extraction"
 PIPELINE_VERSION = "v3_ontology_scoring"
 
+ARGS = parse_args()
+
+SAMPLE_SEED = ARGS.sample_seed
+SAMPLE_SIZE = ARGS.sample_size
+CLAIMS_TO_USE = ARGS.claims_to_use
+CHUNKS_TO_USE = ARGS.chunks_to_use
+MAX_OUTPUT_TOKENS = ARGS.max_output_tokens
+
 DB_CONN_STR = os.environ["DB_CONN_STR"]
 
 EXPERIMENT_NAME = "exp4_single_doc_ontology_extraction_multiple_patents"
@@ -253,14 +273,8 @@ print("Selected patents:")
 for p in TEST_PATENTS:
     print(f"  {p}")
 
-
-CLAIMS_TO_USE = int(os.getenv("CLAIMS_TO_USE", 2))
-CHUNKS_TO_USE = int(os.getenv("CHUNKS_TO_USE", 2))
-
 DESCRIPTION_CHUNK_SIZE = 3000
 DESCRIPTION_CHUNK_OVERLAP = 250
-
-MAX_OUTPUT_TOKENS = int(os.getenv("MAX_OUTPUT_TOKENS", 1200))
 
 # =========================================================
 # PROMPT

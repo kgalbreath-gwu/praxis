@@ -144,7 +144,7 @@ def is_true(value: Any) -> bool:
     return str(value).strip().lower() in {"true", "1", "yes", "y"}
 
 
-def aggregate(experiment_root: Path, gold_dir: Path, out_dir: Path) -> Dict[str, Any]:
+def aggregate(experiment_root: Path, gold_dir: Path, out_dir: Path, ontology_version: str) -> Dict[str, Any]:
     gold_entities = load_gold_entities(gold_dir)
     gold_triples = load_gold_triples(gold_dir)
     scoring_paths = discover_scoring_summaries(experiment_root)
@@ -179,6 +179,7 @@ def aggregate(experiment_root: Path, gold_dir: Path, out_dir: Path) -> Dict[str,
 
         run_rows.append({
             "run_label": run_dir.name,
+            "ontology_version": ontology_version,
             "patent_id": patent_id,
             "llm_output": summary.get("llm_output", ""),
             "entity_precision": entity.get("precision", 0),
@@ -402,6 +403,7 @@ def aggregate(experiment_root: Path, gold_dir: Path, out_dir: Path) -> Dict[str,
     aggregate_summary = {
         "experiment_root": str(experiment_root),
         "gold_dir": str(gold_dir),
+        "ontology_version": ontology_version,
         "runs_scored": len(run_rows),
         "totals": totals,
         "aggregate_metrics": aggregate_metrics,
@@ -426,7 +428,7 @@ def aggregate(experiment_root: Path, gold_dir: Path, out_dir: Path) -> Dict[str,
     write_csv(out_dir / "aggregate_metrics.csv", summary_rows, ["metric", "count", "mean", "median", "min", "max", "std"])
 
     write_csv(out_dir / "run_metrics.csv", run_rows, [
-        "run_label", "patent_id", "llm_output",
+        "run_label", "ontology_version", "patent_id", "llm_output",
         "entity_precision", "entity_recall", "entity_f1", "entity_tp", "entity_fp", "entity_fn",
         "gold_entity_count", "predicted_entity_count", "unique_resolved_predicted_entity_count", "unique_unresolved_entity_count",
         "triple_precision", "triple_recall", "triple_f1", "triple_tp", "triple_fp", "triple_fn",
@@ -468,9 +470,10 @@ def main() -> None:
     parser.add_argument("--experiment-root", required=True, help="Experiment root containing per-run folders.")
     parser.add_argument("--gold-dir", required=True, help="Gold standard root containing entities.csv and triples.csv.")
     parser.add_argument("--out-dir", required=True, help="Directory for aggregate outputs.")
+    parser.add_argument("--ontology-version", required=True, help="Version of the ontology to use.")
     args = parser.parse_args()
 
-    summary = aggregate(Path(args.experiment_root), Path(args.gold_dir), Path(args.out_dir))
+    summary = aggregate(Path(args.experiment_root), Path(args.gold_dir), Path(args.out_dir), args.ontology_version)
 
     print(json.dumps({
         "runs_scored": summary["runs_scored"],

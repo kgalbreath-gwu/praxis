@@ -1,4 +1,5 @@
 from pathlib import Path
+import shutil
 import subprocess
 import json
 import sys
@@ -16,10 +17,16 @@ BATCH_ROOT = (
 BATCH_ROOT.mkdir(parents=True, exist_ok=True)
 
 ONTOLOGY_SCRIPT = Path("/home/kevin/repos/praxis/Python/ontology_extraction_v1.py")
-GOLD_DIR = Path("/home/kevin/gx10_share/praxis/gold_standard_v0_1")
+ONTOLOGY_VERSION = "gold_standard_v0_3"
+GOLD_DIR = Path("/home/kevin/gx10_share/praxis/gold_standard_v0_3")
 SCORER_SCRIPT = Path("/home/kevin/repos/praxis/Python/score_ontology_output.py")
 AGGREGATOR_SCRIPT = Path("/home/kevin/repos/praxis/Python/aggregate_scoring_results_v2.py")
 AGGREGATE_OUT_DIR = BATCH_ROOT / "aggregate"
+
+shutil.copytree(
+    GOLD_DIR,
+    BATCH_ROOT / "ontology_snapshot"
+)
 
 # 1. Run extraction
 env = os.environ.copy()
@@ -30,7 +37,12 @@ print("Running ontology extraction...")
 subprocess.run(
     [
         sys.executable,
-        str(ONTOLOGY_SCRIPT)
+        str(ONTOLOGY_SCRIPT),
+        "--sample-size", "20",
+        "--sample-seed", "42",
+        "--claims-to-use", "2",
+        "--chunks-to-use", "2",
+        "--max-output-tokens", "1200"
     ],
     check=True,
     cwd=ONTOLOGY_SCRIPT.parent,
@@ -53,6 +65,7 @@ for ontology_output in BATCH_ROOT.glob("*/ontology_output.json"):
             "--gold-dir", str(GOLD_DIR),
             "--llm-output", str(ontology_output),
             "--out-dir", str(score_dir),
+            "--ontology-version", ONTOLOGY_VERSION
         ],
         check=True
     )
@@ -71,6 +84,7 @@ subprocess.run(
         "--experiment-root", str(BATCH_ROOT),
         "--gold-dir", str(GOLD_DIR),
         "--out-dir", str(AGGREGATE_OUT_DIR),
+        "--ontology-version", ONTOLOGY_VERSION
     ],
     check=True
 )
