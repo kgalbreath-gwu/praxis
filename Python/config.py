@@ -22,8 +22,8 @@ DB_CONN_STR = os.getenv("DB_CONN_STR")
 # GOLD STANDARD
 # =====================================================
 
-GOLD_ROOT = DATA_ROOT / "gold_standard_v0_3"
-ONTOLOGY_VERSION = "gold_standard_v0_3"
+GOLD_ROOT = DATA_ROOT / "gold_standard_v0_4"
+ONTOLOGY_VERSION = "gold_standard_v0_4"
 
 ENTITIES_FILE = GOLD_ROOT / "entities.csv"
 RELATIONS_FILE = GOLD_ROOT / "relations.yaml"
@@ -50,6 +50,14 @@ EXP4_ROOT = (
     EXPERIMENT_ROOT /
     "exp4_single_doc_ontology_extraction_multiple_patents"
 )
+
+# =====================================================
+# PROMPTS
+# =====================================================
+
+PROMPTS_ROOT = PROJECT_ROOT / "Prompts"
+
+ONTOLOGY_PROMPTS_ROOT = PROMPTS_ROOT / "ontology_extraction"
 
 # =====================================================
 # OPENAI

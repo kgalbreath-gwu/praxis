@@ -6,7 +6,10 @@ import sys
 import os
 from datetime import datetime
 
-EXPERIMENT_ROOT = Path("/home/kevin/gx10_share/praxis/data/experiments/exp4_single_doc_ontology_extraction_multiple_patents")
+EXPERIMENTS_ROOT = Path("/home/kevin/gx10_share/praxis/data/experiments")
+
+EXPERIMENT_NAME = "exp5_frozen_v0_4_sampling_stability/seed43"
+EXPERIMENT_ROOT = EXPERIMENTS_ROOT / EXPERIMENT_NAME
 
 RUN_TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 
@@ -16,12 +19,19 @@ BATCH_ROOT = (
 
 BATCH_ROOT.mkdir(parents=True, exist_ok=True)
 
-ONTOLOGY_SCRIPT = Path("/home/kevin/repos/praxis/Python/ontology_extraction_v1.py")
-ONTOLOGY_VERSION = "gold_standard_v0_3"
-GOLD_DIR = Path("/home/kevin/gx10_share/praxis/gold_standard_v0_3")
+ONTOLOGY_SCRIPT = Path("/home/kevin/repos/praxis/Python/ontology_extraction_v2.py")
+ONTOLOGY_VERSION = "gold_standard_v0_4"
+GOLD_DIR = Path("/home/kevin/gx10_share/praxis/gold_standard_v0_4")
 SCORER_SCRIPT = Path("/home/kevin/repos/praxis/Python/score_ontology_output.py")
 AGGREGATOR_SCRIPT = Path("/home/kevin/repos/praxis/Python/aggregate_scoring_results_v2.py")
 AGGREGATE_OUT_DIR = BATCH_ROOT / "aggregate"
+
+SAMPLE_SIZE = 20
+SAMPLE_SEED = 43
+CLAIMS_TO_USE = 2
+CHUNKS_TO_USE = 2
+MAX_OUTPUT_TOKENS = 1200
+PROMPT_VERSION = "v4_relation_guided"
 
 shutil.copytree(
     GOLD_DIR,
@@ -38,11 +48,13 @@ subprocess.run(
     [
         sys.executable,
         str(ONTOLOGY_SCRIPT),
-        "--sample-size", "20",
-        "--sample-seed", "42",
-        "--claims-to-use", "2",
-        "--chunks-to-use", "2",
-        "--max-output-tokens", "1200"
+        "--sample-size", str(SAMPLE_SIZE),
+        "--sample-seed", str(SAMPLE_SEED),
+        "--claims-to-use", str(CLAIMS_TO_USE),
+        "--chunks-to-use", str(CHUNKS_TO_USE),
+        "--max-output-tokens", str(MAX_OUTPUT_TOKENS),
+        "--prompt-version", str(PROMPT_VERSION),
+        "--experiment-name", str(EXPERIMENT_NAME)
     ],
     check=True,
     cwd=ONTOLOGY_SCRIPT.parent,
