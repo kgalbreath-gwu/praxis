@@ -8,7 +8,7 @@ from datetime import datetime
 
 EXPERIMENTS_ROOT = Path("/home/kevin/gx10_share/praxis/data/experiments")
 
-EXPERIMENT_NAME = "exp5_frozen_v0_4_sampling_stability/seed43"
+EXPERIMENT_NAME = "exp6_frozen_v0_4_sampling_size_stability/seed42"
 EXPERIMENT_ROOT = EXPERIMENTS_ROOT / EXPERIMENT_NAME
 
 RUN_TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -26,8 +26,8 @@ SCORER_SCRIPT = Path("/home/kevin/repos/praxis/Python/score_ontology_output.py")
 AGGREGATOR_SCRIPT = Path("/home/kevin/repos/praxis/Python/aggregate_scoring_results_v2.py")
 AGGREGATE_OUT_DIR = BATCH_ROOT / "aggregate"
 
-SAMPLE_SIZE = 20
-SAMPLE_SEED = 43
+SAMPLE_SIZE = 50
+SAMPLE_SEED = 42
 CLAIMS_TO_USE = 2
 CHUNKS_TO_USE = 2
 MAX_OUTPUT_TOKENS = 1200
