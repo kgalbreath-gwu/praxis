@@ -22,7 +22,7 @@ DB_CONN_STR = os.getenv("DB_CONN_STR")
 # GOLD STANDARD
 # =====================================================
 
-GOLD_ROOT = DATA_ROOT / "gold_standard_v0_4"
+GOLD_ROOT = PROJECT_ROOT / "gold_standard" / "gold_standard_v0_4"
 ONTOLOGY_VERSION = "gold_standard_v0_4"
 
 ENTITIES_FILE = GOLD_ROOT / "entities.csv"
