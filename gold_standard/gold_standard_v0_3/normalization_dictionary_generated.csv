@@ -1,0 +1,528 @@
+alias,canonical_name,canonical_entity_id,notes
+equipment,Equipment,ENT_0001,case normalization
+equipments,Equipment,ENT_0001,plural normalization
+host,Host,ENT_0002,case normalization
+hosts,Host,ENT_0002,plural normalization
+alarm,Alarm,ENT_0003,case normalization
+alarms,Alarm,ENT_0003,plural normalization
+event,Event,ENT_0004,case normalization
+events,Event,ENT_0004,plural normalization
+state,State,ENT_0005,case normalization
+states,State,ENT_0005,plural normalization
+message,Message,ENT_0006,case normalization
+messages,Message,ENT_0006,plural normalization
+session,Session,ENT_0007,case normalization
+sessions,Session,ENT_0007,plural normalization
+recipe,Recipe,ENT_0008,case normalization
+recipes,Recipe,ENT_0008,plural normalization
+statusvariable,StatusVariable,ENT_0009,case normalization
+status variable,StatusVariable,ENT_0009,camel case split
+statusvariables,StatusVariable,ENT_0009,plural normalization
+status variables,StatusVariable,ENT_0009,camel case split plural
+status_variable,StatusVariable,ENT_0009,underscore variant
+module,Module,ENT_0010,case normalization
+modules,Module,ENT_0010,plural normalization
+subsystem,Subsystem,ENT_0011,case normalization
+subsystems,Subsystem,ENT_0011,plural normalization
+sensor,Sensor,ENT_0012,case normalization
+sensors,Sensor,ENT_0012,plural normalization
+processtool,ProcessTool,ENT_0013,case normalization
+process tool,ProcessTool,ENT_0013,camel case split
+processtools,ProcessTool,ENT_0013,plural normalization
+process tools,ProcessTool,ENT_0013,camel case split plural
+process_tool,ProcessTool,ENT_0013,underscore variant
+inspectiontool,InspectionTool,ENT_0014,case normalization
+inspection tool,InspectionTool,ENT_0014,camel case split
+inspectiontools,InspectionTool,ENT_0014,plural normalization
+inspection tools,InspectionTool,ENT_0014,camel case split plural
+inspection_tool,InspectionTool,ENT_0014,underscore variant
+metrologytool,MetrologyTool,ENT_0015,case normalization
+metrology tool,MetrologyTool,ENT_0015,camel case split
+metrologytools,MetrologyTool,ENT_0015,plural normalization
+metrology tools,MetrologyTool,ENT_0015,camel case split plural
+metrology_tool,MetrologyTool,ENT_0015,underscore variant
+chamber,Chamber,ENT_0016,case normalization
+chambers,Chamber,ENT_0016,plural normalization
+lithography,Lithography,ENT_0017,case normalization
+lithographys,Lithography,ENT_0017,plural normalization
+etching,Etching,ENT_0018,case normalization
+etchings,Etching,ENT_0018,plural normalization
+deposition,Deposition,ENT_0019,case normalization
+depositions,Deposition,ENT_0019,plural normalization
+oxidation,Oxidation,ENT_0020,case normalization
+oxidations,Oxidation,ENT_0020,plural normalization
+implantation,Implantation,ENT_0021,case normalization
+implantations,Implantation,ENT_0021,plural normalization
+cleaning,Cleaning,ENT_0022,case normalization
+cleanings,Cleaning,ENT_0022,plural normalization
+cmp,CMP,ENT_0023,case normalization
+c m p,CMP,ENT_0023,camel case split
+cmps,CMP,ENT_0023,plural normalization
+c m ps,CMP,ENT_0023,camel case split plural
+c_m_p,CMP,ENT_0023,underscore variant
+waferbonding,WaferBonding,ENT_0024,case normalization
+wafer bonding,WaferBonding,ENT_0024,camel case split
+waferbondings,WaferBonding,ENT_0024,plural normalization
+wafer bondings,WaferBonding,ENT_0024,camel case split plural
+wafer_bonding,WaferBonding,ENT_0024,underscore variant
+inspectionprocess,InspectionProcess,ENT_0025,case normalization
+inspection process,InspectionProcess,ENT_0025,camel case split
+inspectionprocesses,InspectionProcess,ENT_0025,plural normalization
+inspection processes,InspectionProcess,ENT_0025,camel case split plural
+inspection_process,InspectionProcess,ENT_0025,underscore variant
+silicon,Silicon,ENT_0026,case normalization
+silicons,Silicon,ENT_0026,plural normalization
+oxide,Oxide,ENT_0027,case normalization
+oxides,Oxide,ENT_0027,plural normalization
+nitride,Nitride,ENT_0028,case normalization
+nitrides,Nitride,ENT_0028,plural normalization
+polysilicon,Polysilicon,ENT_0029,case normalization
+polysilicons,Polysilicon,ENT_0029,plural normalization
+photoresist,Photoresist,ENT_0030,case normalization
+photoresists,Photoresist,ENT_0030,plural normalization
+copper,Copper,ENT_0031,case normalization
+coppers,Copper,ENT_0031,plural normalization
+slurry,Slurry,ENT_0032,case normalization
+slurrys,Slurry,ENT_0032,plural normalization
+gas,Gas,ENT_0033,case normalization
+gases,Gas,ENT_0033,plural normalization
+wafer,Wafer,ENT_0034,case normalization
+wafers,Wafer,ENT_0034,plural normalization
+die,Die,ENT_0035,case normalization
+dice,Die,ENT_0035,plural normalization
+layer,Layer,ENT_0036,case normalization
+layers,Layer,ENT_0036,plural normalization
+pattern,Pattern,ENT_0037,case normalization
+patterns,Pattern,ENT_0037,plural normalization
+interconnect,Interconnect,ENT_0038,case normalization
+interconnects,Interconnect,ENT_0038,plural normalization
+package,Package,ENT_0039,case normalization
+packages,Package,ENT_0039,plural normalization
+particledefect,ParticleDefect,ENT_0040,case normalization
+particle defect,ParticleDefect,ENT_0040,camel case split
+particledefects,ParticleDefect,ENT_0040,plural normalization
+particle defects,ParticleDefect,ENT_0040,camel case split plural
+particle_defect,ParticleDefect,ENT_0040,underscore variant
+patterndefect,PatternDefect,ENT_0041,case normalization
+pattern defect,PatternDefect,ENT_0041,camel case split
+patterndefects,PatternDefect,ENT_0041,plural normalization
+pattern defects,PatternDefect,ENT_0041,camel case split plural
+pattern_defect,PatternDefect,ENT_0041,underscore variant
+surfacedefect,SurfaceDefect,ENT_0042,case normalization
+surface defect,SurfaceDefect,ENT_0042,camel case split
+surfacedefects,SurfaceDefect,ENT_0042,plural normalization
+surface defects,SurfaceDefect,ENT_0042,camel case split plural
+surface_defect,SurfaceDefect,ENT_0042,underscore variant
+structuraldefect,StructuralDefect,ENT_0043,case normalization
+structural defect,StructuralDefect,ENT_0043,camel case split
+structuraldefects,StructuralDefect,ENT_0043,plural normalization
+structural defects,StructuralDefect,ENT_0043,camel case split plural
+structural_defect,StructuralDefect,ENT_0043,underscore variant
+electricaldefect,ElectricalDefect,ENT_0044,case normalization
+electrical defect,ElectricalDefect,ENT_0044,camel case split
+electricaldefects,ElectricalDefect,ENT_0044,plural normalization
+electrical defects,ElectricalDefect,ENT_0044,camel case split plural
+electrical_defect,ElectricalDefect,ENT_0044,underscore variant
+contaminationdefect,ContaminationDefect,ENT_0045,case normalization
+contamination defect,ContaminationDefect,ENT_0045,camel case split
+contaminationdefects,ContaminationDefect,ENT_0045,plural normalization
+contamination defects,ContaminationDefect,ENT_0045,camel case split plural
+contamination_defect,ContaminationDefect,ENT_0045,underscore variant
+measurementerror,MeasurementError,ENT_0046,case normalization
+measurement error,MeasurementError,ENT_0046,camel case split
+measurementerrors,MeasurementError,ENT_0046,plural normalization
+measurement errors,MeasurementError,ENT_0046,camel case split plural
+measurement_error,MeasurementError,ENT_0046,underscore variant
+stiction,Stiction,ENT_0047,case normalization
+stictions,Stiction,ENT_0047,plural normalization
+stringer,Stringer,ENT_0048,case normalization
+stringers,Stringer,ENT_0048,plural normalization
+undercut,Undercut,ENT_0049,case normalization
+undercuts,Undercut,ENT_0049,plural normalization
+misalignment,Misalignment,ENT_0050,case normalization
+misalignments,Misalignment,ENT_0050,plural normalization
+keyhole,Keyhole,ENT_0051,case normalization
+keyholes,Keyhole,ENT_0051,plural normalization
+cracking,Cracking,ENT_0052,case normalization
+crackings,Cracking,ENT_0052,plural normalization
+delamination,Delamination,ENT_0053,case normalization
+delaminations,Delamination,ENT_0053,plural normalization
+residue,Residue,ENT_0054,case normalization
+residues,Residue,ENT_0054,plural normalization
+criticaldimension,CriticalDimension,ENT_0055,case normalization
+critical dimension,CriticalDimension,ENT_0055,camel case split
+criticaldimensions,CriticalDimension,ENT_0055,plural normalization
+critical dimensions,CriticalDimension,ENT_0055,camel case split plural
+critical_dimension,CriticalDimension,ENT_0055,underscore variant
+overlay,Overlay,ENT_0056,case normalization
+overlays,Overlay,ENT_0056,plural normalization
+thickness,Thickness,ENT_0057,case normalization
+thicknesses,Thickness,ENT_0057,plural normalization
+roughness,Roughness,ENT_0058,case normalization
+roughnesses,Roughness,ENT_0058,plural normalization
+uniformity,Uniformity,ENT_0059,case normalization
+uniformitys,Uniformity,ENT_0059,plural normalization
+yield,Yield,ENT_0060,case normalization
+yields,Yield,ENT_0060,plural normalization
+measurementuncertainty,MeasurementUncertainty,ENT_0061,case normalization
+measurement uncertainty,MeasurementUncertainty,ENT_0061,camel case split
+measurementuncertaintys,MeasurementUncertainty,ENT_0061,plural normalization
+measurement uncertaintys,MeasurementUncertainty,ENT_0061,camel case split plural
+measurement_uncertainty,MeasurementUncertainty,ENT_0061,underscore variant
+temperature,Temperature,ENT_0062,case normalization
+temperatures,Temperature,ENT_0062,plural normalization
+pressure,Pressure,ENT_0063,case normalization
+pressures,Pressure,ENT_0063,plural normalization
+flowrate,FlowRate,ENT_0064,case normalization
+flow rate,FlowRate,ENT_0064,camel case split
+flowrates,FlowRate,ENT_0064,plural normalization
+flow rates,FlowRate,ENT_0064,camel case split plural
+flow_rate,FlowRate,ENT_0064,underscore variant
+rfpower,RFPower,ENT_0065,case normalization
+r f power,RFPower,ENT_0065,camel case split
+rfpowers,RFPower,ENT_0065,plural normalization
+r f powers,RFPower,ENT_0065,camel case split plural
+r_f_power,RFPower,ENT_0065,underscore variant
+time,Time,ENT_0066,case normalization
+times,Time,ENT_0066,plural normalization
+dose,Dose,ENT_0067,case normalization
+doses,Dose,ENT_0067,plural normalization
+processvariation,ProcessVariation,ENT_0068,case normalization
+process variation,ProcessVariation,ENT_0068,camel case split
+processvariations,ProcessVariation,ENT_0068,plural normalization
+process variations,ProcessVariation,ENT_0068,camel case split plural
+process_variation,ProcessVariation,ENT_0068,underscore variant
+particlecontamination,ParticleContamination,ENT_0069,case normalization
+particle contamination,ParticleContamination,ENT_0069,camel case split
+particlecontaminations,ParticleContamination,ENT_0069,plural normalization
+particle contaminations,ParticleContamination,ENT_0069,camel case split plural
+particle_contamination,ParticleContamination,ENT_0069,underscore variant
+toolfault,ToolFault,ENT_0070,case normalization
+tool fault,ToolFault,ENT_0070,camel case split
+toolfaults,ToolFault,ENT_0070,plural normalization
+tool faults,ToolFault,ENT_0070,camel case split plural
+tool_fault,ToolFault,ENT_0070,underscore variant
+materialissue,MaterialIssue,ENT_0071,case normalization
+material issue,MaterialIssue,ENT_0071,camel case split
+materialissues,MaterialIssue,ENT_0071,plural normalization
+material issues,MaterialIssue,ENT_0071,camel case split plural
+material_issue,MaterialIssue,ENT_0071,underscore variant
+measurementissue,MeasurementIssue,ENT_0072,case normalization
+measurement issue,MeasurementIssue,ENT_0072,camel case split
+measurementissues,MeasurementIssue,ENT_0072,plural normalization
+measurement issues,MeasurementIssue,ENT_0072,camel case split plural
+measurement_issue,MeasurementIssue,ENT_0072,underscore variant
+cleanaction,CleanAction,ENT_0073,case normalization
+clean action,CleanAction,ENT_0073,camel case split
+cleanactions,CleanAction,ENT_0073,plural normalization
+clean actions,CleanAction,ENT_0073,camel case split plural
+clean_action,CleanAction,ENT_0073,underscore variant
+rework,Rework,ENT_0074,case normalization
+reworks,Rework,ENT_0074,plural normalization
+adjustparameter,AdjustParameter,ENT_0075,case normalization
+adjust parameter,AdjustParameter,ENT_0075,camel case split
+adjustparameters,AdjustParameter,ENT_0075,plural normalization
+adjust parameters,AdjustParameter,ENT_0075,camel case split plural
+adjust_parameter,AdjustParameter,ENT_0075,underscore variant
+recalibrate,Recalibrate,ENT_0076,case normalization
+recalibrates,Recalibrate,ENT_0076,plural normalization
+preventivemaintenance,PreventiveMaintenance,ENT_0077,case normalization
+preventive maintenance,PreventiveMaintenance,ENT_0077,camel case split
+preventivemaintenances,PreventiveMaintenance,ENT_0077,plural normalization
+preventive maintenances,PreventiveMaintenance,ENT_0077,camel case split plural
+preventive_maintenance,PreventiveMaintenance,ENT_0077,underscore variant
+nanometer,Nanometer,ENT_0078,case normalization
+nanometers,Nanometer,ENT_0078,plural normalization
+torr,Torr,ENT_0079,case normalization
+torrs,Torr,ENT_0079,plural normalization
+celsius,Celsius,ENT_0080,case normalization
+celsiuses,Celsius,ENT_0080,plural normalization
+sem,SEM,ENT_0081,case normalization
+s e m,SEM,ENT_0081,camel case split
+sems,SEM,ENT_0081,plural normalization
+s e ms,SEM,ENT_0081,camel case split plural
+s_e_m,SEM,ENT_0081,underscore variant
+cdsem,CDSEM,ENT_0082,case normalization
+c d s e m,CDSEM,ENT_0082,camel case split
+cdsems,CDSEM,ENT_0082,plural normalization
+c d s e ms,CDSEM,ENT_0082,camel case split plural
+c_d_s_e_m,CDSEM,ENT_0082,underscore variant
+ellipsometer,Ellipsometer,ENT_0083,case normalization
+ellipsometers,Ellipsometer,ENT_0083,plural normalization
+opticalinspector,OpticalInspector,ENT_0084,case normalization
+optical inspector,OpticalInspector,ENT_0084,camel case split
+opticalinspectors,OpticalInspector,ENT_0084,plural normalization
+optical inspectors,OpticalInspector,ENT_0084,camel case split plural
+optical_inspector,OpticalInspector,ENT_0084,underscore variant
+void,Void,ENT_0085,case normalization
+voids,Void,ENT_0085,plural normalization
+bridge,Bridge,ENT_0086,case normalization
+bridges,Bridge,ENT_0086,plural normalization
+opencircuit,OpenCircuit,ENT_0087,case normalization
+open circuit,OpenCircuit,ENT_0087,camel case split
+opencircuits,OpenCircuit,ENT_0087,plural normalization
+open circuits,OpenCircuit,ENT_0087,camel case split plural
+open_circuit,OpenCircuit,ENT_0087,underscore variant
+dishing,Dishing,ENT_0088,case normalization
+dishings,Dishing,ENT_0088,plural normalization
+erosion,Erosion,ENT_0089,case normalization
+erosions,Erosion,ENT_0089,plural normalization
+overlayerror,OverlayError,ENT_0090,case normalization
+overlay error,OverlayError,ENT_0090,camel case split
+overlayerrors,OverlayError,ENT_0090,plural normalization
+overlay errors,OverlayError,ENT_0090,camel case split plural
+overlay_error,OverlayError,ENT_0090,underscore variant
+cdvariation,CDVariation,ENT_0091,case normalization
+c d variation,CDVariation,ENT_0091,camel case split
+cdvariations,CDVariation,ENT_0091,plural normalization
+c d variations,CDVariation,ENT_0091,camel case split plural
+c_d_variation,CDVariation,ENT_0091,underscore variant
+drift,Drift,ENT_0092,case normalization
+drifts,Drift,ENT_0092,plural normalization
+miscalibration,Miscalibration,ENT_0093,case normalization
+miscalibrations,Miscalibration,ENT_0093,plural normalization
+adhesionfailure,AdhesionFailure,ENT_0094,case normalization
+adhesion failure,AdhesionFailure,ENT_0094,camel case split
+adhesionfailures,AdhesionFailure,ENT_0094,plural normalization
+adhesion failures,AdhesionFailure,ENT_0094,camel case split plural
+adhesion_failure,AdhesionFailure,ENT_0094,underscore variant
+overetch,Overetch,ENT_0095,case normalization
+overetches,Overetch,ENT_0095,plural normalization
+underetch,Underetch,ENT_0096,case normalization
+underetches,Underetch,ENT_0096,plural normalization
+mask,Mask,ENT_0097,case normalization
+masks,Mask,ENT_0097,plural normalization
+focusring,FocusRing,ENT_0098,case normalization
+focus ring,FocusRing,ENT_0098,camel case split
+focusrings,FocusRing,ENT_0098,plural normalization
+focus rings,FocusRing,ENT_0098,camel case split plural
+focus_ring,FocusRing,ENT_0098,underscore variant
+etchprofile,EtchProfile,ENT_0099,case normalization
+etch profile,EtchProfile,ENT_0099,camel case split
+etchprofiles,EtchProfile,ENT_0099,plural normalization
+etch profiles,EtchProfile,ENT_0099,camel case split plural
+etch_profile,EtchProfile,ENT_0099,underscore variant
+via,Via,ENT_0100,case normalization
+vias,Via,ENT_0100,plural normalization
+plasma,Plasma,ENT_0101,case normalization
+plasmas,Plasma,ENT_0101,plural normalization
+stochasticdefect,StochasticDefect,ENT_0102,case normalization
+stochastic defect,StochasticDefect,ENT_0102,camel case split
+stochasticdefects,StochasticDefect,ENT_0102,plural normalization
+stochastic defects,StochasticDefect,ENT_0102,camel case split plural
+stochastic_defect,StochasticDefect,ENT_0102,underscore variant
+lowkdielectric,LowKDielectric,ENT_0103,case normalization
+low k dielectric,LowKDielectric,ENT_0103,camel case split
+lowkdielectrics,LowKDielectric,ENT_0103,plural normalization
+low k dielectrics,LowKDielectric,ENT_0103,camel case split plural
+low_k_dielectric,LowKDielectric,ENT_0103,underscore variant
+breakdownvoltage,BreakdownVoltage,ENT_0104,case normalization
+breakdown voltage,BreakdownVoltage,ENT_0104,camel case split
+breakdownvoltages,BreakdownVoltage,ENT_0104,plural normalization
+breakdown voltages,BreakdownVoltage,ENT_0104,camel case split plural
+breakdown_voltage,BreakdownVoltage,ENT_0104,underscore variant
+lithographicprojectionapparatus,LithographicProjectionApparatus,ENT_0105,case normalization
+lithographic projection apparatus,LithographicProjectionApparatus,ENT_0105,camel case split
+lithographicprojectionapparatuses,LithographicProjectionApparatus,ENT_0105,plural normalization
+lithographic projection apparatuses,LithographicProjectionApparatus,ENT_0105,camel case split plural
+lithographic_projection_apparatus,LithographicProjectionApparatus,ENT_0105,underscore variant
+momcapcitor,MOMCapcitor,ENT_0107,case normalization
+m o m capcitor,MOMCapcitor,ENT_0107,camel case split
+momcapcitors,MOMCapcitor,ENT_0107,plural normalization
+m o m capcitors,MOMCapcitor,ENT_0107,camel case split plural
+m_o_m_capcitor,MOMCapcitor,ENT_0107,underscore variant
+depositionrate,DepositionRate,ENT_0108,case normalization
+deposition rate,DepositionRate,ENT_0108,camel case split
+depositionrates,DepositionRate,ENT_0108,plural normalization
+deposition rates,DepositionRate,ENT_0108,camel case split plural
+deposition_rate,DepositionRate,ENT_0108,underscore variant
+substratetreatingapparatus,SubstrateTreatingApparatus,ENT_0109,case normalization
+substrate treating apparatus,SubstrateTreatingApparatus,ENT_0109,camel case split
+substratetreatingapparatuses,SubstrateTreatingApparatus,ENT_0109,plural normalization
+substrate treating apparatuses,SubstrateTreatingApparatus,ENT_0109,camel case split plural
+substrate_treating_apparatus,SubstrateTreatingApparatus,ENT_0109,underscore variant
+liquidsupplyunit,LiquidSupplyUnit,ENT_0110,case normalization
+liquid supply unit,LiquidSupplyUnit,ENT_0110,camel case split
+liquidsupplyunits,LiquidSupplyUnit,ENT_0110,plural normalization
+liquid supply units,LiquidSupplyUnit,ENT_0110,camel case split plural
+liquid_supply_unit,LiquidSupplyUnit,ENT_0110,underscore variant
+heatingunit,HeatingUnit,ENT_0111,case normalization
+heating unit,HeatingUnit,ENT_0111,camel case split
+heatingunits,HeatingUnit,ENT_0111,plural normalization
+heating units,HeatingUnit,ENT_0111,camel case split plural
+heating_unit,HeatingUnit,ENT_0111,underscore variant
+errorcheckingunit,ErrorCheckingUnit,ENT_0112,case normalization
+error checking unit,ErrorCheckingUnit,ENT_0112,camel case split
+errorcheckingunits,ErrorCheckingUnit,ENT_0112,plural normalization
+error checking units,ErrorCheckingUnit,ENT_0112,camel case split plural
+error_checking_unit,ErrorCheckingUnit,ENT_0112,underscore variant
+treatingliquid,TreatingLiquid,ENT_0113,case normalization
+treating liquid,TreatingLiquid,ENT_0113,camel case split
+treatingliquids,TreatingLiquid,ENT_0113,plural normalization
+treating liquids,TreatingLiquid,ENT_0113,camel case split plural
+treating_liquid,TreatingLiquid,ENT_0113,underscore variant
+machinelearningmodule,MachineLearningModule,ENT_0114,case normalization
+machine learning module,MachineLearningModule,ENT_0114,camel case split
+machinelearningmodules,MachineLearningModule,ENT_0114,plural normalization
+machine learning modules,MachineLearningModule,ENT_0114,camel case split plural
+machine_learning_module,MachineLearningModule,ENT_0114,underscore variant
+monitoringpattern,MonitoringPattern,ENT_0115,case normalization
+monitoring pattern,MonitoringPattern,ENT_0115,camel case split
+monitoringpatterns,MonitoringPattern,ENT_0115,plural normalization
+monitoring patterns,MonitoringPattern,ENT_0115,camel case split plural
+monitoring_pattern,MonitoringPattern,ENT_0115,underscore variant
+laser,Laser,ENT_0116,case normalization
+lasers,Laser,ENT_0116,plural normalization
+inspectionequipment,InspectionEquipment,ENT_0117,case normalization
+inspection equipment,InspectionEquipment,ENT_0117,camel case split
+inspectionequipments,InspectionEquipment,ENT_0117,plural normalization
+inspection equipments,InspectionEquipment,ENT_0117,camel case split plural
+inspection_equipment,InspectionEquipment,ENT_0117,underscore variant
+semiconductormanufacturing,SemiconductorManufacturing,ENT_0118,case normalization
+semiconductor manufacturing,SemiconductorManufacturing,ENT_0118,camel case split
+semiconductormanufacturings,SemiconductorManufacturing,ENT_0118,plural normalization
+semiconductor manufacturings,SemiconductorManufacturing,ENT_0118,camel case split plural
+semiconductor_manufacturing,SemiconductorManufacturing,ENT_0118,underscore variant
+photolithographyprocess,PhotolithographyProcess,ENT_0119,case normalization
+photolithography process,PhotolithographyProcess,ENT_0119,camel case split
+photolithographyprocesses,PhotolithographyProcess,ENT_0119,plural normalization
+photolithography processes,PhotolithographyProcess,ENT_0119,camel case split plural
+photolithography_process,PhotolithographyProcess,ENT_0119,underscore variant
+electricalresistance,ElectricalResistance,ENT_0120,case normalization
+electrical resistance,ElectricalResistance,ENT_0120,camel case split
+electricalresistances,ElectricalResistance,ENT_0120,plural normalization
+electrical resistances,ElectricalResistance,ENT_0120,camel case split plural
+electrical_resistance,ElectricalResistance,ENT_0120,underscore variant
+patterningdevice,PatterningDevice,ENT_0121,case normalization
+patterning device,PatterningDevice,ENT_0121,camel case split
+patterningdevices,PatterningDevice,ENT_0121,plural normalization
+patterning devices,PatterningDevice,ENT_0121,camel case split plural
+patterning_device,PatterningDevice,ENT_0121,underscore variant
+depositionprocess,DepositionProcess,ENT_0122,case normalization
+deposition process,DepositionProcess,ENT_0122,camel case split
+depositionprocesses,DepositionProcess,ENT_0122,plural normalization
+deposition processes,DepositionProcess,ENT_0122,camel case split plural
+deposition_process,DepositionProcess,ENT_0122,underscore variant
+targetfeature,TargetFeature,ENT_0123,case normalization
+target feature,TargetFeature,ENT_0123,camel case split
+targetfeatures,TargetFeature,ENT_0123,plural normalization
+target features,TargetFeature,ENT_0123,camel case split plural
+target_feature,TargetFeature,ENT_0123,underscore variant
+interconnectquality,InterconnectQuality,ENT_0124,case normalization
+interconnect quality,InterconnectQuality,ENT_0124,camel case split
+interconnectqualitys,InterconnectQuality,ENT_0124,plural normalization
+interconnect qualitys,InterconnectQuality,ENT_0124,camel case split plural
+interconnect_quality,InterconnectQuality,ENT_0124,underscore variant
+qcmsensor,QCMSensor,ENT_0125,case normalization
+q c m sensor,QCMSensor,ENT_0125,camel case split
+qcmsensors,QCMSensor,ENT_0125,plural normalization
+q c m sensors,QCMSensor,ENT_0125,camel case split plural
+q_c_m_sensor,QCMSensor,ENT_0125,underscore variant
+metrologytargetdesign,MetrologyTargetDesign,ENT_0126,case normalization
+metrology target design,MetrologyTargetDesign,ENT_0126,camel case split
+metrologytargetdesigns,MetrologyTargetDesign,ENT_0126,plural normalization
+metrology target designs,MetrologyTargetDesign,ENT_0126,camel case split plural
+metrology_target_design,MetrologyTargetDesign,ENT_0126,underscore variant
+integratedcircuit,IntegratedCircuit,ENT_0127,case normalization
+integrated circuit,IntegratedCircuit,ENT_0127,camel case split
+integratedcircuits,IntegratedCircuit,ENT_0127,plural normalization
+integrated circuits,IntegratedCircuit,ENT_0127,camel case split plural
+integrated_circuit,IntegratedCircuit,ENT_0127,underscore variant
+electricalmeasurement,ElectricalMeasurement,ENT_0128,case normalization
+electrical measurement,ElectricalMeasurement,ENT_0128,camel case split
+electricalmeasurements,ElectricalMeasurement,ENT_0128,plural normalization
+electrical measurements,ElectricalMeasurement,ENT_0128,camel case split plural
+electrical_measurement,ElectricalMeasurement,ENT_0128,underscore variant
+localelectricfield,LocalElectricField,ENT_0129,case normalization
+local electric field,LocalElectricField,ENT_0129,camel case split
+localelectricfields,LocalElectricField,ENT_0129,plural normalization
+local electric fields,LocalElectricField,ENT_0129,camel case split plural
+local_electric_field,LocalElectricField,ENT_0129,underscore variant
+substrate,Substrate,ENT_0130,case normalization
+substrates,Substrate,ENT_0130,plural normalization
+processcontrol,ProcessControl,ENT_0131,case normalization
+process control,ProcessControl,ENT_0131,camel case split
+processcontrols,ProcessControl,ENT_0131,plural normalization
+process controls,ProcessControl,ENT_0131,camel case split plural
+process_control,ProcessControl,ENT_0131,underscore variant
+dielectricmaterial,DielectricMaterial,ENT_0132,case normalization
+dielectric material,DielectricMaterial,ENT_0132,camel case split
+dielectricmaterials,DielectricMaterial,ENT_0132,plural normalization
+dielectric materials,DielectricMaterial,ENT_0132,camel case split plural
+dielectric_material,DielectricMaterial,ENT_0132,underscore variant
+dielectricconstant,DielectricConstant,ENT_0133,case normalization
+dielectric constant,DielectricConstant,ENT_0133,camel case split
+dielectricconstants,DielectricConstant,ENT_0133,plural normalization
+dielectric constants,DielectricConstant,ENT_0133,camel case split plural
+dielectric_constant,DielectricConstant,ENT_0133,underscore variant
+plasmaetching,PlasmaEtching,ENT_0134,case normalization
+plasma etching,PlasmaEtching,ENT_0134,camel case split
+plasmaetchings,PlasmaEtching,ENT_0134,plural normalization
+plasma etchings,PlasmaEtching,ENT_0134,camel case split plural
+plasma_etching,PlasmaEtching,ENT_0134,underscore variant
+semiconductorprocess,SemiconductorProcess,ENT_0135,case normalization
+semiconductor process,SemiconductorProcess,ENT_0135,camel case split
+semiconductorprocesses,SemiconductorProcess,ENT_0135,plural normalization
+semiconductor processes,SemiconductorProcess,ENT_0135,camel case split plural
+semiconductor_process,SemiconductorProcess,ENT_0135,underscore variant
+processmaterial,ProcessMaterial,ENT_0136,case normalization
+process material,ProcessMaterial,ENT_0136,camel case split
+processmaterials,ProcessMaterial,ENT_0136,plural normalization
+process materials,ProcessMaterial,ENT_0136,camel case split plural
+process_material,ProcessMaterial,ENT_0136,underscore variant
+defect,Defect,ENT_0137,case normalization
+defects,Defect,ENT_0137,plural normalization
+aluminuminterconnect,AluminumInterconnect,ENT_0138,case normalization
+aluminum interconnect,AluminumInterconnect,ENT_0138,camel case split
+aluminuminterconnects,AluminumInterconnect,ENT_0138,plural normalization
+aluminum interconnects,AluminumInterconnect,ENT_0138,camel case split plural
+aluminum_interconnect,AluminumInterconnect,ENT_0138,underscore variant
+copperinterconnect,CopperInterconnect,ENT_0139,case normalization
+copper interconnect,CopperInterconnect,ENT_0139,camel case split
+copperinterconnects,CopperInterconnect,ENT_0139,plural normalization
+copper interconnects,CopperInterconnect,ENT_0139,camel case split plural
+copper_interconnect,CopperInterconnect,ENT_0139,underscore variant
+rcdelay,RCDelay,ENT_0140,case normalization
+r c delay,RCDelay,ENT_0140,camel case split
+rcdelays,RCDelay,ENT_0140,plural normalization
+r c delays,RCDelay,ENT_0140,camel case split plural
+r_c_delay,RCDelay,ENT_0140,underscore variant
+microcontroller,Microcontroller,ENT_0141,case normalization
+microcontrollers,Microcontroller,ENT_0141,plural normalization
+alignmentmarks,AlignmentMarks,ENT_0142,case normalization
+alignment marks,AlignmentMarks,ENT_0142,camel case split
+alignmentmarkss,AlignmentMarks,ENT_0142,plural normalization
+alignment markss,AlignmentMarks,ENT_0142,camel case split plural
+alignment_marks,AlignmentMarks,ENT_0142,underscore variant
+defectmap,DefectMap,ENT_0143,case normalization
+defect map,DefectMap,ENT_0143,camel case split
+defectmaps,DefectMap,ENT_0143,plural normalization
+defect maps,DefectMap,ENT_0143,camel case split plural
+defect_map,DefectMap,ENT_0143,underscore variant
+electrostaticclamp,ElectrostaticClamp,ENT_0144,case normalization
+electrostatic clamp,ElectrostaticClamp,ENT_0144,camel case split
+electrostaticclamps,ElectrostaticClamp,ENT_0144,plural normalization
+electrostatic clamps,ElectrostaticClamp,ENT_0144,camel case split plural
+electrostatic_clamp,ElectrostaticClamp,ENT_0144,underscore variant
+hotspot,HotSpot,ENT_0145,case normalization
+hot spot,HotSpot,ENT_0145,camel case split
+hotspots,HotSpot,ENT_0145,plural normalization
+hot spots,HotSpot,ENT_0145,camel case split plural
+hot_spot,HotSpot,ENT_0145,underscore variant
+scatterometer,Scatterometer,ENT_0146,case normalization
+scatterometers,Scatterometer,ENT_0146,plural normalization
+metrologyprocess,MetrologyProcess,ENT_0142,case normalization
+metrology process,MetrologyProcess,ENT_0142,camel case split
+metrologyprocesses,MetrologyProcess,ENT_0142,plural normalization
+metrology processes,MetrologyProcess,ENT_0142,camel case split plural
+metrology_process,MetrologyProcess,ENT_0142,underscore variant
+photoresistthickness,PhotoresistThickness,ENT_0143,case normalization
+photoresist thickness,PhotoresistThickness,ENT_0143,camel case split
+photoresistthicknesses,PhotoresistThickness,ENT_0143,plural normalization
+photoresist thicknesses,PhotoresistThickness,ENT_0143,camel case split plural
+photoresist_thickness,PhotoresistThickness,ENT_0143,underscore variant
+lowkdielectricmaterial,LowKDielectricMaterial,ENT_0144,case normalization
+low k dielectric material,LowKDielectricMaterial,ENT_0144,camel case split
+lowkdielectricmaterials,LowKDielectricMaterial,ENT_0144,plural normalization
+low k dielectric materials,LowKDielectricMaterial,ENT_0144,camel case split plural
+low_k_dielectric_material,LowKDielectricMaterial,ENT_0144,underscore variant

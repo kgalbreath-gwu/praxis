@@ -1,0 +1,6 @@
+alias_id,entity_id,alias_text,alias_type
+ALIAS_0001,ENT_0081,Scanning Electron Microscope,synonym
+ALIAS_0002,ENT_0082,CD-SEM,alternate_spelling
+ALIAS_0003,ENT_0055,CD,abbreviation
+ALIAS_0004,ENT_0083,Spectroscopic Ellipsometer,synonym
+ALIAS_0005,ENT_0023,Chemical Mechanical Polishing,synonym

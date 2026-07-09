@@ -1,0 +1,142 @@
+entity_id,preferred_name,primary_class_id,definition,curation_status,preferred_source_id,notes
+ENT_0001,Equipment,CLS_EQUIPMENT,Manufacturing or support hardware used in semiconductor processing and factory automation,confirmed,SRC_0001,Root equipment concept
+ENT_0002,Host,CLS_CONTROL_INFORMATION,Factory software system that communicates with equipment for monitoring and control,confirmed,SRC_0001,Group A control concept
+ENT_0003,Alarm,CLS_ALARM,Notification indicating an abnormal or noteworthy equipment or process condition,confirmed,SRC_0001,Group A control concept
+ENT_0004,Event,CLS_EVENT,Reportable occurrence used for monitoring automation or data collection,confirmed,SRC_0001,Group A control concept
+ENT_0005,State,CLS_STATE,Equipment process or communication status condition,confirmed,SRC_0001,Group A control concept
+ENT_0006,Message,CLS_MESSAGE,Structured communication unit exchanged between systems,confirmed,SRC_0002,SECS/GEM message concept
+ENT_0007,Session,CLS_SESSION,Established communication or authentication context between systems,reviewed,SRC_0004,EDA concept
+ENT_0008,Recipe,CLS_RECIPE,Structured set of instructions or configuration values used to execute a process,confirmed,SRC_0003,Also process recipe in Group A docs
+ENT_0009,StatusVariable,CLS_STATUS_VARIABLE,Named reported variable used to indicate equipment or process status,reviewed,SRC_0004,EDA/GEM concept
+ENT_0010,Module,CLS_SUBSYSTEM,Major component within an equipment architecture,confirmed,SRC_0004,E120 common equipment model concept
+ENT_0011,Subsystem,CLS_SUBSYSTEM,Named internal component within larger equipment,confirmed,SRC_0004,EDA concept
+ENT_0012,Sensor,CLS_SENSOR,Device used to detect or monitor a physical chemical or process condition,reviewed,SRC_0004,Group A/B bridge concept
+ENT_0013,ProcessTool,CLS_PROCESS_TOOL,Equipment primarily used to execute a fabrication process,reviewed,SRC_0005,Equipment taxonomy concept
+ENT_0014,InspectionTool,CLS_INSPECTION_TOOL,Equipment used to inspect structures surfaces or defects,reviewed,SRC_0005,Equipment taxonomy concept
+ENT_0015,MetrologyTool,CLS_METROLOGY_TOOL,Equipment used to measure dimensional electrical optical or physical properties,reviewed,SRC_0010,Measurement context concept
+ENT_0016,Chamber,CLS_CHAMBER,Enclosed equipment region in which a process or measurement occurs,reviewed,SRC_0004,Equipment architecture concept
+ENT_0017,Lithography,CLS_LITHOGRAPHY,Pattern transfer process using exposure and resist to define features on a substrate,confirmed,SRC_0008,Core Group B process
+ENT_0018,Etching,CLS_ETCHING,Selective material removal process used to shape structures or transfer patterns,confirmed,SRC_0009,Core Group B process
+ENT_0019,Deposition,CLS_DEPOSITION,Process that adds a film or material layer to a substrate,confirmed,SRC_0008,Core Group B process
+ENT_0020,Oxidation,CLS_THERMAL_PROCESS,Thermal process that forms oxide on silicon or other materials,confirmed,SRC_0008,Core Group B process
+ENT_0021,Implantation,CLS_IMPLANTATION,Process in which energetic ions are introduced into a material to alter electrical properties,confirmed,SRC_0008,Core Group B process
+ENT_0022,Cleaning,CLS_CLEANING,Process intended to remove contamination residues or unwanted films,confirmed,SRC_0008,Core Group B process
+ENT_0023,CMP,CLS_PLANARIZATION,Chemical mechanical polishing process used to planarize surfaces,confirmed,SRC_0009,Core Group B process
+ENT_0024,WaferBonding,CLS_BONDING,Process used to permanently join wafers or wafer-level layers,confirmed,SRC_0009,Core Group B process
+ENT_0025,InspectionProcess,CLS_INSPECTION_PROCESS,Process used to detect classify or review structures and defects,reviewed,SRC_0010,Group B process concept
+ENT_0026,Silicon,CLS_SUBSTRATE,Semiconductor substrate material used for wafer fabrication,confirmed,SRC_0008,Core material concept
+ENT_0027,Oxide,CLS_DIELECTRIC,Insulating oxide material used as film mask or structural layer,confirmed,SRC_0008,Core material concept
+ENT_0028,Nitride,CLS_DIELECTRIC,Insulating nitride material used as film mask barrier or structural layer,reviewed,SRC_0008,Core material concept
+ENT_0029,Polysilicon,CLS_FILM,Polycrystalline silicon film used for structural or electrical functions,confirmed,SRC_0008,Core material concept
+ENT_0030,Photoresist,CLS_PHOTORESIST,Light-sensitive material used for lithographic patterning,confirmed,SRC_0008,Core material concept
+ENT_0031,Copper,CLS_METAL,Conductive metal used for interconnect and related fabrication applications,reviewed,SRC_0006,Core material concept
+ENT_0032,Slurry,CLS_CHEMICAL,Chemical-mechanical mixture used in planarization processes such as CMP,reviewed,SRC_0009,Process consumable
+ENT_0033,Gas,CLS_GAS,Process gas used in fabrication etching deposition or measurement environments,reviewed,SRC_0008,Generic material concept
+ENT_0034,Wafer,CLS_WAFER,Substrate unit on which semiconductor or microfabricated structures are built,confirmed,SRC_0008,Core structure concept
+ENT_0035,Die,CLS_DIE,Individual chip or device region separated from a processed wafer,reviewed,SRC_0006,Structure concept
+ENT_0036,Layer,CLS_LAYER,Functional or structural material layer within a fabricated device,confirmed,SRC_0008,Structure concept
+ENT_0037,Pattern,CLS_PATTERN,Intended geometric layout or transferred feature arrangement,confirmed,SRC_0008,Structure concept
+ENT_0038,Interconnect,CLS_INTERCONNECT,Conductive structure used to connect circuit elements,reviewed,SRC_0006,Structure concept
+ENT_0039,Package,CLS_PACKAGE,Final protective and connection structure enclosing a die or device,reviewed,SRC_0006,Structure concept
+ENT_0040,ParticleDefect,CLS_PARTICLE_DEFECT,Defect involving unwanted particulate matter on a wafer surface feature or bonding interface,reviewed,SRC_0009,Defect class starter
+ENT_0041,PatternDefect,CLS_PATTERN_DEFECT,Defect affecting intended geometric pattern fidelity,reviewed,SRC_0008,Defect class starter
+ENT_0042,SurfaceDefect,CLS_SURFACE_DEFECT,Defect affecting surface condition texture or appearance,reviewed,SRC_0009,Defect class starter
+ENT_0043,StructuralDefect,CLS_STRUCTURAL_DEFECT,Defect affecting structural integrity geometry or release behavior,reviewed,SRC_0009,Defect class starter
+ENT_0044,ElectricalDefect,CLS_ELECTRICAL_DEFECT,Defect affecting electrical continuity function or performance,reviewed,SRC_0006,Defect class starter
+ENT_0045,ContaminationDefect,CLS_CONTAMINATION_DEFECT,Defect caused by unwanted chemical or material contamination,reviewed,SRC_0008,Defect class starter
+ENT_0046,MeasurementError,CLS_MEASUREMENT_ERROR,Issue arising from inaccurate uncertain or misleading measurement output,reviewed,SRC_0010,Defect-like evaluation concept
+ENT_0047,Stiction,CLS_STRUCTURAL_DEFECT,Unintended adhesion between movable microstructures or between a structure and substrate,confirmed,SRC_0009,Explicitly described in Part III
+ENT_0048,Stringer,CLS_PATTERN_DEFECT,Residual etched material left along topographic features after directional etching,confirmed,SRC_0009,Explicitly described in Part III
+ENT_0049,Undercut,CLS_PATTERN_DEFECT,Excess lateral material removal beneath a masking layer during etching,reviewed,SRC_0009,Etching defect concept
+ENT_0050,Misalignment,CLS_PATTERN_DEFECT,Failure of intended overlay or alignment between patterned features or masks,reviewed,SRC_0008,Lithography defect concept
+ENT_0051,Keyhole,CLS_STRUCTURAL_DEFECT,Void-like closure defect formed during conformal filling or deposition in high aspect ratio features,reviewed,SRC_0008,Deposition/plating issue
+ENT_0052,Cracking,CLS_STRUCTURAL_DEFECT,Fracture or crack formation in a film layer or structure,reviewed,SRC_0008,Film stress related issue
+ENT_0053,Delamination,CLS_STRUCTURAL_DEFECT,Separation of a film or bonded structure from the underlying layer or substrate,reviewed,SRC_0008,Film adhesion issue
+ENT_0054,Residue,CLS_CONTAMINATION_DEFECT,Unwanted material remaining after a process step such as etch clean or strip,reviewed,SRC_0009,Common defect concept
+ENT_0055,CriticalDimension,CLS_DIMENSION,Measured feature width or related dimensional characteristic used for process control,confirmed,SRC_0010,Commonly abbreviated CD
+ENT_0056,Overlay,CLS_OVERLAY,Measurement of relative alignment between intended or actual patterned features,reviewed,SRC_0010,Metrology concept
+ENT_0057,Thickness,CLS_THICKNESS,Measured thickness of a layer film or structure,confirmed,SRC_0008,Metrology concept
+ENT_0058,Roughness,CLS_ROUGHNESS,Measurement of surface texture or roughness,reviewed,SRC_0010,Metrology concept
+ENT_0059,Uniformity,CLS_UNIFORMITY,Measurement of variation of a property across a wafer lot or structure,reviewed,SRC_0006,Metrology concept
+ENT_0060,Yield,CLS_YIELD_METRIC,Quantitative measure of acceptable output or process performance,reviewed,SRC_0006,Manufacturing performance concept
+ENT_0061,MeasurementUncertainty,CLS_MEASUREMENT,Probability-based uncertainty associated with a measurement result,confirmed,SRC_0010,Core NIST concept
+ENT_0062,Temperature,CLS_TEMPERATURE,Temperature setting or observed temperature parameter,confirmed,SRC_0006,Common process parameter
+ENT_0063,Pressure,CLS_PRESSURE,Pressure setting or observed pressure parameter,confirmed,SRC_0008,Common process parameter
+ENT_0064,FlowRate,CLS_FLOW_RATE,Material or gas flow parameter,reviewed,SRC_0006,Common process parameter
+ENT_0065,RFPower,CLS_RF_POWER,Radio-frequency power parameter used in plasma-based tools,reviewed,SRC_0006,Plasma process parameter
+ENT_0066,Time,CLS_TIME,Duration dwell or process time parameter,confirmed,SRC_0006,Common process parameter
+ENT_0067,Dose,CLS_DOSE,Exposure or implantation dose parameter,reviewed,SRC_0008,Lithography/implantation parameter
+ENT_0068,ProcessVariation,CLS_PROCESS_VARIATION,Variation in process execution that can contribute to defects or measurement shifts,reviewed,SRC_0010,Cause concept
+ENT_0069,ParticleContamination,CLS_CONTAMINATION_CAUSE,Presence of unwanted particulate matter that interferes with fabrication bonding or measurement quality,confirmed,SRC_0009,Cause concept
+ENT_0070,ToolFault,CLS_TOOL_FAULT,Equipment malfunction degradation or abnormal behavior contributing to process issues,reviewed,SRC_0001,Cause concept
+ENT_0071,MaterialIssue,CLS_MATERIAL_ISSUE,Problem arising from material property purity compatibility or behavior,reviewed,SRC_0008,Cause concept
+ENT_0072,MeasurementIssue,CLS_MEASUREMENT_ISSUE,Problem arising from metrology limitations uncertainty or model mismatch,confirmed,SRC_0010,Cause concept
+ENT_0073,CleanAction,CLS_CLEAN_ACTION,Corrective action involving cleaning or contamination removal,reviewed,SRC_0008,Corrective action concept
+ENT_0074,Rework,CLS_REWORK,Corrective action involving reprocessing repair or repeat execution of a step,reviewed,SRC_0006,Corrective action concept
+ENT_0075,AdjustParameter,CLS_ADJUST_PARAMETER,Corrective action involving modification of process or equipment settings,reviewed,SRC_0010,Corrective action concept
+ENT_0076,Recalibrate,CLS_RECALIBRATE,Corrective action involving recalibration of metrology or equipment behavior,reviewed,SRC_0010,Corrective action concept
+ENT_0077,PreventiveMaintenance,CLS_PREVENTIVE_MAINTENANCE,Planned intervention intended to prevent defects or tool faults,reviewed,SRC_0001,Corrective action concept
+ENT_0078,Nanometer,CLS_UNIT,Metric unit commonly used for semiconductor dimensions,confirmed,SRC_0010,
+ENT_0079,Torr,CLS_UNIT,Pressure unit commonly used in vacuum processing,confirmed,SRC_0008,
+ENT_0080,Celsius,CLS_UNIT,Temperature unit used in process conditions,confirmed,SRC_0008,
+ENT_0081,SEM,CLS_METROLOGY_TOOL,Scanning electron microscope used for nanoscale imaging and metrology,confirmed,SRC_0010,
+ENT_0082,CDSEM,CLS_METROLOGY_TOOL,Critical dimension SEM used for linewidth metrology,confirmed,SRC_0010,
+ENT_0083,Ellipsometer,CLS_METROLOGY_TOOL,Optical metrology tool used for thickness measurement,confirmed,SRC_0010,
+ENT_0084,OpticalInspector,CLS_INSPECTION_TOOL,Optical inspection system used to detect visible wafer defects,reviewed,SRC_0010,
+ENT_0085,Void,CLS_STRUCTURAL_DEFECT,Unfilled cavity or trapped empty region within a structure or film,reviewed,SRC_0008,
+ENT_0086,Bridge,CLS_ELECTRICAL_DEFECT,Unintended conductive connection between adjacent features,reviewed,SRC_0006,
+ENT_0087,OpenCircuit,CLS_ELECTRICAL_DEFECT,Unintended loss of electrical continuity,reviewed,SRC_0006,
+ENT_0088,Dishing,CLS_SURFACE_DEFECT,Excessive localized material removal during CMP,reviewed,SRC_0009,
+ENT_0089,Erosion,CLS_SURFACE_DEFECT,Widespread surface material loss during CMP,reviewed,SRC_0009,
+ENT_0090,OverlayError,CLS_PATTERN_DEFECT,Alignment deviation beyond acceptable overlay tolerance,reviewed,SRC_0010,
+ENT_0091,CDVariation,CLS_PATTERN_DEFECT,Variation in critical dimension across wafer or lot,reviewed,SRC_0010,
+ENT_0092,Drift,CLS_MEASUREMENT_ISSUE,Gradual shift in tool or process response over time,reviewed,SRC_0010,
+ENT_0093,Miscalibration,CLS_MEASUREMENT_ISSUE,Incorrect calibration causing biased measurements,confirmed,SRC_0010,
+ENT_0094,AdhesionFailure,CLS_MATERIAL_ISSUE,Poor bonding or weak interface adhesion between materials,reviewed,SRC_0009,
+ENT_0095,Overetch,CLS_PROCESS_VARIATION,Excessive etch beyond intended endpoint,reviewed,SRC_0009,
+ENT_0096,Underetch,CLS_PROCESS_VARIATION,Insufficient etch leaving residual material,reviewed,SRC_0009,
+ENT_0097,Mask,CLS_PATTERN,Lithography/pattern transfer artifact,confirmed,,Added from patent extraction review
+ENT_0098,FocusRing,CLS_SUBSYSTEM,Equipment component; likely part of plasma etch chamber,confirmed,,Added from patent extraction review
+ENT_0099,EtchProfile,CLS_PATTERN,Describes etched geometry/profile fidelity,confirmed,,Added from patent extraction review
+ENT_0100,Via,CLS_INTERCONNECT,Conductive/interconnect structure,confirmed,,Added from patent extraction review
+ENT_0101,Plasma,CLS_GAS,Process medium/state used in etching/deposition,confirmed,,Added from patent extraction review
+ENT_0102,StochasticDefect,CLS_PATTERN_DEFECT,Common lithography/patterning defect,confirmed,,Added from patent extraction review
+ENT_0103,LowKDielectric,CLS_DIELECTRIC,Material subtype,confirmed,,Added from patent extraction review
+ENT_0104,BreakdownVoltage,CLS_YIELD_METRIC,Electrical/reliability metric,confirmed,,Added from patent extraction review
+ENT_0105,LithographicProjectionApparatus,CLS_PROCESS_TOOL,Lithography equipment,confirmed,,Added from patent extraction review
+ENT_0106,LowKDielectric,CLS_DIELECTRIC,Insulating material with low dielectric constant,confirmed,,Added from patent extraction review
+ENT_0107,MOMCapcitor,CLS_PRODUCT_STRUCTURE,Metal-Oxide-Metal capacitor used in microelectronics and radio frequenecy circuits,confirmed,,Added from patent extraction review
+ENT_0108,DepositionRate,CLS_MEASUREMENT,The speed at which material is added to a suface,confirmed,,Added from patent extraction review
+ENT_0109,SubstrateTreatingApparatus,CLS_PROCESS_TOOL,"System designed to clean, dry, heat of modify the surface of a material",confirmed,,Added from patent extraction review
+ENT_0110,LiquidSupplyUnit,CLS_SUBSYSTEM,"Integrated system designed to store, manage and deliver fluids",confirmed,,Added from patent extraction review
+ENT_0111,HeatingUnit,CLS_SUBSYSTEM,Centralized of localized appliance designed to warm a space,confirmed,,Added from patent extraction review
+ENT_0112,ErrorCheckingUnit,CLS_SUBSYSTEM,"Software testing process used verify individual, isolated blocks of code",confirmed,,Added from patent extraction review
+ENT_0113,TreatingLiquid,CLS_CHEMICAL,"Combination of physical, chemical and biological methods to treat a liquid substance",confirmed,,Added from patent extraction review
+ENT_0114,MachineLearningModule,CLS_SUBSYSTEM,Foundational component of artificial intelligence that trains algorithms to recognize patterns and make predictions using data,confirmed,,Added from patent extraction review
+ENT_0115,MonitoringPattern,CLS_PATTERN,Analyzing data for patterns,confirmed,,Added from patent extraction review
+ENT_0116,Laser,CLS_PROCESS_TOOL,"A device that emits a narrow, intense beam of coherent light through optical amplification",confirmed,,Added from patent extraction review
+ENT_0117,InspectionEquipment,CLS_INSPECTION_TOOL,"A wide variety of metrology, diagnostic, and testing tools used to verify quality, structural integrity, and precise dimensions",confirmed,,Added from patent extraction review
+ENT_0118,SemiconductorManufacturing,CLS_PROCESS,"The hyper-complex, months-long process of turning raw materials like quartz (silicon dioxide) into intricate integrated circuits (microchips)",confirmed,,Added from patent extraction review
+ENT_0119,PhotolithographyProcess,CLS_LITHOGRAPHY,The process of transferring intricate geometric patterns from a template (photomask) onto a substrate (typically a silicon wafer) using light,confirmed,,Added from patent extraction review
+ENT_0120,ElectricalResistance,CLS_MEASUREMENT,A material's inherent opposition to the flow of electric current,confirmed,,Added from patent extraction review
+ENT_0121,PatterningDevice,CLS_PROCESS_TOOL,"Lithography equipment (such as Laser Direct Imaging systems) that transfers microscopic, complex circuit designs onto silicon wafers or solar panels",confirmed,,Added from patent extraction review
+ENT_0122,DepositionProcess,CLS_DEPOSITION,"The process of adding ultra-thin, precise layers of conductive, insulating, or semiconducting materials onto a silicon wafer",confirmed,,Added from patent extraction review
+ENT_0123,TargetFeature,CLS_PRODUCT_STRUCTURE,"The designated metric that algorithms or engineers aim to predict, classify, or optimize",confirmed,,Added from patent extraction review
+ENT_0124,InterconnectQuality,CLS_YIELD_METRIC,"interconnect quality dictates chip performance, power efficiency, and long-term reliability",confirmed,,Added from patent extraction review
+ENT_0125,QCMSensor,CLS_SENSOR,"An ultra-sensitive mass sensor used in semiconductor manufacturing to measure, monitor, and control thin-film deposition and etching",confirmed,,Added from patent extraction review
+ENT_0126,MetrologyTargetDesign,CLS_PRODUCT_STRUCTURE,Ensures proper alignmnt between layers as devices shrink in size,confirmed,,Added from patent extraction review
+ENT_0127,IntegratedCircuit,CLS_PRODUCT_STRUCTURE,"The ""brains"" of modern electronics",confirmed,,Added from patent extraction review
+ENT_0128,ElectricalMeasurement,CLS_MEASUREMENT,"Electrical measurement in semiconductor manufacturing encompasses the testing of wafer-level electrical properties, physical dimensions, and device parameters",confirmed,,Added from patent extraction review
+ENT_0129,LocalElectricField,CLS_ETCHING,"Govern atomic-scale processes like plasma etching, defect formation, and dielectric reliability",confirmed,,Added from patent extraction review
+ENT_0130,Substrate,CLS_SUBSTRATE,"The original, ultra-pure slice of semiconductor material (such as crystalline silicon, gallium arsenide, or silicon carbide) on which microscopic circuits are etched and built",confirmed,,Added from patent extraction review
+ENT_0131,ProcessControl,CLS_PROCESS,"The methods, hardware, and software used to monitor, stabilize, and optimize the fabrication of microchips",confirmed,,Added from patent extraction review
+ENT_0132,DielectricMaterial,CLS_DIELECTRIC,"Specialized electrical insulator deposited or grown on a silicon wafer to separate conductive regions, isolate transistor components, and reduce electrical leakage",confirmed,,Added from patent extraction review
+ENT_0133,DielectricConstant,CLS_MEASUREMENT,A measure of an insulating material's ability to store electrical energy in an electric field,confirmed,,Added from patent extraction review
+ENT_0134,PlasmaEtching,CLS_ETCHING,An etching process that uses ionized gas (plasma) to selectively remove Êmaterial from a semiconductor wafer during device fabrication,confirmed,,Added from patent extraction review
+ENT_0135,SemiconductorProcess,CLS_PROCESS_STEP,"A manufacturing process performed during semiconductor device fabrication, including deposition, lithography, etching, implantation, cleaning, metrology, and related operations",confirmed,,Added from patent extraction review
+ENT_0136,ProcessMaterial,CLS_MATERIAL,"A material intentionally introduced, consumed, deposited, removed, or modified during a semiconductor manufacturing process",confirmed,,Added from patent extraction review
+ENT_0137,Defect,CLS_DEFECT,"An undesired physical, structural, electrical, chemical, or contamination condition that may adversely affect semiconductor device performance, yield, reliability, or manufacturability",confirmed,,Added from patent extraction review
+ENT_0138,AluminumInterconnect,CLS_INTERCONNECT,An electrically conductive interconnect structure formed from aluminum and used to route signals or power between semiconductor device components,confirmed,,Added from patent extraction review
+ENT_0139,CopperInterconnect,CLS_INTERCONNECT,An electrically conductive interconnect structure formed from copper and used to route signals or power between semiconductor device components,confirmed,,Added from patent extraction review
+ENT_0140,RCDelay,CLS_YIELD_METRIC,A signal propagation delay caused by the combined resistance (R) and capacitance (C) of an electrical interconnect structure,confirmed,,Added from patent extraction review
+ENT_0141,Microcontroller,CLS_PRODUCT_STRUCTURE,A semiconductor integrated circuit containing a processor core memory and programmable input output resources used to control electronic systems,reviewed,,Added from patent extraction review
