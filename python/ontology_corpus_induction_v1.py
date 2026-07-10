@@ -23,11 +23,13 @@ import hashlib
 import json
 import os
 import random
+import re
 import shutil
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
+from collections import Counter, defaultdict
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -97,6 +99,22 @@ def copytree_if_exists(src: Path, dst: Path) -> None:
             shutil.rmtree(dst)
         shutil.copytree(src, dst)
 
+def normalize_name(value: Any) -> str:
+    """
+    Normalize entity/relation names for summary statistics.
+
+    This does not alter ontology output. It is only used for diagnostics.
+    """
+    if value is None:
+        return ""
+
+    text = str(value).strip()
+    text = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text)
+    text = text.replace("_", " ")
+    text = text.replace("-", " ")
+    text = text.lower()
+    text = re.sub(r"[^a-z0-9]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 # =========================================================
 # CLI
@@ -855,6 +873,270 @@ def build_merge_input(
         "partial_ontologies": partial_ontologies,
     }
 
+# =========================================================
+# Merge input diagnostics
+# =========================================================
+
+def build_merge_input_summary(
+    partial_results: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """
+    Summarize the ontology induction behavior before the merge call.
+
+    The summary describes:
+      - total and average entity/triple counts
+      - unique normalized entities
+      - entity overlap across batches
+      - relation frequencies
+      - entity support by batch and patent
+      - duplicate/canonicalization candidates
+
+    This is a diagnostic artifact only. It does not modify the merge input.
+    """
+    batch_rows: list[dict[str, Any]] = []
+
+    entity_occurrence_counter: Counter[str] = Counter()
+    entity_batch_support: dict[str, set[str]] = defaultdict(set)
+    entity_patent_support: dict[str, set[str]] = defaultdict(set)
+    entity_variants: dict[str, set[str]] = defaultdict(set)
+
+    relation_counter: Counter[str] = Counter()
+    relation_batch_support: dict[str, set[str]] = defaultdict(set)
+
+    triple_occurrence_counter: Counter[tuple[str, str, str]] = Counter()
+    triple_batch_support: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+
+    entity_total = 0
+    triple_total = 0
+
+    for result in partial_results:
+        batch_id = str(result.get("batch_id", "")).strip()
+        ontology = result.get("ontology", {}) or {}
+        metadata = result.get("metadata", {}) or {}
+
+        entities = ontology.get("entities", []) or []
+        triples = ontology.get("triples", []) or []
+
+        entity_total += len(entities)
+        triple_total += len(triples)
+
+        batch_rows.append({
+            "batch_id": batch_id,
+            "patent_count": metadata.get("patent_count", 0),
+            "patent_ids": metadata.get("patent_ids", []),
+            "entity_count": len(entities),
+            "triple_count": len(triples),
+            "valid_json": metadata.get("valid_json", False),
+        })
+
+        for entity in entities:
+            if not isinstance(entity, dict):
+                continue
+
+            raw_name = str(entity.get("name", "")).strip()
+            normalized_name = normalize_name(raw_name)
+
+            if not normalized_name:
+                continue
+
+            entity_occurrence_counter[normalized_name] += 1
+            entity_batch_support[normalized_name].add(batch_id)
+            entity_variants[normalized_name].add(raw_name)
+
+            supporting_patents = entity.get("supporting_patents", []) or []
+
+            if isinstance(supporting_patents, list):
+                for patent_id in supporting_patents:
+                    patent_id = str(patent_id).strip()
+                    if patent_id:
+                        entity_patent_support[normalized_name].add(patent_id)
+
+        for triple in triples:
+            if not isinstance(triple, dict):
+                continue
+
+            raw_subject = str(triple.get("subject", "")).strip()
+            raw_relation = str(triple.get("relation", "")).strip()
+            raw_object = str(triple.get("object", "")).strip()
+
+            subject = normalize_name(raw_subject)
+            relation = normalize_name(raw_relation)
+            obj = normalize_name(raw_object)
+
+            if relation:
+                relation_counter[relation] += 1
+                relation_batch_support[relation].add(batch_id)
+
+            if subject and relation and obj:
+                key = (subject, relation, obj)
+                triple_occurrence_counter[key] += 1
+                triple_batch_support[key].add(batch_id)
+
+    partial_count = len(partial_results)
+
+    unique_entity_count = len(entity_occurrence_counter)
+    unique_triple_count = len(triple_occurrence_counter)
+
+    entities_in_multiple_batches = sum(
+        1
+        for batches in entity_batch_support.values()
+        if len(batches) >= 2
+    )
+
+    entities_in_all_batches = sum(
+        1
+        for batches in entity_batch_support.values()
+        if partial_count > 0 and len(batches) == partial_count
+    )
+
+    triples_in_multiple_batches = sum(
+        1
+        for batches in triple_batch_support.values()
+        if len(batches) >= 2
+    )
+
+    duplicate_entity_occurrences = max(entity_total - unique_entity_count, 0)
+    duplicate_triple_occurrences = max(triple_total - unique_triple_count, 0)
+
+    entity_duplicate_rate = (
+        duplicate_entity_occurrences / entity_total
+        if entity_total
+        else 0.0
+    )
+
+    triple_duplicate_rate = (
+        duplicate_triple_occurrences / triple_total
+        if triple_total
+        else 0.0
+    )
+
+    top_entities = []
+
+    for normalized_name, occurrence_count in entity_occurrence_counter.most_common(50):
+        variants = sorted(entity_variants.get(normalized_name, set()))
+        batches = sorted(entity_batch_support.get(normalized_name, set()))
+        patents = sorted(entity_patent_support.get(normalized_name, set()))
+
+        top_entities.append({
+            "normalized_name": normalized_name,
+            "preferred_display_name": variants[0] if variants else normalized_name,
+            "variants": variants,
+            "occurrence_count": occurrence_count,
+            "batch_support_count": len(batches),
+            "supporting_batches": batches,
+            "patent_support_count": len(patents),
+            "supporting_patents": patents,
+        })
+
+    top_relations = [
+        {
+            "relation": relation,
+            "occurrence_count": count,
+            "batch_support_count": len(
+                relation_batch_support.get(relation, set())
+            ),
+            "supporting_batches": sorted(
+                relation_batch_support.get(relation, set())
+            ),
+        }
+        for relation, count in relation_counter.most_common()
+    ]
+
+    top_triples = []
+
+    for key, occurrence_count in triple_occurrence_counter.most_common(50):
+        subject, relation, obj = key
+        batches = sorted(triple_batch_support.get(key, set()))
+
+        top_triples.append({
+            "subject": subject,
+            "relation": relation,
+            "object": obj,
+            "occurrence_count": occurrence_count,
+            "batch_support_count": len(batches),
+            "supporting_batches": batches,
+        })
+
+    duplicate_candidates = []
+
+    for normalized_name, variants in sorted(entity_variants.items()):
+        sorted_variants = sorted(variants)
+
+        if len(sorted_variants) > 1:
+            duplicate_candidates.append({
+                "normalized_name": normalized_name,
+                "variants": sorted_variants,
+                "variant_count": len(sorted_variants),
+                "occurrence_count": entity_occurrence_counter[normalized_name],
+                "batch_support_count": len(
+                    entity_batch_support.get(normalized_name, set())
+                ),
+            })
+
+    summary = {
+        "partial_ontology_count": partial_count,
+        "entity_total": entity_total,
+        "unique_entity_count": unique_entity_count,
+        "duplicate_entity_occurrences": duplicate_entity_occurrences,
+        "entity_duplicate_rate": round(entity_duplicate_rate, 6),
+        "entities_in_multiple_batches": entities_in_multiple_batches,
+        "entities_in_all_batches": entities_in_all_batches,
+        "average_entities_per_batch": round(
+            entity_total / partial_count,
+            6,
+        ) if partial_count else 0.0,
+        "triple_total": triple_total,
+        "unique_triple_count": unique_triple_count,
+        "duplicate_triple_occurrences": duplicate_triple_occurrences,
+        "triple_duplicate_rate": round(triple_duplicate_rate, 6),
+        "triples_in_multiple_batches": triples_in_multiple_batches,
+        "average_triples_per_batch": round(
+            triple_total / partial_count,
+            6,
+        ) if partial_count else 0.0,
+        "unique_relation_count": len(relation_counter),
+        "batches": batch_rows,
+        "top_entities": top_entities,
+        "top_relations": top_relations,
+        "top_triples": top_triples,
+        "duplicate_candidates": duplicate_candidates,
+    }
+
+    return summary
+
+def write_merge_input_summary(
+    *,
+    output_dir: Path,
+    partial_results: list[dict[str, Any]],
+) -> tuple[Path, dict[str, Any]]:
+    """
+    Build and write analysis/merge_input_summary.json.
+    """
+    analysis_dir = output_dir / "analysis"
+    analysis_dir.mkdir(parents=True, exist_ok=True)
+
+    summary = build_merge_input_summary(partial_results)
+    summary_path = analysis_dir / "merge_input_summary.json"
+
+    write_json(summary_path, summary)
+
+    print()
+    print("Merge input summary")
+    print("-------------------")
+    print(f"  partial ontologies:        {summary['partial_ontology_count']}")
+    print(f"  total entities:            {summary['entity_total']}")
+    print(f"  unique entities:           {summary['unique_entity_count']}")
+    print(f"  entities in 2+ batches:    {summary['entities_in_multiple_batches']}")
+    print(f"  entities in all batches:   {summary['entities_in_all_batches']}")
+    print(f"  entity duplicate rate:     {summary['entity_duplicate_rate']:.3f}")
+    print(f"  total triples:             {summary['triple_total']}")
+    print(f"  unique triples:            {summary['unique_triple_count']}")
+    print(f"  triples in 2+ batches:     {summary['triples_in_multiple_batches']}")
+    print(f"  triple duplicate rate:     {summary['triple_duplicate_rate']:.3f}")
+    print(f"  unique relations:          {summary['unique_relation_count']}")
+    print(f"  summary file:              {summary_path}")
+
+    return summary_path, summary
 
 def run_merge_ontology(
     *,
@@ -1118,6 +1400,11 @@ def main() -> None:
         max_output_tokens=args.max_output_tokens_partial,
     )
 
+    merge_input_summary_path, merge_input_summary = write_merge_input_summary(
+        output_dir=output_dir,
+       partial_results=partial_results,
+    )
+
     merge_result = run_merge_ontology(
         client=client,
         model=args.model,
@@ -1155,6 +1442,30 @@ def main() -> None:
         "partial_triple_total": sum(
             len(r.get("ontology", {}).get("triples", []))
             for r in partial_results
+        ),
+        "merge_input_summary_path": str(merge_input_summary_path),
+        "merge_input_summary_hash": sha256_json(merge_input_summary),
+        "partial_unique_entity_count": merge_input_summary["unique_entity_count"],
+        "partial_entities_in_multiple_batches": (
+            merge_input_summary["entities_in_multiple_batches"]
+        ),
+        "partial_entities_in_all_batches": (
+            merge_input_summary["entities_in_all_batches"]
+        ),
+        "partial_entity_duplicate_rate": (
+            merge_input_summary["entity_duplicate_rate"]
+        ),
+        "partial_unique_triple_count": (
+            merge_input_summary["unique_triple_count"]
+        ),
+        "partial_triples_in_multiple_batches": (
+            merge_input_summary["triples_in_multiple_batches"]
+        ),
+        "partial_triple_duplicate_rate": (
+            merge_input_summary["triple_duplicate_rate"]
+        ),
+        "partial_unique_relation_count": (
+            merge_input_summary["unique_relation_count"]
         ),
         "final_ontology_path": merge_result["ontology_output_path"],
         "final_entity_count": len(
