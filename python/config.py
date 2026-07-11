@@ -55,9 +55,9 @@ EXP4_ROOT = (
 # PROMPTS
 # =====================================================
 
-PROMPTS_ROOT = PROJECT_ROOT / "Prompts"
+PROMPTS_ROOT = PROJECT_ROOT / "prompts"
 
-ONTOLOGY_PROMPTS_ROOT = PROMPTS_ROOT / "ontology_extraction"
+ONTOLOGY_PROMPTS_ROOT = PROMPTS_ROOT
 
 # =====================================================
 # OPENAI

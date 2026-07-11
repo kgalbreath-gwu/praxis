@@ -116,6 +116,9 @@ def normalize_name(value: Any) -> str:
     text = re.sub(r"[^a-z0-9]+", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
+def safe_label(value: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9._-]+", "_", value).strip("_")
+
 # =========================================================
 # CLI
 # =========================================================
@@ -196,6 +199,12 @@ def parse_args() -> argparse.Namespace:
         "--model",
         default=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
         help="OpenAI model to use.",
+    )
+
+    parser.add_argument(
+        "--notes",
+        default="",
+        help="Optional free-form notes describing this experiment run.",
     )
 
     parser.add_argument(
@@ -402,6 +411,7 @@ def write_corpus_selection(
     path: Path,
     *,
     experiment_name: str,
+    notes: str,
     ontology_version: str,
     partial_prompt_version: str,
     merge_prompt_version: str,
@@ -456,10 +466,10 @@ def resolve_prompt_path(prompt_version: str) -> Path:
     """
     prompt_file_map = {
         "v1_corpus_partial_induction": (
-            ONTOLOGY_PROMPTS_ROOT / "v1_corpus_partial_induction_system.txt"
+            ONTOLOGY_PROMPTS_ROOT / "corpus_partial" / "v1_corpus_partial_induction_system.txt"
         ),
         "v1_corpus_merge": (
-            ONTOLOGY_PROMPTS_ROOT / "v1_corpus_merge_system.txt"
+            ONTOLOGY_PROMPTS_ROOT / "corpus_merge" / "v1_corpus_merge_system.txt"
         ),
     }
 
@@ -699,6 +709,7 @@ def run_partial_ontology_batch(
     *,
     client: OpenAI,
     model: str,
+    notes: str,
     batch_id: str,
     batch_input: dict[str, Any],
     output_dir: Path,
@@ -756,6 +767,7 @@ def run_partial_ontology_batch(
     metadata = {
         "batch_id": batch_id,
         "model": model,
+        "notes": notes,
         "partial_prompt_version": partial_prompt_version,
         "system_prompt_path": str(system_prompt_path),
         "system_prompt_hash": sha256_text(system_prompt),
@@ -805,6 +817,7 @@ def run_all_partial_batches(
     partial_system_prompt_path: Path,
     partial_prompt_version: str,
     max_output_tokens: int,
+    notes: str,
 ) -> list[dict[str, Any]]:
     """
     Builds batch inputs and runs all partial ontology induction calls.
@@ -828,6 +841,7 @@ def run_all_partial_batches(
         result = run_partial_ontology_batch(
             client=client,
             model=model,
+            notes=notes,
             batch_id=batch_id,
             batch_input=batch_input,
             output_dir=output_dir,
@@ -1138,10 +1152,396 @@ def write_merge_input_summary(
 
     return summary_path, summary
 
+# =========================================================
+# Merge effect diagnostics
+# =========================================================
+
+def collect_partial_entity_records(
+    partial_results: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """
+    Collect normalized entity records across all partial ontologies.
+
+    Returns:
+      normalized entity name -> summary record
+    """
+    records: dict[str, dict[str, Any]] = {}
+
+    for result in partial_results:
+        batch_id = str(result.get("batch_id", "")).strip()
+        ontology = result.get("ontology", {}) or {}
+
+        for entity in ontology.get("entities", []) or []:
+            if not isinstance(entity, dict):
+                continue
+
+            raw_name = str(entity.get("name", "")).strip()
+            normalized_name = normalize_name(raw_name)
+
+            if not normalized_name:
+                continue
+
+            record = records.setdefault(
+                normalized_name,
+                {
+                    "normalized_name": normalized_name,
+                    "variants": set(),
+                    "supporting_batches": set(),
+                    "supporting_patents": set(),
+                    "evidence_items": [],
+                    "class_ids": set(),
+                    "occurrence_count": 0,
+                },
+            )
+
+            record["variants"].add(raw_name)
+            record["supporting_batches"].add(batch_id)
+            record["occurrence_count"] += 1
+
+            class_id = str(entity.get("class_id", "")).strip()
+            if class_id:
+                record["class_ids"].add(class_id)
+
+            patents = entity.get("supporting_patents", []) or []
+            if isinstance(patents, list):
+                record["supporting_patents"].update(
+                    str(p).strip()
+                    for p in patents
+                    if str(p).strip()
+                )
+
+            evidence = entity.get("evidence", []) or []
+            if isinstance(evidence, list):
+                record["evidence_items"].extend(
+                    item for item in evidence if isinstance(item, dict)
+                )
+
+    return records
+
+
+def collect_final_entity_records(
+    merged_ontology: dict[str, Any],
+) -> dict[str, dict[str, Any]]:
+    """
+    Collect normalized entity records from the final merged ontology.
+    """
+    records: dict[str, dict[str, Any]] = {}
+
+    for entity in merged_ontology.get("entities", []) or []:
+        if not isinstance(entity, dict):
+            continue
+
+        raw_name = str(entity.get("name", "")).strip()
+        normalized_name = normalize_name(raw_name)
+
+        if not normalized_name:
+            continue
+
+        patents = entity.get("supporting_patents", []) or []
+        evidence = entity.get("evidence", []) or []
+
+        records[normalized_name] = {
+            "normalized_name": normalized_name,
+            "name": raw_name,
+            "class_id": str(entity.get("class_id", "")).strip(),
+            "definition": str(entity.get("definition", "")).strip(),
+            "supporting_patents": sorted({
+                str(p).strip()
+                for p in patents
+                if str(p).strip()
+            }) if isinstance(patents, list) else [],
+            "evidence_count_declared": int(entity.get("evidence_count", 0) or 0),
+            "evidence_item_count": (
+                len(evidence) if isinstance(evidence, list) else 0
+            ),
+        }
+
+    return records
+
+def find_likely_merge_target(
+    removed_name: str,
+    final_names: set[str],
+) -> str:
+    """
+    Find a conservative lexical merge candidate.
+
+    Examples:
+      semiconductor wafer -> wafer
+      inspection apparatus -> inspection tool may NOT be found here,
+      because that requires semantic normalization rather than containment.
+    """
+    removed_tokens = set(removed_name.split())
+
+    candidates: list[tuple[int, str]] = []
+
+    for final_name in final_names:
+        final_tokens = set(final_name.split())
+
+        if not final_tokens:
+            continue
+
+        if final_tokens.issubset(removed_tokens):
+            candidates.append((len(final_tokens), final_name))
+        elif removed_tokens.issubset(final_tokens):
+            candidates.append((len(removed_tokens), final_name))
+
+    if not candidates:
+        return ""
+
+    candidates.sort(key=lambda item: (-item[0], item[1]))
+    return candidates[0][1]
+
+def build_merge_effect_summary(
+    *,
+    partial_results: list[dict[str, Any]],
+    merge_input_summary: dict[str, Any],
+    merged_ontology: dict[str, Any],
+) -> dict[str, Any]:
+    """
+    Describe how the merge stage transformed the partial ontologies.
+
+    Entity outcomes:
+      - retained_exact: normalized entity exists before and after merge
+      - likely_merged: removed entity has a conservative lexical target
+      - removed: no matching final entity or likely merge target
+      - added_by_merge: final entity did not exist by normalized name
+        in the partial ontologies
+
+    'Likely merged' is diagnostic, not a definitive semantic judgment.
+    """
+    partial_records = collect_partial_entity_records(partial_results)
+    final_records = collect_final_entity_records(merged_ontology)
+
+    partial_names = set(partial_records)
+    final_names = set(final_records)
+
+    retained_names = sorted(partial_names & final_names)
+    removed_names = sorted(partial_names - final_names)
+    added_names = sorted(final_names - partial_names)
+
+    retained_entities: list[dict[str, Any]] = []
+    likely_merged_entities: list[dict[str, Any]] = []
+    removed_entities: list[dict[str, Any]] = []
+    added_entities: list[dict[str, Any]] = []
+
+    for name in retained_names:
+        partial = partial_records[name]
+        final = final_records[name]
+
+        retained_entities.append({
+            "normalized_name": name,
+            "partial_variants": sorted(partial["variants"]),
+            "final_name": final["name"],
+            "partial_occurrence_count": partial["occurrence_count"],
+            "partial_batch_support_count": len(
+                partial["supporting_batches"]
+            ),
+            "partial_patent_support_count": len(
+                partial["supporting_patents"]
+            ),
+            "final_patent_support_count": len(
+                final["supporting_patents"]
+            ),
+            "partial_evidence_item_count": len(
+                partial["evidence_items"]
+            ),
+            "final_evidence_item_count": final["evidence_item_count"],
+        })
+
+    for name in removed_names:
+        partial = partial_records[name]
+        target = find_likely_merge_target(name, final_names)
+
+        row = {
+            "normalized_name": name,
+            "partial_variants": sorted(partial["variants"]),
+            "partial_occurrence_count": partial["occurrence_count"],
+            "batch_support_count": len(partial["supporting_batches"]),
+            "supporting_batches": sorted(
+                partial["supporting_batches"]
+            ),
+            "patent_support_count": len(
+                partial["supporting_patents"]
+            ),
+            "supporting_patents": sorted(
+                partial["supporting_patents"]
+            ),
+            "class_ids": sorted(partial["class_ids"]),
+        }
+
+        if target:
+            likely_merged_entities.append({
+                **row,
+                "likely_merge_target": target,
+                "target_final_name": final_records[target]["name"],
+                "match_basis": "normalized token containment",
+            })
+        else:
+            removed_entities.append(row)
+
+    for name in added_names:
+        final = final_records[name]
+
+        added_entities.append({
+            "normalized_name": name,
+            "final_name": final["name"],
+            "class_id": final["class_id"],
+            "patent_support_count": len(
+                final["supporting_patents"]
+            ),
+            "supporting_patents": final["supporting_patents"],
+            "evidence_item_count": final["evidence_item_count"],
+            "interpretation": (
+                "Canonical name introduced during merge or concept "
+                "not present by the same normalized name in partial outputs."
+            ),
+        })
+
+    final_triples = merged_ontology.get("triples", []) or []
+
+    final_triple_keys = {
+        (
+            normalize_name(t.get("subject", "")),
+            normalize_name(t.get("relation", "")),
+            normalize_name(t.get("object", "")),
+        )
+        for t in final_triples
+        if (
+            isinstance(t, dict)
+            and normalize_name(t.get("subject", ""))
+            and normalize_name(t.get("relation", ""))
+            and normalize_name(t.get("object", ""))
+        )
+    }
+
+    final_relations = {
+        key[1] for key in final_triple_keys
+    }
+
+    partial_entity_total = int(
+        merge_input_summary.get("entity_total", 0)
+    )
+    partial_unique_entities = int(
+        merge_input_summary.get("unique_entity_count", 0)
+    )
+    partial_triple_total = int(
+        merge_input_summary.get("triple_total", 0)
+    )
+    partial_unique_triples = int(
+        merge_input_summary.get("unique_triple_count", 0)
+    )
+
+    final_entity_count = len(
+        merged_ontology.get("entities", []) or []
+    )
+    final_unique_entity_count = len(final_records)
+    final_triple_count = len(final_triples)
+    final_unique_triple_count = len(final_triple_keys)
+
+    return {
+        "summary": {
+            "partial_entity_total": partial_entity_total,
+            "partial_unique_entity_count": partial_unique_entities,
+            "final_entity_count": final_entity_count,
+            "final_unique_entity_count": final_unique_entity_count,
+            "retained_exact_count": len(retained_entities),
+            "likely_merged_count": len(likely_merged_entities),
+            "removed_count": len(removed_entities),
+            "added_by_merge_count": len(added_entities),
+            "entity_retention_ratio_from_raw": round(
+                final_entity_count / partial_entity_total,
+                6,
+            ) if partial_entity_total else 0.0,
+            "entity_retention_ratio_from_unique": round(
+                final_unique_entity_count / partial_unique_entities,
+                6,
+            ) if partial_unique_entities else 0.0,
+            "partial_triple_total": partial_triple_total,
+            "partial_unique_triple_count": partial_unique_triples,
+            "final_triple_count": final_triple_count,
+            "final_unique_triple_count": final_unique_triple_count,
+            "triple_retention_ratio_from_raw": round(
+                final_triple_count / partial_triple_total,
+                6,
+            ) if partial_triple_total else 0.0,
+            "triple_retention_ratio_from_unique": round(
+                final_unique_triple_count / partial_unique_triples,
+                6,
+            ) if partial_unique_triples else 0.0,
+            "partial_unique_relation_count": int(
+                merge_input_summary.get(
+                    "unique_relation_count",
+                    0,
+                )
+            ),
+            "final_unique_relation_count": len(final_relations),
+        },
+        "retained_entities": retained_entities,
+        "likely_merged_entities": likely_merged_entities,
+        "removed_entities": removed_entities,
+        "added_by_merge_entities": added_entities,
+        "notes": [
+            "Retained entities use exact normalized-name matching.",
+            "Likely merged entities use conservative token-containment matching.",
+            "Added-by-merge entities may be valid canonical names introduced by the merger; they are not automatically hallucinations.",
+            "Removed entities require manual review to distinguish appropriate pruning from excessive compression.",
+        ],
+    }
+
+def write_merge_effect_summary(
+    *,
+    output_dir: Path,
+    partial_results: list[dict[str, Any]],
+    merge_input_summary: dict[str, Any],
+    merged_ontology: dict[str, Any],
+) -> tuple[Path, dict[str, Any]]:
+    analysis_dir = output_dir / "analysis"
+    analysis_dir.mkdir(parents=True, exist_ok=True)
+
+    result = build_merge_effect_summary(
+        partial_results=partial_results,
+        merge_input_summary=merge_input_summary,
+        merged_ontology=merged_ontology,
+    )
+
+    path = analysis_dir / "merge_effect_summary.json"
+    write_json(path, result)
+
+    summary = result["summary"]
+
+    print()
+    print("Merge effect summary")
+    print("--------------------")
+    print(
+        f"  entities:      "
+        f"{summary['partial_entity_total']} raw / "
+        f"{summary['partial_unique_entity_count']} unique "
+        f"-> {summary['final_entity_count']} final"
+    )
+    print(f"  retained exact: {summary['retained_exact_count']}")
+    print(f"  likely merged:  {summary['likely_merged_count']}")
+    print(f"  removed:        {summary['removed_count']}")
+    print(f"  added by merge: {summary['added_by_merge_count']}")
+    print(
+        f"  triples:       "
+        f"{summary['partial_triple_total']} raw / "
+        f"{summary['partial_unique_triple_count']} unique "
+        f"-> {summary['final_triple_count']} final"
+    )
+    print(
+        f"  relations:     "
+        f"{summary['partial_unique_relation_count']} "
+        f"-> {summary['final_unique_relation_count']}"
+    )
+    print(f"  summary file:  {path}")
+
+    return path, result
+
 def run_merge_ontology(
     *,
     client: OpenAI,
     model: str,
+    notes: str,
     output_dir: Path,
     partial_results: list[dict[str, Any]],
     system_prompt: str,
@@ -1203,6 +1603,7 @@ def run_merge_ontology(
 
     metadata = {
         "model": model,
+        "notes": notes,
         "merge_prompt_version": merge_prompt_version,
         "system_prompt_path": str(system_prompt_path),
         "system_prompt_hash": sha256_text(system_prompt),
@@ -1314,7 +1715,10 @@ def main() -> None:
         args.merge_prompt_version
     )
 
-    run_label = f"corpus_run_{now_label()}"
+    run_label = (
+        f"corpus_run_{now_label()}_"
+        f"{safe_label(args.model)}"
+    )
     output_dir = (
         experiments_root
         / args.experiment_name
@@ -1331,6 +1735,7 @@ def main() -> None:
     print(f"Ontology version:      {ONTOLOGY_VERSION}")
     print(f"Extraction version:    {EXTRACTION_VERSION}")
     print(f"Model:                 {args.model}")
+    print(f"Notes:                 {args.notes}")
     print(f"Sample size:           {args.sample_size}")
     print(f"Sample seed:           {args.sample_seed}")
     print(f"Batch size:            {args.batch_size}")
@@ -1369,6 +1774,7 @@ def main() -> None:
     corpus_selection = write_corpus_selection(
         corpus_selection_path,
         experiment_name=args.experiment_name,
+        notes=args.notes,
         ontology_version=ONTOLOGY_VERSION,
         partial_prompt_version=args.partial_prompt_version,
         merge_prompt_version=args.merge_prompt_version,
@@ -1389,6 +1795,7 @@ def main() -> None:
     partial_results = run_all_partial_batches(
         client=client,
         model=args.model,
+        notes=args.notes,
         output_dir=output_dir,
         patent_batches=patent_batches,
         patent_data_root=patent_data_root,
@@ -1408,6 +1815,7 @@ def main() -> None:
     merge_result = run_merge_ontology(
         client=client,
         model=args.model,
+        notes=args.notes,
         output_dir=output_dir,
         partial_results=partial_results,
         system_prompt=merge_system_prompt,
@@ -1416,8 +1824,20 @@ def main() -> None:
         max_output_tokens=args.max_output_tokens_merge,
     )
 
+    merge_effect_summary_path, merge_effect_summary = (
+        write_merge_effect_summary(
+            output_dir=output_dir,
+            partial_results=partial_results,
+            merge_input_summary=merge_input_summary,
+            merged_ontology=merge_result["ontology"],
+        )
+    )
+
+    merge_effect_metrics = merge_effect_summary["summary"]
+
     run_summary = {
         "experiment_name": args.experiment_name,
+        "notes": args.notes,
         "ontology_version": ONTOLOGY_VERSION,
         "extraction_version": EXTRACTION_VERSION,
         "model": args.model,
@@ -1445,6 +1865,38 @@ def main() -> None:
         ),
         "merge_input_summary_path": str(merge_input_summary_path),
         "merge_input_summary_hash": sha256_json(merge_input_summary),
+        "merge_effect_summary_path": str(merge_effect_summary_path),
+        "merge_effect_summary_hash": sha256_json(merge_effect_summary),
+
+        "entity_retention_ratio_from_raw": (
+            merge_effect_metrics["entity_retention_ratio_from_raw"]
+        ),
+        "entity_retention_ratio_from_unique": (
+            merge_effect_metrics["entity_retention_ratio_from_unique"]
+        ),
+        "triple_retention_ratio_from_raw": (
+            merge_effect_metrics["triple_retention_ratio_from_raw"]
+        ),
+        "triple_retention_ratio_from_unique": (
+            merge_effect_metrics["triple_retention_ratio_from_unique"]
+        ),
+
+        "retained_exact_entity_count": (
+            merge_effect_metrics["retained_exact_count"]
+        ),
+        "likely_merged_entity_count": (
+            merge_effect_metrics["likely_merged_count"]
+        ),
+        "removed_entity_count": (
+            merge_effect_metrics["removed_count"]
+        ),
+        "added_by_merge_entity_count": (
+            merge_effect_metrics["added_by_merge_count"]
+        ),
+
+        "final_unique_relation_count": (
+            merge_effect_metrics["final_unique_relation_count"]
+        ),
         "partial_unique_entity_count": merge_input_summary["unique_entity_count"],
         "partial_entities_in_multiple_batches": (
             merge_input_summary["entities_in_multiple_batches"]
@@ -1497,6 +1949,7 @@ def main() -> None:
         f"--gold-dir {gold_dir} "
         f"--llm-output {merge_result['ontology_output_path']} "
         f"--out-dir {output_dir / 'scoring'}"
+        f"--ontology-version {ONTOLOGY_VERSION} "
     )
 
 
