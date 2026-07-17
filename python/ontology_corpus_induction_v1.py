@@ -2,18 +2,18 @@
 """
 ontology_corpus_induction_v1.py
 
-Experiment 8: Corpus-level ontology induction.
+Corpus-level ontology induction.
 
 This pipeline:
   1. Samples N patents deterministically.
   2. Splits them into batches.
   3. Builds compact corpus input packets.
-  4. Generates one partial ontology per batch.
-  5. Merges partial ontologies into one corpus ontology.
+  4. Generates one discovery ontology per batch.
+  5. Merges discovery ontologies into one corpus ontology.
   6. Writes ontology_output.json compatible with the existing scorer.
 
 This script does not score directly in v1. Scoring can be run using
-score_ontology_output.py against merge/ontology_output.json.
+score_ontology_output.py against final_ontology/ontology_output.json
 """
 
 from __future__ import annotations
@@ -25,7 +25,6 @@ import os
 import random
 import re
 import shutil
-import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -152,7 +151,7 @@ def parse_args() -> argparse.Namespace:
         "--batch-size",
         type=int,
         default=10,
-        help="Number of patents per partial ontology batch.",
+        help="Number of patents per discovery ontology batch.",
     )
 
     parser.add_argument(
@@ -170,29 +169,29 @@ def parse_args() -> argparse.Namespace:
     )
 
     parser.add_argument(
-        "--max-output-tokens-partial",
+        "--max-output-tokens-discovery",
         type=int,
         default=5000,
-        help="Max output tokens for each partial ontology generation call.",
+        help="Max output tokens for each discovery ontology generation call.",
     )
 
     parser.add_argument(
-        "--max-output-tokens-merge",
+        "--max-output-tokens-curation",
         type=int,
         default=7000,
-        help="Max output tokens for the merge ontology generation call.",
+        help="Max output tokens for the curation ontology generation call.",
     )
 
     parser.add_argument(
-        "--partial-prompt-version",
-        default="v1_corpus_partial_induction",
-        help="Prompt version for partial corpus ontology induction.",
+        "--discovery-prompt-version",
+        default="v3_corpus_discovery",
+        help="Prompt version for discovery corpus ontology induction.",
     )
 
     parser.add_argument(
-        "--merge-prompt-version",
-        default="v1_corpus_merge",
-        help="Prompt version for merging partial ontologies.",
+        "--curation-prompt-version",
+        default="v3_corpus_curation",
+        help="Prompt version for merging discovery ontologies.",
     )
 
     parser.add_argument(
@@ -413,8 +412,8 @@ def write_corpus_selection(
     experiment_name: str,
     notes: str,
     ontology_version: str,
-    partial_prompt_version: str,
-    merge_prompt_version: str,
+    discovery_prompt_version: str,
+    curation_prompt_version: str,
     extraction_version: str,
     model: str,
     sample_seed: int,
@@ -427,9 +426,10 @@ def write_corpus_selection(
 ) -> dict[str, Any]:
     payload = {
         "experiment_name": experiment_name,
+        "notes": notes,
         "ontology_version": ontology_version,
-        "partial_prompt_version": partial_prompt_version,
-        "merge_prompt_version": merge_prompt_version,
+        "discovery_prompt_version": discovery_prompt_version,
+        "curation_prompt_version": curation_prompt_version,
         "extraction_version": extraction_version,
         "model": model,
         "sample_seed": sample_seed,
@@ -459,17 +459,17 @@ def resolve_prompt_path(prompt_version: str) -> Path:
     """
     Resolve a prompt version to a prompt file.
 
-    Expected layout:
-      prompts/ontology_extraction/
-        v1_corpus_partial_induction_system.txt
-        v1_corpus_merge_system.txt
     """
     prompt_file_map = {
-        "v1_corpus_partial_induction": (
-            ONTOLOGY_PROMPTS_ROOT / "corpus_partial" / "v1_corpus_partial_induction_system.txt"
+        "v3_corpus_discovery": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "discovery"
+            / "v3_corpus_discovery_system.txt"
         ),
-        "v1_corpus_merge": (
-            ONTOLOGY_PROMPTS_ROOT / "corpus_merge" / "v1_corpus_merge_system.txt"
+        "v3_corpus_curation": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "curation"
+            / "v3_corpus_curation_system.txt"
         ),
     }
 
@@ -488,58 +488,64 @@ def load_prompt(prompt_version: str) -> tuple[Path, str]:
     return path, text
 
 
-def build_partial_user_prompt(batch_input: dict[str, Any]) -> str:
+def build_discovery_user_prompt(batch_input: dict[str, Any]) -> str:
     """
-    User prompt for inducing one partial ontology from a 10-patent batch.
+    User prompt for inducing one discovery ontology from a 10-patent batch.
     """
     return f"""
-Induce a compact semiconductor defect-engineering ontology from the following patent batch.
+    Induce a comprehensive discovery ontology from the following semiconductor patent batch.
 
-The batch contains {batch_input.get("patent_count", 0)} patents.
+    The batch contains {batch_input.get("patent_count", 0)} patents.
 
-Use only information supported by the patent text.
-Prefer concepts and relationships supported across multiple patents.
-Include single-patent concepts only when they are clearly central semiconductor manufacturing,
-defect, metrology, materials, equipment, process-control, or inspection concepts.
+    This is an intermediate discovery artifact, not the final ontology.
 
-Return only valid JSON matching the required schema.
+    Capture all meaningful semiconductor manufacturing, defect, metrology,
+    materials, equipment, process-control, inspection, measurement, and
+    process concepts supported by the batch.
 
-Patent batch JSON:
-{json.dumps(batch_input, ensure_ascii=False, indent=2)}
-""".strip()
+    Do not minimize the ontology.
+    Retain important domain concepts even when they appear in only one patent.
+    Use only information supported by the patent text.
+
+    Return only valid JSON matching the required schema.
+
+    Patent batch JSON:
+    {json.dumps(batch_input, ensure_ascii=False, indent=2)}
+    """.strip()
 
 
-def build_merge_user_prompt(partial_ontologies: list[dict[str, Any]]) -> str:
+def build_curation_user_prompt(discovery_ontologies: list[dict[str, Any]]) -> str:
     """
-    User prompt for merging partial ontologies into one corpus ontology.
+    User prompt for merging discovery ontologies into one corpus ontology.
     """
-    merge_input = {
-        "partial_ontology_count": len(partial_ontologies),
-        "partial_ontologies": partial_ontologies,
+    curation_input = {
+        "discovery_ontology_count": len(discovery_ontologies),
+        "discovery_ontologies": discovery_ontologies,
     }
 
     return f"""
-Merge the following partial ontologies into one consolidated semiconductor defect-engineering ontology.
+    Curate the following discovery ontologies into one coherent semiconductor
+    defect-engineering ontology.
 
-Your task:
-1. Deduplicate synonymous entities.
-2. Choose clear canonical entity names.
-3. Merge supporting patent lists and evidence.
-4. Remove weak, unsupported, overly generic, or duplicate concepts.
-5. Preserve useful semiconductor manufacturing, defect, metrology, materials, equipment, process, and inspection concepts.
-6. Merge duplicate triples and preserve evidence support.
-7. Return one final ontology.
+    Your task:
+    1. Preserve semantically distinct domain concepts.
+    2. Canonicalize true synonyms.
+    3. Consolidate supporting patent lists and evidence.
+    4. Eliminate only true duplicate concepts and relationships.
+    5. Retain established semiconductor concepts even when they occur in only one discovery ontology.
+    6. Remove unsupported, administrative, document-specific, or non-domain concepts.
+    7. Return one final curated ontology.
 
-Return only valid JSON matching the required schema.
+    Return only valid JSON matching the required schema.
 
-Partial ontologies JSON:
-{json.dumps(merge_input, ensure_ascii=False, indent=2)}
-""".strip()
+    Discovery ontologies JSON:
+    {json.dumps(curation_input, ensure_ascii=False, indent=2)}
+    """.strip()
 
 
 def build_corpus_ontology_response_schema(schema_name: str) -> dict[str, Any]:
     """
-    Structured output schema for both partial and merged corpus ontologies.
+    Structured output schema for both discovery and curated corpus ontologies.
 
     The scorer only requires:
       entities[].name
@@ -663,7 +669,7 @@ def normalize_ontology_payload(payload: Optional[dict[str, Any]]) -> dict[str, A
     }
 
 # =========================================================
-# Partial ontology generation
+# Merge ontology generation
 # =========================================================
 
 def call_openai_json(
@@ -705,7 +711,7 @@ def call_openai_json(
     return valid_json, parsed_payload, raw_text, parse_error
 
 
-def run_partial_ontology_batch(
+def run_discovery_ontology_batch(
     *,
     client: OpenAI,
     model: str,
@@ -715,29 +721,29 @@ def run_partial_ontology_batch(
     output_dir: Path,
     system_prompt: str,
     system_prompt_path: Path,
-    partial_prompt_version: str,
+    discovery_prompt_version: str,
     max_output_tokens: int,
 ) -> dict[str, Any]:
     """
-    Runs one partial corpus ontology induction call.
+    Runs one discovery corpus ontology induction call.
 
     Writes:
       corpus_input/batch_XXX_input.json
-      partial_ontologies/batch_XXX_raw_output.json
-      partial_ontologies/batch_XXX_partial_ontology.json
-      partial_ontologies/batch_XXX_metadata.json
+      discovery_ontologies/batch_XXX_raw_output.json
+      discovery_ontologies/batch_XXX_discovery_ontology.json
+      discovery_ontologies/batch_XXX_metadata.json
     """
     corpus_input_dir = output_dir / "corpus_input"
-    partial_dir = output_dir / "partial_ontologies"
+    discovery_dir = output_dir / "discovery_ontologies"
 
     batch_input_path = corpus_input_dir / f"{batch_id}_input.json"
-    raw_output_path = partial_dir / f"{batch_id}_raw_output.json"
-    partial_ontology_path = partial_dir / f"{batch_id}_partial_ontology.json"
-    metadata_path = partial_dir / f"{batch_id}_metadata.json"
+    raw_output_path = discovery_dir / f"{batch_id}_raw_output.json"
+    discovery_ontology_path = discovery_dir / f"{batch_id}_discovery_ontology.json"
+    metadata_path = discovery_dir / f"{batch_id}_metadata.json"
 
     write_json(batch_input_path, batch_input)
 
-    user_prompt = build_partial_user_prompt(batch_input)
+    user_prompt = build_discovery_user_prompt(batch_input)
 
     started_at = utcnow()
 
@@ -747,14 +753,14 @@ def run_partial_ontology_batch(
         system_prompt=system_prompt,
         user_prompt=user_prompt,
         response_schema=build_corpus_ontology_response_schema(
-            f"{batch_id}_partial_ontology"
+            f"{batch_id}_discovery_ontology"
         ),
         max_output_tokens=max_output_tokens,
     )
 
     finished_at = utcnow()
 
-    partial_ontology = normalize_ontology_payload(parsed_payload)
+    discovery_ontology = normalize_ontology_payload(parsed_payload)
 
     write_json(raw_output_path, {
         "raw_response": raw_text,
@@ -762,28 +768,28 @@ def run_partial_ontology_batch(
         "parse_error": parse_error,
     })
 
-    write_json(partial_ontology_path, partial_ontology)
+    write_json(discovery_ontology_path, discovery_ontology)
 
     metadata = {
         "batch_id": batch_id,
         "model": model,
         "notes": notes,
-        "partial_prompt_version": partial_prompt_version,
+        "discovery_prompt_version": discovery_prompt_version,
         "system_prompt_path": str(system_prompt_path),
         "system_prompt_hash": sha256_text(system_prompt),
         "user_prompt_hash": sha256_text(user_prompt),
         "input_hash": sha256_json(batch_input),
         "batch_input_path": str(batch_input_path),
         "raw_output_path": str(raw_output_path),
-        "partial_ontology_path": str(partial_ontology_path),
+        "discovery_ontology_path": str(discovery_ontology_path),
         "valid_json": valid_json,
         "parse_error": parse_error,
         "started_at_utc": started_at.isoformat(),
         "finished_at_utc": finished_at.isoformat(),
         "patent_count": batch_input.get("patent_count", 0),
         "patent_ids": batch_input.get("patent_ids", []),
-        "entity_count": len(partial_ontology.get("entities", [])),
-        "triple_count": len(partial_ontology.get("triples", [])),
+        "entity_count": len(discovery_ontology.get("entities", [])),
+        "triple_count": len(discovery_ontology.get("triples", [])),
     }
 
     write_json(metadata_path, metadata)
@@ -797,14 +803,14 @@ def run_partial_ontology_batch(
     return {
         "batch_id": batch_id,
         "batch_input_path": str(batch_input_path),
-        "partial_ontology_path": str(partial_ontology_path),
+        "discovery_ontology_path": str(discovery_ontology_path),
         "metadata_path": str(metadata_path),
-        "ontology": partial_ontology,
+        "ontology": discovery_ontology,
         "metadata": metadata,
     }
 
 
-def run_all_partial_batches(
+def run_all_discovery_batches(
     *,
     client: OpenAI,
     model: str,
@@ -813,22 +819,22 @@ def run_all_partial_batches(
     patent_data_root: Path,
     claims_to_use: int,
     chunks_to_use: int,
-    partial_system_prompt: str,
-    partial_system_prompt_path: Path,
-    partial_prompt_version: str,
+    discovery_system_prompt: str,
+    discovery_system_prompt_path: Path,
+    discovery_prompt_version: str,
     max_output_tokens: int,
     notes: str,
 ) -> list[dict[str, Any]]:
     """
-    Builds batch inputs and runs all partial ontology induction calls.
+    Builds batch inputs and runs all discovery ontology induction calls.
     """
-    partial_results: list[dict[str, Any]] = []
+    discovery_results: list[dict[str, Any]] = []
 
     for idx, patent_ids in enumerate(patent_batches, start=1):
         batch_id = f"batch_{idx:03d}"
 
         print()
-        print(f"Running partial ontology induction for {batch_id}")
+        print(f"Running discovery ontology induction for {batch_id}")
 
         batch_input = build_batch_input(
             batch_id=batch_id,
@@ -838,40 +844,40 @@ def run_all_partial_batches(
             chunks_to_use=chunks_to_use,
         )
 
-        result = run_partial_ontology_batch(
+        result = run_discovery_ontology_batch(
             client=client,
             model=model,
             notes=notes,
             batch_id=batch_id,
             batch_input=batch_input,
             output_dir=output_dir,
-            system_prompt=partial_system_prompt,
-            system_prompt_path=partial_system_prompt_path,
-            partial_prompt_version=partial_prompt_version,
+            system_prompt=discovery_system_prompt,
+            system_prompt_path=discovery_system_prompt_path,
+            discovery_prompt_version=discovery_prompt_version,
             max_output_tokens=max_output_tokens,
         )
 
-        partial_results.append(result)
+        discovery_results.append(result)
 
-    return partial_results
+    return discovery_results
 
 # =========================================================
-# Merge ontology generation
+# Ontology curation
 # =========================================================
 
-def build_merge_input(
-    partial_results: list[dict[str, Any]],
+def build_curation_input(
+    discovery_results: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """
-    Build a compact merge input from partial ontology results.
+    Build a compact curation input from discovery ontology results.
 
-    Keeps batch IDs and partial ontology payloads together so evidence
+    Keeps batch IDs and discovery ontology payloads together so evidence
     provenance is not lost during merging.
     """
-    partial_ontologies = []
+    discovery_ontologies = []
 
-    for result in partial_results:
-        partial_ontologies.append({
+    for result in discovery_results:
+        discovery_ontologies.append({
             "batch_id": result.get("batch_id", ""),
             "metadata": {
                 "patent_count": result.get("metadata", {}).get("patent_count", 0),
@@ -883,19 +889,19 @@ def build_merge_input(
         })
 
     return {
-        "partial_ontology_count": len(partial_ontologies),
-        "partial_ontologies": partial_ontologies,
+        "discovery_ontology_count": len(discovery_ontologies),
+        "discovery_ontologies": discovery_ontologies,
     }
 
 # =========================================================
-# Merge input diagnostics
+# Discovery stage diagnostics
 # =========================================================
 
-def build_merge_input_summary(
-    partial_results: list[dict[str, Any]],
+def build_discovery_stage_summary(
+    discovery_results: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """
-    Summarize the ontology induction behavior before the merge call.
+    Summarize the ontology induction behavior before the curation call.
 
     The summary describes:
       - total and average entity/triple counts
@@ -905,7 +911,7 @@ def build_merge_input_summary(
       - entity support by batch and patent
       - duplicate/canonicalization candidates
 
-    This is a diagnostic artifact only. It does not modify the merge input.
+    This is a diagnostic artifact only. It does not modify the curation input.
     """
     batch_rows: list[dict[str, Any]] = []
 
@@ -923,7 +929,7 @@ def build_merge_input_summary(
     entity_total = 0
     triple_total = 0
 
-    for result in partial_results:
+    for result in discovery_results:
         batch_id = str(result.get("batch_id", "")).strip()
         ontology = result.get("ontology", {}) or {}
         metadata = result.get("metadata", {}) or {}
@@ -986,7 +992,7 @@ def build_merge_input_summary(
                 triple_occurrence_counter[key] += 1
                 triple_batch_support[key].add(batch_id)
 
-    partial_count = len(partial_results)
+    discovery_count = len(discovery_results)
 
     unique_entity_count = len(entity_occurrence_counter)
     unique_triple_count = len(triple_occurrence_counter)
@@ -1000,7 +1006,7 @@ def build_merge_input_summary(
     entities_in_all_batches = sum(
         1
         for batches in entity_batch_support.values()
-        if partial_count > 0 and len(batches) == partial_count
+        if discovery_count > 0 and len(batches) == discovery_count
     )
 
     triples_in_multiple_batches = sum(
@@ -1088,7 +1094,7 @@ def build_merge_input_summary(
             })
 
     summary = {
-        "partial_ontology_count": partial_count,
+        "discovery_ontology_count": discovery_count,
         "entity_total": entity_total,
         "unique_entity_count": unique_entity_count,
         "duplicate_entity_occurrences": duplicate_entity_occurrences,
@@ -1096,18 +1102,18 @@ def build_merge_input_summary(
         "entities_in_multiple_batches": entities_in_multiple_batches,
         "entities_in_all_batches": entities_in_all_batches,
         "average_entities_per_batch": round(
-            entity_total / partial_count,
+            entity_total / discovery_count,
             6,
-        ) if partial_count else 0.0,
+        ) if discovery_count else 0.0,
         "triple_total": triple_total,
         "unique_triple_count": unique_triple_count,
         "duplicate_triple_occurrences": duplicate_triple_occurrences,
         "triple_duplicate_rate": round(triple_duplicate_rate, 6),
         "triples_in_multiple_batches": triples_in_multiple_batches,
         "average_triples_per_batch": round(
-            triple_total / partial_count,
+            triple_total / discovery_count,
             6,
-        ) if partial_count else 0.0,
+        ) if discovery_count else 0.0,
         "unique_relation_count": len(relation_counter),
         "batches": batch_rows,
         "top_entities": top_entities,
@@ -1118,26 +1124,26 @@ def build_merge_input_summary(
 
     return summary
 
-def write_merge_input_summary(
+def write_discovery_stage_summary(
     *,
     output_dir: Path,
-    partial_results: list[dict[str, Any]],
+    discovery_results: list[dict[str, Any]],
 ) -> tuple[Path, dict[str, Any]]:
     """
-    Build and write analysis/merge_input_summary.json.
+    Build and write analysis/discovery_stage_summary.json.
     """
     analysis_dir = output_dir / "analysis"
     analysis_dir.mkdir(parents=True, exist_ok=True)
 
-    summary = build_merge_input_summary(partial_results)
-    summary_path = analysis_dir / "merge_input_summary.json"
+    summary = build_discovery_stage_summary(discovery_results)
+    summary_path = analysis_dir / "discovery_stage_summary.json"
 
     write_json(summary_path, summary)
 
     print()
     print("Merge input summary")
     print("-------------------")
-    print(f"  partial ontologies:        {summary['partial_ontology_count']}")
+    print(f"  discovery ontologies:        {summary['discovery_ontology_count']}")
     print(f"  total entities:            {summary['entity_total']}")
     print(f"  unique entities:           {summary['unique_entity_count']}")
     print(f"  entities in 2+ batches:    {summary['entities_in_multiple_batches']}")
@@ -1153,21 +1159,21 @@ def write_merge_input_summary(
     return summary_path, summary
 
 # =========================================================
-# Merge effect diagnostics
+# Curation stage diagnostics
 # =========================================================
 
-def collect_partial_entity_records(
-    partial_results: list[dict[str, Any]],
+def collect_discovery_entity_records(
+    discovery_results: list[dict[str, Any]],
 ) -> dict[str, dict[str, Any]]:
     """
-    Collect normalized entity records across all partial ontologies.
+    Collect normalized entity records across all discovery ontologies.
 
     Returns:
       normalized entity name -> summary record
     """
     records: dict[str, dict[str, Any]] = {}
 
-    for result in partial_results:
+    for result in discovery_results:
         batch_id = str(result.get("batch_id", "")).strip()
         ontology = result.get("ontology", {}) or {}
 
@@ -1220,14 +1226,14 @@ def collect_partial_entity_records(
 
 
 def collect_final_entity_records(
-    merged_ontology: dict[str, Any],
+    curated_ontology: dict[str, Any],
 ) -> dict[str, dict[str, Any]]:
     """
-    Collect normalized entity records from the final merged ontology.
+    Collect normalized entity records from the final curationd ontology.
     """
     records: dict[str, dict[str, Any]] = {}
 
-    for entity in merged_ontology.get("entities", []) or []:
+    for entity in curated_ontology.get("entities", []) or []:
         if not isinstance(entity, dict):
             continue
 
@@ -1258,12 +1264,12 @@ def collect_final_entity_records(
 
     return records
 
-def find_likely_merge_target(
+def find_likely_curation_target(
     removed_name: str,
     final_names: set[str],
 ) -> str:
     """
-    Find a conservative lexical merge candidate.
+    Find a conservative lexical curation candidate.
 
     Examples:
       semiconductor wafer -> wafer
@@ -1291,33 +1297,33 @@ def find_likely_merge_target(
     candidates.sort(key=lambda item: (-item[0], item[1]))
     return candidates[0][1]
 
-def build_merge_effect_summary(
+def build_curation_effect_summary(
     *,
-    partial_results: list[dict[str, Any]],
-    merge_input_summary: dict[str, Any],
-    merged_ontology: dict[str, Any],
+    discovery_results: list[dict[str, Any]],
+    discovery_stage_summary: dict[str, Any],
+    curated_ontology: dict[str, Any],
 ) -> dict[str, Any]:
     """
-    Describe how the merge stage transformed the partial ontologies.
+    Describe how the curation stage transformed the discovery ontologies.
 
     Entity outcomes:
-      - retained_exact: normalized entity exists before and after merge
-      - likely_merged: removed entity has a conservative lexical target
-      - removed: no matching final entity or likely merge target
-      - added_by_merge: final entity did not exist by normalized name
-        in the partial ontologies
+      - retained_exact: normalized entity exists before and after curation
+      - likely_curationd: removed entity has a conservative lexical target
+      - removed: no matching final entity or likely curation target
+      - added_by_curation: final entity did not exist by normalized name
+        in the discovery ontologies
 
-    'Likely merged' is diagnostic, not a definitive semantic judgment.
+    'Likely curationd' is diagnostic, not a definitive semantic judgment.
     """
-    partial_records = collect_partial_entity_records(partial_results)
-    final_records = collect_final_entity_records(merged_ontology)
+    discovery_records = collect_discovery_entity_records(discovery_results)
+    final_records = collect_final_entity_records(curated_ontology)
 
-    partial_names = set(partial_records)
+    discovery_names = set(discovery_records)
     final_names = set(final_records)
 
-    retained_names = sorted(partial_names & final_names)
-    removed_names = sorted(partial_names - final_names)
-    added_names = sorted(final_names - partial_names)
+    retained_names = sorted(discovery_names & final_names)
+    removed_names = sorted(discovery_names - final_names)
+    added_names = sorted(final_names - discovery_names)
 
     retained_entities: list[dict[str, Any]] = []
     likely_merged_entities: list[dict[str, Any]] = []
@@ -1325,54 +1331,54 @@ def build_merge_effect_summary(
     added_entities: list[dict[str, Any]] = []
 
     for name in retained_names:
-        partial = partial_records[name]
+        discovery = discovery_records[name]
         final = final_records[name]
 
         retained_entities.append({
             "normalized_name": name,
-            "partial_variants": sorted(partial["variants"]),
+            "discovery_variants": sorted(discovery["variants"]),
             "final_name": final["name"],
-            "partial_occurrence_count": partial["occurrence_count"],
-            "partial_batch_support_count": len(
-                partial["supporting_batches"]
+            "discovery_occurrence_count": discovery["occurrence_count"],
+            "discovery_batch_support_count": len(
+                discovery["supporting_batches"]
             ),
-            "partial_patent_support_count": len(
-                partial["supporting_patents"]
+            "discovery_patent_support_count": len(
+                discovery["supporting_patents"]
             ),
             "final_patent_support_count": len(
                 final["supporting_patents"]
             ),
-            "partial_evidence_item_count": len(
-                partial["evidence_items"]
+            "discovery_evidence_item_count": len(
+                discovery["evidence_items"]
             ),
             "final_evidence_item_count": final["evidence_item_count"],
         })
 
     for name in removed_names:
-        partial = partial_records[name]
-        target = find_likely_merge_target(name, final_names)
+        discovery = discovery_records[name]
+        target = find_likely_curation_target(name, final_names)
 
         row = {
             "normalized_name": name,
-            "partial_variants": sorted(partial["variants"]),
-            "partial_occurrence_count": partial["occurrence_count"],
-            "batch_support_count": len(partial["supporting_batches"]),
+            "discovery_variants": sorted(discovery["variants"]),
+            "discovery_occurrence_count": discovery["occurrence_count"],
+            "batch_support_count": len(discovery["supporting_batches"]),
             "supporting_batches": sorted(
-                partial["supporting_batches"]
+                discovery["supporting_batches"]
             ),
             "patent_support_count": len(
-                partial["supporting_patents"]
+                discovery["supporting_patents"]
             ),
             "supporting_patents": sorted(
-                partial["supporting_patents"]
+                discovery["supporting_patents"]
             ),
-            "class_ids": sorted(partial["class_ids"]),
+            "class_ids": sorted(discovery["class_ids"]),
         }
 
         if target:
             likely_merged_entities.append({
                 **row,
-                "likely_merge_target": target,
+                "likely_curation_target": target,
                 "target_final_name": final_records[target]["name"],
                 "match_basis": "normalized token containment",
             })
@@ -1392,12 +1398,12 @@ def build_merge_effect_summary(
             "supporting_patents": final["supporting_patents"],
             "evidence_item_count": final["evidence_item_count"],
             "interpretation": (
-                "Canonical name introduced during merge or concept "
-                "not present by the same normalized name in partial outputs."
+                "Canonical name introduced during curation or concept "
+                "not present by the same normalized name in discovery outputs."
             ),
         })
 
-    final_triples = merged_ontology.get("triples", []) or []
+    final_triples = curated_ontology.get("triples", []) or []
 
     final_triple_keys = {
         (
@@ -1418,21 +1424,21 @@ def build_merge_effect_summary(
         key[1] for key in final_triple_keys
     }
 
-    partial_entity_total = int(
-        merge_input_summary.get("entity_total", 0)
+    discovery_entity_total = int(
+        discovery_stage_summary.get("entity_total", 0)
     )
-    partial_unique_entities = int(
-        merge_input_summary.get("unique_entity_count", 0)
+    discovery_unique_entities = int(
+        discovery_stage_summary.get("unique_entity_count", 0)
     )
-    partial_triple_total = int(
-        merge_input_summary.get("triple_total", 0)
+    discovery_triple_total = int(
+        discovery_stage_summary.get("triple_total", 0)
     )
-    partial_unique_triples = int(
-        merge_input_summary.get("unique_triple_count", 0)
+    discovery_unique_triples = int(
+        discovery_stage_summary.get("unique_triple_count", 0)
     )
 
     final_entity_count = len(
-        merged_ontology.get("entities", []) or []
+        curated_ontology.get("entities", []) or []
     )
     final_unique_entity_count = len(final_records)
     final_triple_count = len(final_triples)
@@ -1440,36 +1446,36 @@ def build_merge_effect_summary(
 
     return {
         "summary": {
-            "partial_entity_total": partial_entity_total,
-            "partial_unique_entity_count": partial_unique_entities,
+            "discovery_entity_total": discovery_entity_total,
+            "discovery_unique_entity_count": discovery_unique_entities,
             "final_entity_count": final_entity_count,
             "final_unique_entity_count": final_unique_entity_count,
             "retained_exact_count": len(retained_entities),
             "likely_merged_count": len(likely_merged_entities),
             "removed_count": len(removed_entities),
-            "added_by_merge_count": len(added_entities),
+            "added_by_curation_count": len(added_entities),
             "entity_retention_ratio_from_raw": round(
-                final_entity_count / partial_entity_total,
+                final_entity_count / discovery_entity_total,
                 6,
-            ) if partial_entity_total else 0.0,
+            ) if discovery_entity_total else 0.0,
             "entity_retention_ratio_from_unique": round(
-                final_unique_entity_count / partial_unique_entities,
+                final_unique_entity_count / discovery_unique_entities,
                 6,
-            ) if partial_unique_entities else 0.0,
-            "partial_triple_total": partial_triple_total,
-            "partial_unique_triple_count": partial_unique_triples,
+            ) if discovery_unique_entities else 0.0,
+            "discovery_triple_total": discovery_triple_total,
+            "discovery_unique_triple_count": discovery_unique_triples,
             "final_triple_count": final_triple_count,
             "final_unique_triple_count": final_unique_triple_count,
             "triple_retention_ratio_from_raw": round(
-                final_triple_count / partial_triple_total,
+                final_triple_count / discovery_triple_total,
                 6,
-            ) if partial_triple_total else 0.0,
+            ) if discovery_triple_total else 0.0,
             "triple_retention_ratio_from_unique": round(
-                final_unique_triple_count / partial_unique_triples,
+                final_unique_triple_count / discovery_unique_triples,
                 6,
-            ) if partial_unique_triples else 0.0,
-            "partial_unique_relation_count": int(
-                merge_input_summary.get(
+            ) if discovery_unique_triples else 0.0,
+            "discovery_unique_relation_count": int(
+                discovery_stage_summary.get(
                     "unique_relation_count",
                     0,
                 )
@@ -1479,32 +1485,32 @@ def build_merge_effect_summary(
         "retained_entities": retained_entities,
         "likely_merged_entities": likely_merged_entities,
         "removed_entities": removed_entities,
-        "added_by_merge_entities": added_entities,
+        "added_by_curation_entities": added_entities,
         "notes": [
             "Retained entities use exact normalized-name matching.",
-            "Likely merged entities use conservative token-containment matching.",
-            "Added-by-merge entities may be valid canonical names introduced by the merger; they are not automatically hallucinations.",
+            "Likely curationd entities use conservative token-containment matching.",
+            "Added-by-curation entities may be valid canonical names iintroduced during curation; they are not automatically hallucinations.",
             "Removed entities require manual review to distinguish appropriate pruning from excessive compression.",
         ],
     }
 
-def write_merge_effect_summary(
+def write_curation_effect_summary(
     *,
     output_dir: Path,
-    partial_results: list[dict[str, Any]],
-    merge_input_summary: dict[str, Any],
-    merged_ontology: dict[str, Any],
+    discovery_results: list[dict[str, Any]],
+    discovery_stage_summary: dict[str, Any],
+    curated_ontology: dict[str, Any],
 ) -> tuple[Path, dict[str, Any]]:
     analysis_dir = output_dir / "analysis"
     analysis_dir.mkdir(parents=True, exist_ok=True)
 
-    result = build_merge_effect_summary(
-        partial_results=partial_results,
-        merge_input_summary=merge_input_summary,
-        merged_ontology=merged_ontology,
+    result = build_curation_effect_summary(
+        discovery_results=discovery_results,
+        discovery_stage_summary=discovery_stage_summary,
+        curated_ontology=curated_ontology,
     )
 
-    path = analysis_dir / "merge_effect_summary.json"
+    path = analysis_dir / "curation_effect_summary.json"
     write_json(path, result)
 
     summary = result["summary"]
@@ -1514,65 +1520,65 @@ def write_merge_effect_summary(
     print("--------------------")
     print(
         f"  entities:      "
-        f"{summary['partial_entity_total']} raw / "
-        f"{summary['partial_unique_entity_count']} unique "
+        f"{summary['discovery_entity_total']} raw / "
+        f"{summary['discovery_unique_entity_count']} unique "
         f"-> {summary['final_entity_count']} final"
     )
     print(f"  retained exact: {summary['retained_exact_count']}")
-    print(f"  likely merged:  {summary['likely_merged_count']}")
+    print(f"  likely curationd:  {summary['likely_merged_count']}")
     print(f"  removed:        {summary['removed_count']}")
-    print(f"  added by merge: {summary['added_by_merge_count']}")
+    print(f"  added by curation: {summary['added_by_curation_count']}")
     print(
         f"  triples:       "
-        f"{summary['partial_triple_total']} raw / "
-        f"{summary['partial_unique_triple_count']} unique "
+        f"{summary['discovery_triple_total']} raw / "
+        f"{summary['discovery_unique_triple_count']} unique "
         f"-> {summary['final_triple_count']} final"
     )
     print(
         f"  relations:     "
-        f"{summary['partial_unique_relation_count']} "
+        f"{summary['discovery_unique_relation_count']} "
         f"-> {summary['final_unique_relation_count']}"
     )
     print(f"  summary file:  {path}")
 
     return path, result
 
-def run_merge_ontology(
+def run_curation_ontology(
     *,
     client: OpenAI,
     model: str,
     notes: str,
     output_dir: Path,
-    partial_results: list[dict[str, Any]],
+    discovery_results: list[dict[str, Any]],
     system_prompt: str,
     system_prompt_path: Path,
-    merge_prompt_version: str,
+    curation_prompt_version: str,
     max_output_tokens: int,
 ) -> dict[str, Any]:
     """
-    Merge partial ontologies into one consolidated corpus ontology.
+    Merge discovery ontologies into one consolidated corpus ontology.
 
     Writes:
-      merge/merge_input.json
-      merge/raw_merge_output.json
-      merge/ontology_output.json
-      merge/merge_metadata.json
+      curation/curation_input.json
+      curation/raw_curation_output.json
+      curation/ontology_output.json
+      curation/curation_metadata.json
     """
-    merge_dir = output_dir / "final_ontology"
-    merge_dir.mkdir(parents=True, exist_ok=True)
+    curation_dir = output_dir / "final_ontology"
+    curation_dir.mkdir(parents=True, exist_ok=True)
 
-    merge_input = build_merge_input(partial_results)
-    merge_input_path = merge_dir / "merge_input.json"
-    raw_output_path = merge_dir / "raw_merge_output.json"
-    ontology_output_path = merge_dir / "ontology_output.json"
-    metadata_path = merge_dir / "merge_metadata.json"
+    curation_input = build_curation_input(discovery_results)
+    curation_input_path = curation_dir / "curation_input.json"
+    raw_output_path = curation_dir / "raw_curation_output.json"
+    ontology_output_path = curation_dir / "ontology_output.json"
+    metadata_path = curation_dir / "curation_metadata.json"
 
-    write_json(merge_input_path, merge_input)
+    write_json(curation_input_path, curation_input)
 
-    user_prompt = build_merge_user_prompt(
-        partial_ontologies=[
+    user_prompt = build_curation_user_prompt(
+        discovery_ontologies=[
             item["ontology"]
-            for item in merge_input.get("partial_ontologies", [])
+            for item in curation_input.get("discovery_ontologies", [])
         ]
     )
 
@@ -1584,14 +1590,14 @@ def run_merge_ontology(
         system_prompt=system_prompt,
         user_prompt=user_prompt,
         response_schema=build_corpus_ontology_response_schema(
-            "merged_corpus_ontology"
+            "curationd_corpus_ontology"
         ),
         max_output_tokens=max_output_tokens,
     )
 
     finished_at = utcnow()
 
-    merged_ontology = normalize_ontology_payload(parsed_payload)
+    curated_ontology = normalize_ontology_payload(parsed_payload)
 
     write_json(raw_output_path, {
         "raw_response": raw_text,
@@ -1599,52 +1605,52 @@ def run_merge_ontology(
         "parse_error": parse_error,
     })
 
-    write_json(ontology_output_path, merged_ontology)
+    write_json(ontology_output_path, curated_ontology)
 
     metadata = {
         "model": model,
         "notes": notes,
-        "merge_prompt_version": merge_prompt_version,
+        "curation_prompt_version": curation_prompt_version,
         "system_prompt_path": str(system_prompt_path),
         "system_prompt_hash": sha256_text(system_prompt),
         "user_prompt_hash": sha256_text(user_prompt),
-        "merge_input_hash": sha256_json(merge_input),
-        "merge_input_path": str(merge_input_path),
+        "curation_input_hash": sha256_json(curation_input),
+        "curation_input_path": str(curation_input_path),
         "raw_output_path": str(raw_output_path),
         "ontology_output_path": str(ontology_output_path),
         "valid_json": valid_json,
         "parse_error": parse_error,
         "started_at_utc": started_at.isoformat(),
         "finished_at_utc": finished_at.isoformat(),
-        "partial_ontology_count": len(partial_results),
-        "partial_entity_total": sum(
+        "discovery_ontology_count": len(discovery_results),
+        "discovery_entity_total": sum(
             len(r.get("ontology", {}).get("entities", []))
-            for r in partial_results
+            for r in discovery_results
         ),
-        "partial_triple_total": sum(
+        "discovery_triple_total": sum(
             len(r.get("ontology", {}).get("triples", []))
-            for r in partial_results
+            for r in discovery_results
         ),
-        "merged_entity_count": len(merged_ontology.get("entities", [])),
-        "merged_triple_count": len(merged_ontology.get("triples", [])),
+        "curated_entity_count": len(curated_ontology.get("entities", [])),
+        "curated_triple_count": len(curated_ontology.get("triples", [])),
     }
 
     write_json(metadata_path, metadata)
 
     print()
-    print("Completed merge ontology")
-    print(f"  partial ontologies: {metadata['partial_ontology_count']}")
-    print(f"  partial entities:   {metadata['partial_entity_total']}")
-    print(f"  partial triples:    {metadata['partial_triple_total']}")
-    print(f"  merged entities:    {metadata['merged_entity_count']}")
-    print(f"  merged triples:     {metadata['merged_triple_count']}")
+    print("Completed curation ontology")
+    print(f"  discovery ontologies: {metadata['discovery_ontology_count']}")
+    print(f"  discovery entities:   {metadata['discovery_entity_total']}")
+    print(f"  discovery triples:    {metadata['discovery_triple_total']}")
+    print(f"  curationd entities:    {metadata['curated_entity_count']}")
+    print(f"  curationd triples:     {metadata['curated_triple_count']}")
     print(f"  valid:              {metadata['valid_json']}")
 
     return {
-        "merge_input_path": str(merge_input_path),
+        "curation_input_path": str(curation_input_path),
         "ontology_output_path": str(ontology_output_path),
         "metadata_path": str(metadata_path),
-        "ontology": merged_ontology,
+        "ontology": curated_ontology,
         "metadata": metadata,
     }
 
@@ -1655,8 +1661,8 @@ def run_merge_ontology(
 def snapshot_experiment(
     *,
     output_dir: Path,
-    partial_prompt_path: Path,
-    merge_prompt_path: Path,
+    discovery_prompt_path: Path,
+    curation_prompt_path: Path,
     gold_dir: Path,
 ) -> None:
     """
@@ -1669,13 +1675,13 @@ def snapshot_experiment(
     ontology_snapshot_dir.mkdir(parents=True, exist_ok=True)
 
     copy_if_exists(
-        partial_prompt_path,
-        prompt_snapshot_dir / partial_prompt_path.name,
+        discovery_prompt_path,
+        prompt_snapshot_dir / discovery_prompt_path.name,
     )
 
     copy_if_exists(
-        merge_prompt_path,
-        prompt_snapshot_dir / merge_prompt_path.name,
+        curation_prompt_path,
+        prompt_snapshot_dir / curation_prompt_path.name,
     )
 
     copytree_if_exists(
@@ -1708,11 +1714,11 @@ def main() -> None:
 
     client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 
-    partial_prompt_path, partial_system_prompt = load_prompt(
-        args.partial_prompt_version
+    discovery_prompt_path, discovery_system_prompt = load_prompt(
+        args.discovery_prompt_version
     )
-    merge_prompt_path, merge_system_prompt = load_prompt(
-        args.merge_prompt_version
+    curation_prompt_path, curation_system_prompt = load_prompt(
+        args.curation_prompt_version
     )
 
     run_label = (
@@ -1728,7 +1734,6 @@ def main() -> None:
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    print("Experiment 8: Corpus-Level Ontology Induction")
     print("---------------------------------------------")
     print(f"Experiment name:       {args.experiment_name}")
     print(f"Output directory:      {output_dir}")
@@ -1741,14 +1746,15 @@ def main() -> None:
     print(f"Batch size:            {args.batch_size}")
     print(f"Claims to use:         {args.claims_to_use}")
     print(f"Chunks to use:         {args.chunks_to_use}")
-    print(f"Partial prompt:        {args.partial_prompt_version}")
-    print(f"Merge prompt:          {args.merge_prompt_version}")
+    print(f"Discovery prompt:      {args.discovery_prompt_version}")
+    print(f"Curation prompt:       {args.curation_prompt_version}")
+    print("---------------------------------------------")
     print()
 
     snapshot_experiment(
         output_dir=output_dir,
-        partial_prompt_path=partial_prompt_path,
-        merge_prompt_path=merge_prompt_path,
+        discovery_prompt_path=discovery_prompt_path,
+        curation_prompt_path=curation_prompt_path,
         gold_dir=gold_dir,
     )
 
@@ -1776,8 +1782,8 @@ def main() -> None:
         experiment_name=args.experiment_name,
         notes=args.notes,
         ontology_version=ONTOLOGY_VERSION,
-        partial_prompt_version=args.partial_prompt_version,
-        merge_prompt_version=args.merge_prompt_version,
+        discovery_prompt_version=args.discovery_prompt_version,
+        curation_prompt_version=args.curation_prompt_version,
         extraction_version=EXTRACTION_VERSION,
         model=args.model,
         sample_seed=args.sample_seed,
@@ -1792,7 +1798,7 @@ def main() -> None:
     print(f"Wrote corpus selection: {corpus_selection_path}")
     print()
 
-    partial_results = run_all_partial_batches(
+    discovery_results = run_all_discovery_batches(
         client=client,
         model=args.model,
         notes=args.notes,
@@ -1801,39 +1807,39 @@ def main() -> None:
         patent_data_root=patent_data_root,
         claims_to_use=args.claims_to_use,
         chunks_to_use=args.chunks_to_use,
-        partial_system_prompt=partial_system_prompt,
-        partial_system_prompt_path=partial_prompt_path,
-        partial_prompt_version=args.partial_prompt_version,
-        max_output_tokens=args.max_output_tokens_partial,
+        discovery_system_prompt=discovery_system_prompt,
+        discovery_system_prompt_path=discovery_prompt_path,
+        discovery_prompt_version=args.discovery_prompt_version,
+        max_output_tokens=args.max_output_tokens_discovery,
     )
 
-    merge_input_summary_path, merge_input_summary = write_merge_input_summary(
+    discovery_stage_summary_path, discovery_stage_summary = write_discovery_stage_summary(
         output_dir=output_dir,
-       partial_results=partial_results,
+       discovery_results=discovery_results,
     )
 
-    merge_result = run_merge_ontology(
+    curation_result = run_curation_ontology(
         client=client,
         model=args.model,
         notes=args.notes,
         output_dir=output_dir,
-        partial_results=partial_results,
-        system_prompt=merge_system_prompt,
-        system_prompt_path=merge_prompt_path,
-        merge_prompt_version=args.merge_prompt_version,
-        max_output_tokens=args.max_output_tokens_merge,
+        discovery_results=discovery_results,
+        system_prompt=curation_system_prompt,
+        system_prompt_path=curation_prompt_path,
+        curation_prompt_version=args.curation_prompt_version,
+        max_output_tokens=args.max_output_tokens_curation,
     )
 
-    merge_effect_summary_path, merge_effect_summary = (
-        write_merge_effect_summary(
+    curation_effect_summary_path, curation_effect_summary = (
+        write_curation_effect_summary(
             output_dir=output_dir,
-            partial_results=partial_results,
-            merge_input_summary=merge_input_summary,
-            merged_ontology=merge_result["ontology"],
+            discovery_results=discovery_results,
+            discovery_stage_summary=discovery_stage_summary,
+            curated_ontology=curation_result["ontology"],
         )
     )
 
-    merge_effect_metrics = merge_effect_summary["summary"]
+    curation_effect_metrics = curation_effect_summary["summary"]
 
     run_summary = {
         "experiment_name": args.experiment_name,
@@ -1846,88 +1852,88 @@ def main() -> None:
         "batch_size": args.batch_size,
         "claims_to_use": args.claims_to_use,
         "chunks_to_use": args.chunks_to_use,
-        "partial_prompt_version": args.partial_prompt_version,
-        "merge_prompt_version": args.merge_prompt_version,
-        "partial_prompt_path": str(partial_prompt_path),
-        "merge_prompt_path": str(merge_prompt_path),
-        "partial_prompt_hash": sha256_text(partial_system_prompt),
-        "merge_prompt_hash": sha256_text(merge_system_prompt),
+        "discovery_prompt_version": args.discovery_prompt_version,
+        "curation_prompt_version": args.curation_prompt_version,
+        "discovery_prompt_path": str(discovery_prompt_path),
+        "curation_prompt_path": str(curation_prompt_path),
+        "discovery_prompt_hash": sha256_text(discovery_system_prompt),
+        "curation_prompt_hash": sha256_text(curation_system_prompt),
         "corpus_selection_path": str(corpus_selection_path),
         "corpus_selection_hash": sha256_json(corpus_selection),
-        "partial_batch_count": len(partial_results),
-        "partial_entity_total": sum(
+        "discovery_batch_count": len(discovery_results),
+        "discovery_entity_total": sum(
             len(r.get("ontology", {}).get("entities", []))
-            for r in partial_results
+            for r in discovery_results
         ),
-        "partial_triple_total": sum(
+        "discovery_triple_total": sum(
             len(r.get("ontology", {}).get("triples", []))
-            for r in partial_results
+            for r in discovery_results
         ),
-        "merge_input_summary_path": str(merge_input_summary_path),
-        "merge_input_summary_hash": sha256_json(merge_input_summary),
-        "merge_effect_summary_path": str(merge_effect_summary_path),
-        "merge_effect_summary_hash": sha256_json(merge_effect_summary),
+        "discovery_stage_summary_path": str(discovery_stage_summary_path),
+        "discovery_stage_summary_hash": sha256_json(discovery_stage_summary),
+        "curation_effect_summary_path": str(curation_effect_summary_path),
+        "curation_effect_summary_hash": sha256_json(curation_effect_summary),
 
         "entity_retention_ratio_from_raw": (
-            merge_effect_metrics["entity_retention_ratio_from_raw"]
+            curation_effect_metrics["entity_retention_ratio_from_raw"]
         ),
         "entity_retention_ratio_from_unique": (
-            merge_effect_metrics["entity_retention_ratio_from_unique"]
+            curation_effect_metrics["entity_retention_ratio_from_unique"]
         ),
         "triple_retention_ratio_from_raw": (
-            merge_effect_metrics["triple_retention_ratio_from_raw"]
+            curation_effect_metrics["triple_retention_ratio_from_raw"]
         ),
         "triple_retention_ratio_from_unique": (
-            merge_effect_metrics["triple_retention_ratio_from_unique"]
+            curation_effect_metrics["triple_retention_ratio_from_unique"]
         ),
 
         "retained_exact_entity_count": (
-            merge_effect_metrics["retained_exact_count"]
+            curation_effect_metrics["retained_exact_count"]
         ),
-        "likely_merged_entity_count": (
-            merge_effect_metrics["likely_merged_count"]
+        "likely_curated_entity_count": (
+            curation_effect_metrics["likely_merged_count"]
         ),
         "removed_entity_count": (
-            merge_effect_metrics["removed_count"]
+            curation_effect_metrics["removed_count"]
         ),
-        "added_by_merge_entity_count": (
-            merge_effect_metrics["added_by_merge_count"]
+        "added_by_curation_entity_count": (
+            curation_effect_metrics["added_by_curation_count"]
         ),
 
         "final_unique_relation_count": (
-            merge_effect_metrics["final_unique_relation_count"]
+            curation_effect_metrics["final_unique_relation_count"]
         ),
-        "partial_unique_entity_count": merge_input_summary["unique_entity_count"],
-        "partial_entities_in_multiple_batches": (
-            merge_input_summary["entities_in_multiple_batches"]
+        "discovery_unique_entity_count": discovery_stage_summary["unique_entity_count"],
+        "discovery_entities_in_multiple_batches": (
+            discovery_stage_summary["entities_in_multiple_batches"]
         ),
-        "partial_entities_in_all_batches": (
-            merge_input_summary["entities_in_all_batches"]
+        "discovery_entities_in_all_batches": (
+            discovery_stage_summary["entities_in_all_batches"]
         ),
-        "partial_entity_duplicate_rate": (
-            merge_input_summary["entity_duplicate_rate"]
+        "discovery_entity_duplicate_rate": (
+            discovery_stage_summary["entity_duplicate_rate"]
         ),
-        "partial_unique_triple_count": (
-            merge_input_summary["unique_triple_count"]
+        "discovery_unique_triple_count": (
+            discovery_stage_summary["unique_triple_count"]
         ),
-        "partial_triples_in_multiple_batches": (
-            merge_input_summary["triples_in_multiple_batches"]
+        "discovery_triples_in_multiple_batches": (
+            discovery_stage_summary["triples_in_multiple_batches"]
         ),
-        "partial_triple_duplicate_rate": (
-            merge_input_summary["triple_duplicate_rate"]
+        "discovery_triple_duplicate_rate": (
+            discovery_stage_summary["triple_duplicate_rate"]
         ),
-        "partial_unique_relation_count": (
-            merge_input_summary["unique_relation_count"]
+        "discovery_unique_relation_count": (
+            discovery_stage_summary["unique_relation_count"]
         ),
-        "final_ontology_path": merge_result["ontology_output_path"],
+        "final_ontology_path": curation_result["ontology_output_path"],
         "final_entity_count": len(
-            merge_result.get("ontology", {}).get("entities", [])
+            curation_result.get("ontology", {}).get("entities", [])
         ),
         "final_triple_count": len(
-            merge_result.get("ontology", {}).get("triples", [])
+            curation_result.get("ontology", {}).get("triples", [])
         ),
-        "valid_merge_json": merge_result.get("metadata", {}).get("valid_json", False),
-        "parse_error": merge_result.get("metadata", {}).get("parse_error"),
+        "valid_curation_json": curation_result.get("metadata", {}).get("valid_json", False),
+        "parse_error": curation_result.get("metadata", {}).get("parse_error"),
         "created_at_utc": utcnow().isoformat(),
     }
 
@@ -1935,20 +1941,20 @@ def main() -> None:
     write_json(run_summary_path, run_summary)
 
     print()
-    print("Experiment 8 corpus induction complete")
+    print(f"{args.experiment_name} complete")
     print("-------------------------------------")
     print(f"Run summary:          {run_summary_path}")
-    print(f"Final ontology:       {merge_result['ontology_output_path']}")
+    print(f"Final ontology:       {curation_result['ontology_output_path']}")
     print(f"Final entities:       {run_summary['final_entity_count']}")
     print(f"Final triples:        {run_summary['final_triple_count']}")
     print()
     print("Next scoring command:")
     print(
-        "/home/kevin/miniconda3/envs/praxis_env/bin/python "
+        "python "
         "/home/kevin/repos/praxis/python/score_ontology_output.py "
         f"--gold-dir {gold_dir} "
-        f"--llm-output {merge_result['ontology_output_path']} "
-        f"--out-dir {output_dir / 'scoring'}"
+        f"--llm-output {curation_result['ontology_output_path']} "
+        f"--out-dir {output_dir / 'scoring'} "
         f"--ontology-version {ONTOLOGY_VERSION} "
     )
 
