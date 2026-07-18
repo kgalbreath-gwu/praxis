@@ -32,6 +32,7 @@ from collections import Counter, defaultdict
 
 from dotenv import load_dotenv
 from openai import OpenAI
+from psycopg import logger
 
 from config import PROJECT_ROOT, ONTOLOGY_VERSION, ONTOLOGY_PROMPTS_ROOT
 
@@ -58,6 +59,18 @@ def now_label() -> str:
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
+def sha256_file(path: Path) -> str:
+    """
+    Compute the SHA-256 hash of a file.
+    """
+
+    digest = hashlib.sha256()
+
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+
+    return digest.hexdigest()
 
 def sha256_json(payload: Any) -> str:
     canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False)
@@ -117,6 +130,102 @@ def normalize_name(value: Any) -> str:
 
 def safe_label(value: str) -> str:
     return re.sub(r"[^a-zA-Z0-9._-]+", "_", value).strip("_")
+
+def load_frozen_patent_selection(selection_file: Path) -> dict:
+    """
+    Load and validate an existing corpus_selection.json file.
+    """
+
+    if not selection_file.exists():
+        raise FileNotFoundError(
+            f"Patent selection file not found: {selection_file}"
+        )
+
+    with selection_file.open("r", encoding="utf-8") as f:
+        selection = json.load(f)
+
+    required_fields = [
+        "selected_patents",
+        "patent_batches",
+    ]
+
+    missing = [
+        field
+        for field in required_fields
+        if field not in selection
+    ]
+
+    if missing:
+        raise ValueError(
+            f"Patent selection file is missing required fields: {missing}"
+        )
+
+    if not selection["selected_patents"]:
+        raise ValueError(
+            "Patent selection file contains no selected patents."
+        )
+
+    if not selection["patent_batches"]:
+        raise ValueError(
+            "Patent selection file contains no patent batches."
+        )
+    
+    logger.info(
+        "Loaded frozen patent selection: %d patents across %d batches.",
+        len(selection["selected_patents"]),
+        len(selection["patent_batches"]),
+    )
+
+    return selection
+
+def validate_frozen_patent_selection(
+    patent_data_root: Path,
+    selected_patents: list[str],
+    patent_batches: list[list[str]],
+) -> None:
+    """
+    Ensure every frozen patent exists and every batch is internally
+    consistent before starting the experiment.
+    """
+
+    # -----------------------------
+    # Validate patent files exist
+    # -----------------------------
+    missing = []
+
+    for patent_id in selected_patents:
+        patent_file = patent_data_root / patent_id / "source.json"
+
+        if not patent_file.exists():
+            missing.append(str(patent_file))
+
+    if missing:
+        raise FileNotFoundError(
+            "Missing patent files:\n"
+            + "\n".join(missing)
+        )
+
+    # -----------------------------
+    # Validate batches contain
+    # exactly the selected patents
+    # -----------------------------
+    flattened = [
+        patent
+        for batch in patent_batches
+        for patent in batch
+    ]
+
+    if flattened != selected_patents:
+        raise ValueError(
+            "Frozen patent batches do not exactly match "
+            "selected_patents ordering."
+        )
+
+    print(
+        f"Validated frozen corpus "
+        f"({len(selected_patents)} patents, "
+        f"{len(patent_batches)} batches)."
+    )
 
 # =========================================================
 # CLI
@@ -222,6 +331,23 @@ def parse_args() -> argparse.Namespace:
         "--gold-dir",
         default=os.getenv("GOLD_DIR", "/home/kevin/gx10_share/praxis/gold_standard_v0_4"),
         help="Frozen gold standard directory to snapshot.",
+    )
+
+    parser.add_argument(
+        "--patent-selection-file",
+        type=Path,
+        default=None,
+        help=(
+            "Optional existing corpus_selection.json to reuse. "
+            "When provided, patent sampling is skipped and the exact stored "
+            "patent IDs and batch assignments are used."
+        ),
+    )
+
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate setup and exit before making any LLM calls.",
     )
 
     return parser.parse_args()
@@ -1758,16 +1884,46 @@ def main() -> None:
         gold_dir=gold_dir,
     )
 
-    selected_patents = sample_patents(
-        patent_data_root=patent_data_root,
-        sample_size=args.sample_size,
-        sample_seed=args.sample_seed,
-    )
+    if args.patent_selection_file is not None:
+        frozen_selection = load_frozen_patent_selection(
+            args.patent_selection_file
+        )
 
-    patent_batches = chunk_list(
-        selected_patents,
-        batch_size=args.batch_size,
-    )
+        selected_patents = list(
+            frozen_selection["selected_patents"]
+        )
+
+        patent_batches = [
+            list(batch["patent_ids"])
+            for batch in frozen_selection["patent_batches"]
+        ]
+
+        selection_mode = "frozen"
+
+        print(
+            f"Using frozen patent selection: "
+            f"{args.patent_selection_file}"
+        )
+
+        validate_frozen_patent_selection(
+            patent_data_root=patent_data_root,
+            selected_patents=selected_patents,
+            patent_batches=patent_batches,
+        )
+
+    else:
+        selected_patents = sample_patents(
+            patent_data_root=patent_data_root,
+            sample_size=args.sample_size,
+            sample_seed=args.sample_seed,
+        )
+
+        patent_batches = chunk_list(
+            selected_patents,
+            batch_size=args.batch_size,
+        )
+
+        selection_mode = "seeded_random"
 
     print(f"Selected patents: {len(selected_patents)}")
     print(f"Patent batches:   {len(patent_batches)}")
@@ -1797,6 +1953,22 @@ def main() -> None:
 
     print(f"Wrote corpus selection: {corpus_selection_path}")
     print()
+
+    if args.dry_run:
+        print("---------------------------------------------")
+        print("DRY RUN SUCCESSFUL")
+        print("---------------------------------------------")
+        print(f"Selection mode: {selection_mode}")
+        print(f"Patents:        {len(selected_patents)}")
+        print(f"Batches:        {len(patent_batches)}")
+
+        for idx, batch in enumerate(patent_batches, start=1):
+            print(f"  batch_{idx:03d}: {len(batch)} patents")
+
+        print()
+        print("Corpus selection was validated.")
+        print("No discovery, curation, or other LLM calls were made.")
+        return
 
     discovery_results = run_all_discovery_batches(
         client=client,
@@ -1841,12 +2013,35 @@ def main() -> None:
 
     curation_effect_metrics = curation_effect_summary["summary"]
 
+    if selection_mode == "frozen":
+        patent_selection_metadata = {
+            "patent_selection": {
+                "mode": selection_mode,
+                "source_file": str(args.patent_selection_file),
+                "sha256": sha256_file(args.patent_selection_file),
+                "patent_count": len(selected_patents),
+                "batch_count": len(patent_batches),
+            }       
+        }
+    else:
+        patent_selection_metadata = {
+            "patent_selection": {
+                "mode": selection_mode,
+                "seed": args.sample_seed,
+                "sample_size": args.sample_size,
+                "batch_size": args.batch_size,
+                "patent_count": len(selected_patents),
+                "batch_count": len(patent_batches),
+            }
+        }
+
     run_summary = {
         "experiment_name": args.experiment_name,
         "notes": args.notes,
         "ontology_version": ONTOLOGY_VERSION,
         "extraction_version": EXTRACTION_VERSION,
         "model": args.model,
+        "patent_selection": patent_selection_metadata["patent_selection"],
         "sample_seed": args.sample_seed,
         "sample_size": args.sample_size,
         "batch_size": args.batch_size,
