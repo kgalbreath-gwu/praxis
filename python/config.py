@@ -65,5 +65,5 @@ ONTOLOGY_PROMPTS_ROOT = PROMPTS_ROOT
 
 OPENAI_MODEL = os.getenv(
     "OPENAI_MODEL",
-    "gpt-4o-mini"
+    "gpt-5.5"
 )

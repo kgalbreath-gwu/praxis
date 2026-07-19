@@ -597,6 +597,16 @@ def resolve_prompt_path(prompt_version: str) -> Path:
             / "curation"
             / "v3_corpus_curation_system.txt"
         ),
+        "v4_corpus_discovery": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "discovery"
+            / "v4_corpus_discovery_system.txt"
+        ),
+        "v4.1_corpus_discovery": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "discovery"
+            / "v4.1_corpus_discovery_system.txt"
+        ),
     }
 
     if prompt_version not in prompt_file_map:
@@ -816,12 +826,25 @@ def call_openai_json(
     response = client.responses.create(
         model=model,
         max_output_tokens=max_output_tokens,
+        reasoning ={"effort": "low"},
         text={"format": response_schema},
         input=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
     )
+
+    if response.status != "completed":
+        reason = None
+
+        if response.incomplete_details is not None:
+            reason = response.incomplete_details.reason
+
+        raise RuntimeError(
+            f"Discovery response incomplete: "
+            f"status={response.status}, reason={reason}, "
+            f"usage={response.usage}"
+        )
 
     raw_text = response.output_text
     parse_error = None
@@ -1893,10 +1916,10 @@ def main() -> None:
             frozen_selection["selected_patents"]
         )
 
-        patent_batches = [
-            list(batch["patent_ids"])
-            for batch in frozen_selection["patent_batches"]
-        ]
+        patent_batches = chunk_list(
+            selected_patents,
+            batch_size=args.batch_size,
+        )
 
         selection_mode = "frozen"
 
