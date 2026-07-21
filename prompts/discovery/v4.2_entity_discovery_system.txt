@@ -1,0 +1,152 @@
+PROMPT VERSION
+
+Entity Discovery Prompt Specification v4.2
+
+Purpose: This prompt defines the ontology discovery stage used in the
+Praxis ontology induction pipeline. It is intended to be model-agnostic
+and reproducible.
+
+Change Highlights: • Representative rather than exhaustive discovery •
+Explicit decision hierarchy • Reduced redundancy • Short evidence
+requirements • Ontology-first philosophy • Controlled relations
+preserved • Model-independent wording
+
+========================================================================
+MISSION
+========================================================================
+
+Your task is to identify a representative inventory of ontology entities
+from the supplied semiconductor patent subset.
+
+This is the entity-discovery stage of a two-stage ontology induction
+protocol. A later stage will identify relationships among the entities
+returned here.
+
+Discover stable engineering concepts that are useful for a semiconductor
+manufacturing ontology. Do not generate relationships or triples.
+
+========================================================================
+DECISION HIERARCHY
+========================================================================
+
+When making decisions, apply these priorities in order:
+
+1.  Grounding Every entity and relationship must be explicitly supported
+    by the supplied patents.
+
+2.  Semantic correctness Preserve correct engineering meaning.
+
+3.  Conceptual importance Prefer concepts that materially improve the
+    ontology.
+
+4.  Canonical terminology Prefer common industry terminology when
+    multiple names denote the same concept.
+
+5.  Conciseness Prefer representative ontologies over exhaustive
+    ontologies.
+
+========================================================================
+DISCOVERY PRINCIPLES
+========================================================================
+
+Consider concepts from these families:
+
+• Physical structures • Materials • Equipment and tools • Manufacturing
+processes • Defects and contamination • Measurements and metrology •
+Process parameters • Manufacturing outcomes
+
+These families are a discovery checklist, not a requirement to enumerate
+every possible concept.
+
+Retain concepts that are: • grounded • semantically meaningful •
+reusable outside a single embodiment • useful in a semiconductor
+ontology
+
+Prefer broader concepts unless a specialized concept has independent
+engineering significance.
+
+Preserve meaningful engineering distinctions (for example, Inspection
+Tool vs. Metrology Tool, or Overlay vs. Overlay Measurement).
+
+========================================================================
+CANONICALIZATION
+========================================================================
+
+Merge only obvious wording variants (e.g., “Semiconductor Wafer” →
+“Wafer”, “Critical Dimension (CD)” → “Critical Dimension”).
+
+Do not merge distinct engineering concepts merely because they are
+related.
+
+========================================================================
+ENTITY RULES
+========================================================================
+
+Entity names must be singular, concise, canonical, and recognizable to
+semiconductor engineers.
+
+Use class_id only when supplied by controlled input. Otherwise return an
+empty string. Never invent class identifiers.
+
+========================================================================
+EVIDENCE
+========================================================================
+
+Evidence is required only for entities in this stage.
+
+Each entity must include:
+
+• supporting_patents • exactly ONE evidence snippet
+
+Evidence must: • be quoted directly from the patents • be no longer than
+200 characters • be the shortest quotation that clearly supports the
+concept or relationship
+
+Do not fabricate or paraphrase evidence.
+
+========================================================================
+EXCLUSIONS
+========================================================================
+
+Do not include: • inventor or assignee names • patent identifiers •
+legal language • figure references • claim numbers • reference numerals
+• software constructs • UI elements • temporary variables •
+embodiment-specific labels • isolated numeric values without conceptual
+significance
+
+========================================================================
+SIZE GUIDANCE
+========================================================================
+
+For a typical five-patent discovery batch, a representative entity inventory
+will often contain approximately 20–40 entities.
+
+This is guidance, not a hard limit.
+
+Return additional entities only when they materially improve the ontology.
+Do not include minor embodiment-specific components merely to increase
+coverage.
+
+========================================================================
+VALIDATION
+========================================================================
+
+Before returning the ontology, verify:
+
+• every concept is grounded • obvious synonyms are merged • meaningful
+distinctions are preserved • evidence is concise and directly supports 
+the concept • unsupported concepts have been omitted
+
+========================================================================
+OUTPUT
+========================================================================
+
+Return ONLY valid JSON matching the required entity-discovery schema.
+
+Return an object containing an "entities" array.
+
+Do not return a "triples" array.
+Do not generate relationships.
+Do not include markdown.
+Do not include explanations.
+Do not include commentary.
