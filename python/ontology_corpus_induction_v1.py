@@ -259,6 +259,48 @@ def validate_relation_endpoints(
             f"Examples: {examples}"
         )
 
+def deduplicate_evidence_items(
+    evidence_items: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """
+    Deduplicate evidence deterministically while preserving
+    the complete evidence dictionaries.
+    """
+
+    evidence_by_key: dict[str, dict[str, Any]] = {}
+
+    for item in evidence_items:
+        if not isinstance(item, dict):
+            continue
+
+        patent_id = str(
+            item.get("patent_id", "")
+        ).strip()
+
+        text = str(
+            item.get("text", "")
+        ).strip()
+
+        if not patent_id and not text:
+            continue
+
+        key = json.dumps(
+            item,
+            sort_keys=True,
+            ensure_ascii=False,
+            default=str,
+        )
+
+        evidence_by_key.setdefault(
+            key,
+            dict(item),
+        )
+
+    return [
+        evidence_by_key[key]
+        for key in sorted(evidence_by_key)
+    ]
+
 # =========================================================
 # CLI
 # =========================================================
@@ -1477,350 +1519,815 @@ def select_entity_definition(
 
 
 def consolidate_discovery_ontologies(
-        discovery_ontologies: list[dict[str, Any]],
-    ) -> tuple[dict[str, Any], dict[str, Any]]:
-        """
-        Deterministically consolidate discovery ontologies before LLM refinement.
+    discovery_ontologies: list[dict[str, Any]],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """
+    Deterministically consolidate discovery ontologies before LLM refinement.
 
-        The function:
-        - groups entities by normalized name;
-        - selects one reproducible canonical display name;
-        - merges patent support and evidence;
-        - recalculates evidence counts;
-        - remaps triple endpoints to canonical names;
-        - deduplicates triples;
-        - merges triple provenance;
-        - rejects triples whose endpoints cannot be resolved.
+    The function:
+    - groups entities by normalized name;
+    - selects one reproducible canonical display name;
+    - merges patent support and evidence;
+    - recalculates evidence counts;
+    - remaps triple endpoints to canonical names;
+    - deduplicates triples;
+    - merges triple provenance;
+    - rejects triples whose endpoints cannot be resolved.
 
-        It intentionally does not attempt semantic synonym resolution. That remains
-        the responsibility of the bounded curation/refinement call.
-        """
-        entity_groups: dict[
-            str,
-            list[dict[str, Any]],
-        ] = defaultdict(list)
+    It intentionally does not attempt semantic synonym resolution. That remains
+    the responsibility of the bounded curation/refinement call.
+    """
+    entity_groups: dict[
+        str,
+        list[dict[str, Any]],
+    ] = defaultdict(list)
 
-        raw_entity_count = 0
-        raw_triple_count = 0
+    raw_entity_count = 0
+    raw_triple_count = 0
 
-        for ontology in discovery_ontologies:
-            normalized_ontology = normalize_ontology_payload(
-                ontology
-            )
+    for ontology in discovery_ontologies:
+        normalized_ontology = normalize_ontology_payload(
+            ontology
+        )
 
-            entities = normalized_ontology["entities"]
-            triples = normalized_ontology["triples"]
+        entities = normalized_ontology["entities"]
+        triples = normalized_ontology["triples"]
 
-            raw_entity_count += len(entities)
-            raw_triple_count += len(triples)
+        raw_entity_count += len(entities)
+        raw_triple_count += len(triples)
 
-            for entity in entities:
-                if not isinstance(entity, dict):
-                    continue
-
-                entity_key = normalize_entity_key(
-                    entity.get("name", "")
-                )
-
-                if not entity_key:
-                    continue
-
-                entity_groups[entity_key].append(entity)
-
-        consolidated_entities: list[dict[str, Any]] = []
-        canonical_name_by_key: dict[str, str] = {}
-
-        for entity_key in sorted(entity_groups):
-            records = entity_groups[entity_key]
-
-            canonical_name = select_canonical_entity_name(
-                records
-            )
-
-            if not canonical_name:
+        for entity in entities:
+            if not isinstance(entity, dict):
                 continue
 
-            canonical_name_by_key[entity_key] = canonical_name
-
-            class_id = select_most_common_string(
-                [
-                    record.get("class_id", "")
-                    for record in records
-                ]
+            entity_key = normalize_entity_key(
+                entity.get("name", "")
             )
 
-            definition = select_entity_definition(
-                records,
-                canonical_name=canonical_name,
-            )
+            if not entity_key:
+                continue
 
-            supporting_patents = merge_string_values(
-                [
-                    patent_id
-                    for record in records
-                    for patent_id in (
-                        record.get(
-                            "supporting_patents",
-                            [],
-                        )
-                        or []
+            entity_groups[entity_key].append(entity)
+
+    consolidated_entities: list[dict[str, Any]] = []
+    canonical_name_by_key: dict[str, str] = {}
+
+    for entity_key in sorted(entity_groups):
+        records = entity_groups[entity_key]
+
+        canonical_name = select_canonical_entity_name(
+            records
+        )
+
+        if not canonical_name:
+            continue
+
+        canonical_name_by_key[entity_key] = canonical_name
+
+        class_id = select_most_common_string(
+            [
+                record.get("class_id", "")
+                for record in records
+            ]
+        )
+
+        definition = select_entity_definition(
+            records,
+            canonical_name=canonical_name,
+        )
+
+        supporting_patents = merge_string_values(
+            [
+                patent_id
+                for record in records
+                for patent_id in (
+                    record.get(
+                        "supporting_patents",
+                        [],
                     )
-                ]
+                    or []
+                )
+            ]
+        )
+
+        evidence = merge_evidence_items(
+            [
+                record.get("evidence", []) or []
+                for record in records
+            ]
+        )
+
+        consolidated_entities.append({
+            "name": canonical_name,
+            "class_id": class_id,
+            "definition": definition,
+            "supporting_patents": supporting_patents,
+            "evidence_count": len(evidence),
+            "evidence": evidence,
+        })
+
+    consolidated_entities.sort(
+        key=lambda entity: (
+            entity["name"].casefold(),
+            entity["name"],
+        )
+    )
+
+    triple_groups: dict[
+        tuple[str, str, str],
+        list[dict[str, Any]],
+    ] = defaultdict(list)
+
+    rejected_triples: list[dict[str, Any]] = []
+
+    for ontology in discovery_ontologies:
+        normalized_ontology = normalize_ontology_payload(
+            ontology
+        )
+
+        for triple in normalized_ontology["triples"]:
+            if not isinstance(triple, dict):
+                continue
+
+            subject_key = normalize_entity_key(
+                triple.get("subject", "")
+            )
+            relation_key = normalize_relation_key(
+                triple.get("relation", "")
+            )
+            object_key = normalize_entity_key(
+                triple.get("object", "")
             )
 
-            evidence = merge_evidence_items(
-                [
-                    record.get("evidence", []) or []
-                    for record in records
-                ]
+            canonical_subject = canonical_name_by_key.get(
+                subject_key
+            )
+            canonical_object = canonical_name_by_key.get(
+                object_key
             )
 
-            consolidated_entities.append({
-                "name": canonical_name,
-                "class_id": class_id,
-                "definition": definition,
+            if (
+                not canonical_subject
+                or not relation_key
+                or not canonical_object
+            ):
+                rejected_triples.append({
+                    "triple": triple,
+                    "reason": (
+                        "Subject, relation, or object could not "
+                        "be resolved during consolidation."
+                    ),
+                })
+                continue
+
+            consolidated_key = (
+                normalize_entity_key(canonical_subject),
+                relation_key,
+                normalize_entity_key(canonical_object),
+            )
+
+            triple_groups[consolidated_key].append({
+                **triple,
+                "subject": canonical_subject,
+                "object": canonical_object,
+            })
+
+    consolidated_triples: list[dict[str, Any]] = []
+
+    for triple_key in sorted(triple_groups):
+        records = triple_groups[triple_key]
+
+        subject = str(
+            records[0].get("subject", "")
+        ).strip()
+
+        object_name = str(
+            records[0].get("object", "")
+        ).strip()
+
+        relation = select_most_common_string(
+            [
+                record.get("relation", "")
+                for record in records
+            ]
+        )
+
+        supporting_patents = merge_string_values(
+            [
+                patent_id
+                for record in records
+                for patent_id in (
+                    record.get(
+                        "supporting_patents",
+                        [],
+                    )
+                    or []
+                )
+            ]
+        )
+
+        evidence = merge_evidence_items(
+            [
+                record.get("evidence", []) or []
+                for record in records
+            ]
+        )
+
+        consolidated_triples.append({
+            "subject": subject,
+            "relation": relation,
+            "object": object_name,
+            "supporting_patents": supporting_patents,
+            "evidence_count": len(evidence),
+            "evidence": evidence,
+        })
+
+    consolidated_triples.sort(
+        key=lambda triple: (
+            triple["subject"].casefold(),
+            triple["relation"].casefold(),
+            triple["object"].casefold(),
+        )
+    )
+
+    consolidated_ontology = {
+        "entities": consolidated_entities,
+        "triples": consolidated_triples,
+    }
+
+    consolidation_metadata = {
+        "input_ontology_count": len(
+            discovery_ontologies
+        ),
+        "raw_entity_count": raw_entity_count,
+        "consolidated_entity_count": len(
+            consolidated_entities
+        ),
+        "removed_duplicate_entity_count": (
+            raw_entity_count
+            - len(consolidated_entities)
+        ),
+        "raw_triple_count": raw_triple_count,
+        "consolidated_triple_count": len(
+            consolidated_triples
+        ),
+        "removed_duplicate_or_invalid_triple_count": (
+            raw_triple_count
+            - len(consolidated_triples)
+        ),
+        "rejected_triple_count": len(
+            rejected_triples
+        ),
+        "rejected_triples": rejected_triples,
+    }
+
+    return (
+        consolidated_ontology,
+        consolidation_metadata,
+    )
+
+def build_refinement_input(
+    consolidated_ontology: dict[str, Any],
+) -> dict[str, Any]:
+    """
+    Build the compact ontology representation supplied to semantic refinement.
+
+    Full patent identifiers and evidence text remain in the deterministic
+    consolidated ontology. This compact representation provides stable source
+    IDs so the LLM can report exactly which consolidated records contributed
+    to each refined entity and triple.
+    """
+    refinement_entities: list[dict[str, Any]] = []
+
+    for index, entity in enumerate(
+        consolidated_ontology.get("entities", []),
+        start=1,
+    ):
+        source_entity_id = f"ENT_{index:04d}"
+
+        supporting_patents = (
+            entity.get("supporting_patents", []) or []
+        )
+
+        evidence = entity.get("evidence", []) or []
+
+        refinement_entities.append({
+            "source_entity_id": source_entity_id,
+            "name": str(entity.get("name", "")).strip(),
+            "class_id": str(
+                entity.get("class_id", "")
+            ).strip(),
+            "definition": str(
+                entity.get("definition", "")
+            ).strip(),
+            "supporting_patent_count": len(
+                supporting_patents
+            ),
+            "evidence_count": len(evidence),
+        })
+
+    refinement_triples: list[dict[str, Any]] = []
+
+    for index, triple in enumerate(
+        consolidated_ontology.get("triples", []),
+        start=1,
+    ):
+        source_triple_id = f"TRI_{index:04d}"
+
+        supporting_patents = (
+            triple.get("supporting_patents", []) or []
+        )
+
+        evidence = triple.get("evidence", []) or []
+
+        refinement_triples.append({
+            "source_triple_id": source_triple_id,
+            "subject": str(
+                triple.get("subject", "")
+            ).strip(),
+            "relation": str(
+                triple.get("relation", "")
+            ).strip(),
+            "object": str(
+                triple.get("object", "")
+            ).strip(),
+            "supporting_patent_count": len(
+                supporting_patents
+            ),
+            "evidence_count": len(evidence),
+        })
+
+    return {
+        "entity_count": len(refinement_entities),
+        "triple_count": len(refinement_triples),
+        "entities": refinement_entities,
+        "triples": refinement_triples,
+    }
+
+def rehydrate_semantic_refinement(
+    *,
+    consolidated_ontology: dict[str, Any],
+    refinement_input: dict[str, Any],
+    semantic_refinement: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """
+    Rebuild the final ontology by applying semantic refinement decisions
+    to the full deterministic consolidated ontology.
+
+    The semantic refinement contains compact source IDs only.
+    This function restores supporting patents and evidence from the
+    deterministic consolidated ontology.
+
+    Returns:
+        final_ontology
+        rehydration_metadata
+    """
+
+    consolidated_entities = (
+        consolidated_ontology.get("entities", [])
+    )
+    consolidated_triples = (
+        consolidated_ontology.get("triples", [])
+    )
+
+    refinement_entities = refinement_input.get("entities", [])
+    refinement_triples = refinement_input.get("triples", [])
+
+    semantic_entities = semantic_refinement.get("entities", [])
+    semantic_triples = semantic_refinement.get("triples", [])
+
+    # ---------------------------------------------------------
+    # Build deterministic source-ID lookups
+    # ---------------------------------------------------------
+
+    if len(consolidated_entities) != len(refinement_entities):
+        raise ValueError(
+            "Entity count mismatch between consolidated ontology "
+            "and refinement input: "
+            f"{len(consolidated_entities)} != "
+            f"{len(refinement_entities)}"
+        )
+
+    if len(consolidated_triples) != len(refinement_triples):
+        raise ValueError(
+            "Triple count mismatch between consolidated ontology "
+            "and refinement input: "
+            f"{len(consolidated_triples)} != "
+            f"{len(refinement_triples)}"
+        )
+
+    entity_by_source_id: dict[str, dict[str, Any]] = {}
+
+    for compact_entity, full_entity in zip(
+        refinement_entities,
+        consolidated_entities,
+        strict=True,
+    ):
+        source_entity_id = str(
+            compact_entity.get("source_entity_id", "")
+        ).strip()
+
+        if not source_entity_id:
+            raise ValueError(
+                "Refinement input entity is missing source_entity_id"
+            )
+
+        if source_entity_id in entity_by_source_id:
+            raise ValueError(
+                "Duplicate source_entity_id in refinement input: "
+                f"{source_entity_id}"
+            )
+
+        entity_by_source_id[source_entity_id] = full_entity
+
+    triple_by_source_id: dict[str, dict[str, Any]] = {}
+
+    for compact_triple, full_triple in zip(
+        refinement_triples,
+        consolidated_triples,
+        strict=True,
+    ):
+        source_triple_id = str(
+            compact_triple.get("source_triple_id", "")
+        ).strip()
+
+        if not source_triple_id:
+            raise ValueError(
+                "Refinement input triple is missing source_triple_id"
+            )
+
+        if source_triple_id in triple_by_source_id:
+            raise ValueError(
+                "Duplicate source_triple_id in refinement input: "
+                f"{source_triple_id}"
+            )
+
+        triple_by_source_id[source_triple_id] = full_triple
+
+    # ---------------------------------------------------------
+    # Rehydrate entities
+    # ---------------------------------------------------------
+
+    final_entities: list[dict[str, Any]] = []
+
+    used_entity_source_ids: set[str] = set()
+    duplicate_entity_source_ids: set[str] = set()
+    unknown_entity_source_ids: set[str] = set()
+
+    for semantic_entity in semantic_entities:
+        source_entity_ids = [
+            str(source_id).strip()
+            for source_id in semantic_entity.get(
+                "source_entity_ids",
+                [],
+            )
+            if str(source_id).strip()
+        ]
+
+        if not source_entity_ids:
+            raise ValueError(
+                "Semantic entity has no source_entity_ids: "
+                f"{semantic_entity.get('name', '')}"
+            )
+
+        source_entities: list[dict[str, Any]] = []
+
+        for source_entity_id in source_entity_ids:
+            if source_entity_id not in entity_by_source_id:
+                unknown_entity_source_ids.add(source_entity_id)
+                continue
+
+            if source_entity_id in used_entity_source_ids:
+                duplicate_entity_source_ids.add(
+                    source_entity_id
+                )
+
+            used_entity_source_ids.add(source_entity_id)
+            source_entities.append(
+                entity_by_source_id[source_entity_id]
+            )
+
+        if unknown_entity_source_ids:
+            continue
+
+        supporting_patents: list[str] = []
+        evidence: list[dict[str, Any]] = []
+
+        for source_entity in source_entities:
+            supporting_patents.extend(
+                source_entity.get("supporting_patents", [])
+            )
+            evidence.extend(
+                source_entity.get("evidence", [])
+            )
+
+        supporting_patents = sorted(
+            {
+                str(patent_id).strip()
+                for patent_id in supporting_patents
+                if str(patent_id).strip()
+            }
+        )
+
+        evidence = deduplicate_evidence_items(evidence)
+
+        final_entities.append(
+            {
+                "name": str(
+                    semantic_entity.get("name", "")
+                ).strip(),
+                "class_id": str(
+                    semantic_entity.get("class_id", "")
+                ).strip(),
+                "definition": str(
+                    semantic_entity.get("definition", "")
+                ).strip(),
                 "supporting_patents": supporting_patents,
                 "evidence_count": len(evidence),
                 "evidence": evidence,
-            })
-
-        consolidated_entities.sort(
-            key=lambda entity: (
-                entity["name"].casefold(),
-                entity["name"],
-            )
+            }
         )
 
-        triple_groups: dict[
-            tuple[str, str, str],
-            list[dict[str, Any]],
-        ] = defaultdict(list)
+    if unknown_entity_source_ids:
+        raise ValueError(
+            "Semantic refinement referenced unknown entity IDs: "
+            + ", ".join(sorted(unknown_entity_source_ids))
+        )
 
-        rejected_triples: list[dict[str, Any]] = []
+    if duplicate_entity_source_ids:
+        raise ValueError(
+            "Semantic refinement reused entity source IDs: "
+            + ", ".join(sorted(duplicate_entity_source_ids))
+        )
 
-        for ontology in discovery_ontologies:
-            normalized_ontology = normalize_ontology_payload(
-                ontology
+    # ---------------------------------------------------------
+    # Validate final entity names
+    # ---------------------------------------------------------
+
+    final_entity_names = {
+        str(entity.get("name", "")).strip()
+        for entity in final_entities
+        if str(entity.get("name", "")).strip()
+    }
+
+    if len(final_entity_names) != len(final_entities):
+        raise ValueError(
+            "Semantic refinement produced duplicate or empty "
+            "final entity names"
+        )
+
+    # ---------------------------------------------------------
+    # Rehydrate triples
+    # ---------------------------------------------------------
+
+    final_triples: list[dict[str, Any]] = []
+
+    used_triple_source_ids: set[str] = set()
+    duplicate_triple_source_ids: set[str] = set()
+    unknown_triple_source_ids: set[str] = set()
+    invalid_endpoint_triples: list[dict[str, str]] = []
+
+    for semantic_triple in semantic_triples:
+        source_triple_ids = [
+            str(source_id).strip()
+            for source_id in semantic_triple.get(
+                "source_triple_ids",
+                [],
+            )
+            if str(source_id).strip()
+        ]
+
+        if not source_triple_ids:
+            raise ValueError(
+                "Semantic triple has no source_triple_ids: "
+                f"{semantic_triple.get('subject', '')} "
+                f"{semantic_triple.get('relation', '')} "
+                f"{semantic_triple.get('object', '')}"
             )
 
-            for triple in normalized_ontology["triples"]:
-                if not isinstance(triple, dict):
-                    continue
+        source_triples: list[dict[str, Any]] = []
 
-                subject_key = normalize_entity_key(
-                    triple.get("subject", "")
+        for source_triple_id in source_triple_ids:
+            if source_triple_id not in triple_by_source_id:
+                unknown_triple_source_ids.add(
+                    source_triple_id
                 )
-                relation_key = normalize_relation_key(
-                    triple.get("relation", "")
-                )
-                object_key = normalize_entity_key(
-                    triple.get("object", "")
-                )
+                continue
 
-                canonical_subject = canonical_name_by_key.get(
-                    subject_key
-                )
-                canonical_object = canonical_name_by_key.get(
-                    object_key
+            if source_triple_id in used_triple_source_ids:
+                duplicate_triple_source_ids.add(
+                    source_triple_id
                 )
 
-                if (
-                    not canonical_subject
-                    or not relation_key
-                    or not canonical_object
-                ):
-                    rejected_triples.append({
-                        "triple": triple,
-                        "reason": (
-                            "Subject, relation, or object could not "
-                            "be resolved during consolidation."
-                        ),
-                    })
-                    continue
-
-                consolidated_key = (
-                    normalize_entity_key(canonical_subject),
-                    relation_key,
-                    normalize_entity_key(canonical_object),
-                )
-
-                triple_groups[consolidated_key].append({
-                    **triple,
-                    "subject": canonical_subject,
-                    "object": canonical_object,
-                })
-
-        consolidated_triples: list[dict[str, Any]] = []
-
-        for triple_key in sorted(triple_groups):
-            records = triple_groups[triple_key]
-
-            subject = str(
-                records[0].get("subject", "")
-            ).strip()
-
-            object_name = str(
-                records[0].get("object", "")
-            ).strip()
-
-            relation = select_most_common_string(
-                [
-                    record.get("relation", "")
-                    for record in records
-                ]
+            used_triple_source_ids.add(source_triple_id)
+            source_triples.append(
+                triple_by_source_id[source_triple_id]
             )
 
-            supporting_patents = merge_string_values(
-                [
-                    patent_id
-                    for record in records
-                    for patent_id in (
-                        record.get(
-                            "supporting_patents",
-                            [],
-                        )
-                        or []
-                    )
-                ]
+        if unknown_triple_source_ids:
+            continue
+
+        subject = str(
+            semantic_triple.get("subject", "")
+        ).strip()
+
+        relation = str(
+            semantic_triple.get("relation", "")
+        ).strip()
+
+        object_name = str(
+            semantic_triple.get("object", "")
+        ).strip()
+
+        if (
+            subject not in final_entity_names
+            or object_name not in final_entity_names
+        ):
+            invalid_endpoint_triples.append(
+                {
+                    "subject": subject,
+                    "relation": relation,
+                    "object": object_name,
+                }
+            )
+            continue
+
+        supporting_patents: list[str] = []
+        evidence: list[dict[str, Any]] = []
+
+        for source_triple in source_triples:
+            supporting_patents.extend(
+                source_triple.get("supporting_patents", [])
+            )
+            evidence.extend(
+                source_triple.get("evidence", [])
             )
 
-            evidence = merge_evidence_items(
-                [
-                    record.get("evidence", []) or []
-                    for record in records
-                ]
-            )
+        supporting_patents = sorted(
+            {
+                str(patent_id).strip()
+                for patent_id in supporting_patents
+                if str(patent_id).strip()
+            }
+        )
 
-            consolidated_triples.append({
+        evidence = deduplicate_evidence_items(evidence)
+
+        final_triples.append(
+            {
                 "subject": subject,
                 "relation": relation,
                 "object": object_name,
                 "supporting_patents": supporting_patents,
                 "evidence_count": len(evidence),
                 "evidence": evidence,
-            })
-
-        consolidated_triples.sort(
-            key=lambda triple: (
-                triple["subject"].casefold(),
-                triple["relation"].casefold(),
-                triple["object"].casefold(),
-            )
+            }
         )
 
-        consolidated_ontology = {
-            "entities": consolidated_entities,
-            "triples": consolidated_triples,
-        }
-
-        consolidation_metadata = {
-            "input_ontology_count": len(
-                discovery_ontologies
-            ),
-            "raw_entity_count": raw_entity_count,
-            "consolidated_entity_count": len(
-                consolidated_entities
-            ),
-            "removed_duplicate_entity_count": (
-                raw_entity_count
-                - len(consolidated_entities)
-            ),
-            "raw_triple_count": raw_triple_count,
-            "consolidated_triple_count": len(
-                consolidated_triples
-            ),
-            "removed_duplicate_or_invalid_triple_count": (
-                raw_triple_count
-                - len(consolidated_triples)
-            ),
-            "rejected_triple_count": len(
-                rejected_triples
-            ),
-            "rejected_triples": rejected_triples,
-        }
-
-        return (
-            consolidated_ontology,
-            consolidation_metadata,
+    if unknown_triple_source_ids:
+        raise ValueError(
+            "Semantic refinement referenced unknown triple IDs: "
+            + ", ".join(sorted(unknown_triple_source_ids))
         )
 
-def build_refinement_input(
-        consolidated_ontology: dict[str, Any],
-    ) -> dict[str, Any]:
-        """
-        Build the compact ontology representation supplied to semantic refinement.
+    if duplicate_triple_source_ids:
+        raise ValueError(
+            "Semantic refinement reused triple source IDs: "
+            + ", ".join(sorted(duplicate_triple_source_ids))
+        )
 
-        Full patent identifiers and evidence text remain in the deterministic
-        consolidated ontology. This compact representation provides stable source
-        IDs so the LLM can report exactly which consolidated records contributed
-        to each refined entity and triple.
-        """
-        refinement_entities: list[dict[str, Any]] = []
-
-        for index, entity in enumerate(
-            consolidated_ontology.get("entities", []),
-            start=1,
-        ):
-            source_entity_id = f"ENT_{index:04d}"
-
-            supporting_patents = (
-                entity.get("supporting_patents", []) or []
+    if invalid_endpoint_triples:
+        formatted = "; ".join(
+            (
+                f"{item['subject']} "
+                f"{item['relation']} "
+                f"{item['object']}"
             )
+            for item in invalid_endpoint_triples
+        )
 
-            evidence = entity.get("evidence", []) or []
+        raise ValueError(
+            "Semantic refinement produced triples with invalid "
+            f"entity endpoints: {formatted}"
+        )
 
-            refinement_entities.append({
-                "source_entity_id": source_entity_id,
-                "name": str(entity.get("name", "")).strip(),
-                "class_id": str(
-                    entity.get("class_id", "")
-                ).strip(),
-                "definition": str(
-                    entity.get("definition", "")
-                ).strip(),
-                "supporting_patent_count": len(
-                    supporting_patents
-                ),
-                "evidence_count": len(evidence),
-            })
+    # ---------------------------------------------------------
+    # Deterministic ordering
+    # ---------------------------------------------------------
 
-        refinement_triples: list[dict[str, Any]] = []
+    final_entities.sort(
+        key=lambda entity: normalize_entity_key(
+            entity.get("name", "")
+        )
+    )
 
-        for index, triple in enumerate(
-            consolidated_ontology.get("triples", []),
-            start=1,
-        ):
-            source_triple_id = f"TRI_{index:04d}"
+    final_triples.sort(
+        key=lambda triple: (
+            normalize_entity_key(
+                triple.get("subject", "")
+            ),
+            normalize_relation_key(
+                triple.get("relation", "")
+            ),
+            normalize_entity_key(
+                triple.get("object", "")
+            ),
+        )
+    )
 
-            supporting_patents = (
-                triple.get("supporting_patents", []) or []
-            )
+    # ---------------------------------------------------------
+    # Metadata
+    # ---------------------------------------------------------
 
-            evidence = triple.get("evidence", []) or []
+    all_entity_source_ids = set(entity_by_source_id)
+    all_triple_source_ids = set(triple_by_source_id)
 
-            refinement_triples.append({
-                "source_triple_id": source_triple_id,
-                "subject": str(
-                    triple.get("subject", "")
-                ).strip(),
-                "relation": str(
-                    triple.get("relation", "")
-                ).strip(),
-                "object": str(
-                    triple.get("object", "")
-                ).strip(),
-                "supporting_patent_count": len(
-                    supporting_patents
-                ),
-                "evidence_count": len(evidence),
-            })
+    removed_entity_source_ids = sorted(
+        all_entity_source_ids - used_entity_source_ids
+    )
 
-        return {
-            "entity_count": len(refinement_entities),
-            "triple_count": len(refinement_triples),
-            "entities": refinement_entities,
-            "triples": refinement_triples,
-        }
+    removed_triple_source_ids = sorted(
+        all_triple_source_ids - used_triple_source_ids
+    )
+
+    merged_entity_count = sum(
+        1
+        for entity in semantic_entities
+        if len(entity.get("source_entity_ids", [])) > 1
+    )
+
+    merged_triple_count = sum(
+        1
+        for triple in semantic_triples
+        if len(triple.get("source_triple_ids", [])) > 1
+    )
+
+    final_ontology = {
+        "entities": final_entities,
+        "triples": final_triples,
+    }
+
+    rehydration_metadata = {
+        "consolidated_entity_count": len(
+            consolidated_entities
+        ),
+        "semantic_entity_count": len(
+            semantic_entities
+        ),
+        "final_entity_count": len(final_entities),
+        "merged_entity_count": merged_entity_count,
+        "removed_entity_source_count": len(
+            removed_entity_source_ids
+        ),
+        "removed_entity_source_ids": (
+            removed_entity_source_ids
+        ),
+
+        "consolidated_triple_count": len(
+            consolidated_triples
+        ),
+        "semantic_triple_count": len(
+            semantic_triples
+        ),
+        "final_triple_count": len(final_triples),
+        "merged_triple_count": merged_triple_count,
+        "removed_triple_source_count": len(
+            removed_triple_source_ids
+        ),
+        "removed_triple_source_ids": (
+            removed_triple_source_ids
+        ),
+
+        "final_supporting_patent_count": len(
+            {
+                patent_id
+                for entity in final_entities
+                for patent_id in entity.get(
+                    "supporting_patents",
+                    [],
+                )
+            }
+            |
+            {
+                patent_id
+                for triple in final_triples
+                for patent_id in triple.get(
+                    "supporting_patents",
+                    [],
+                )
+            }
+        ),
+        "final_entity_evidence_count": sum(
+            len(entity.get("evidence", []))
+            for entity in final_entities
+        ),
+        "final_triple_evidence_count": sum(
+            len(triple.get("evidence", []))
+            for triple in final_triples
+        ),
+    }
+
+    return final_ontology, rehydration_metadata
 
 # =========================================================
 # Merge ontology generation
@@ -3045,9 +3552,7 @@ def run_curation_ontology(
     )
 
     user_prompt = build_curation_user_prompt(
-        refinement_input=[
-            refinement_input
-        ]
+        refinement_input=refinement_input
     )
 
     started_at = utcnow()
@@ -3068,24 +3573,45 @@ def run_curation_ontology(
 
     semantic_refinement = parsed_payload
 
-    semantic_output_path = (
+    semantic_refinement_output_path = (
         curation_dir / "semantic_refinement_output.json"
     )
 
+    rehydration_metadata_path = (
+        curation_dir / "rehydration_metadata.json"
+    )
+
     write_json(
-        semantic_output_path,
+        raw_output_path,
+        {
+            "raw_response": raw_text,
+            "valid_json": valid_json,
+            "parse_error": parse_error,
+        },
+    )
+
+    write_json(
+        semantic_refinement_output_path,
         semantic_refinement,
     )
 
-    ##curated_ontology = normalize_ontology_payload(parsed_payload)
+    final_ontology, rehydration_metadata = (
+        rehydrate_semantic_refinement(
+            consolidated_ontology=consolidated_ontology,
+            refinement_input=refinement_input,
+            semantic_refinement=semantic_refinement,
+        )
+    )
 
-    write_json(raw_output_path, {
-        "raw_response": raw_text,
-        "valid_json": valid_json,
-        "parse_error": parse_error,
-    })
+    write_json(
+        ontology_output_path,
+        final_ontology,
+    )
 
-    write_json(ontology_output_path, curated_ontology)
+    write_json(
+        rehydration_metadata_path,
+        rehydration_metadata,
+    )
 
     metadata = {
         "model": model,
@@ -3113,51 +3639,55 @@ def run_curation_ontology(
             len(r.get("ontology", {}).get("triples", []))
             for r in discovery_results
         ),
-        "consolidated_entity_count": (
-            consolidation_metadata[
-                "consolidated_entity_count"
-            ]
-        ),
-        "consolidated_triple_count": (
-            consolidation_metadata[
-                "consolidated_triple_count"
-            ]
-        ),
-        "removed_duplicate_entity_count": (
-            consolidation_metadata[
-                "removed_duplicate_entity_count"
-            ]
-        ),
-        "removed_duplicate_or_invalid_triple_count": (
-            consolidation_metadata[
-                "removed_duplicate_or_invalid_triple_count"
-            ]
-        ),
-        "curated_entity_count": len(curated_ontology.get("entities", [])),
-        "curated_triple_count": len(curated_ontology.get("triples", [])),
+        "consolidated_entity_count": (consolidation_metadata["consolidated_entity_count"]),
+        "consolidated_triple_count": (consolidation_metadata["consolidated_triple_count"]),
+        "removed_duplicate_entity_count": (consolidation_metadata["removed_duplicate_entity_count"]),
+        "removed_duplicate_or_invalid_triple_count": (consolidation_metadata["removed_duplicate_or_invalid_triple_count"]),
+        "semantic_entity_count": len(semantic_refinement.get("entities", [])),
+        "semantic_triple_count": len(semantic_refinement.get("triples", [])),
+        "semantic_refinement_output_path": str(semantic_refinement_output_path),
+        "semantic_refinement_output_hash": sha256_json(semantic_refinement),
+        "rehydration_metadata_path": str(rehydration_metadata_path),
+        "rehydration_metadata_hash": sha256_json(rehydration_metadata),
+        "final_entity_count": len(final_ontology.get("entities", [])),
+        "final_triple_count": len(final_ontology.get("triples", [])),
+        "final_entity_evidence_count": (rehydration_metadata["final_entity_evidence_count"]),
+        "final_triple_evidence_count": (rehydration_metadata["final_triple_evidence_count"]),
+        "final_supporting_patent_count": (rehydration_metadata["final_supporting_patent_count"]),
+        "merged_entity_count": (rehydration_metadata["merged_entity_count"]),
+        "merged_triple_count": (rehydration_metadata["merged_triple_count"]),
+        "removed_entity_source_count": (rehydration_metadata["removed_entity_source_count"]),
+        "removed_triple_source_count": (rehydration_metadata["removed_triple_source_count"]),
     }
 
     write_json(metadata_path, metadata)
 
     print()
     print("Completed curation ontology")
-    print(f"  discovery ontologies: {metadata['discovery_ontology_count']}")
-    print(f"  discovery entities:   {metadata['discovery_entity_total']}")
+    print(f"  discovery ontologies:  {metadata['discovery_ontology_count']}")
+    print(f"  discovery entities:    {metadata['discovery_entity_total']}")
     print(f"  consolidated entities: {metadata['consolidated_entity_count']}")
-    print(f"  curated entities:     {metadata['curated_entity_count']}")
-    print(f"  discovery triples:    {metadata['discovery_triple_total']}")
-    print(f"  consolidated triples: {metadata['consolidated_triple_count']}")
-    print(f"  curated triples:      {metadata['curated_triple_count']}")
+    print(f"  semantic entities:     {metadata['semantic_entity_count']}")
+    print(f"  final entities:        {metadata['final_entity_count']}")
+    print(f"  semantic triples:      {metadata['semantic_triple_count']}")
+    print(f"  final triples:         {metadata['final_triple_count']}")
+    print(f"  entity evidence:       {metadata['final_entity_evidence_count']}")
+    print(f"  triple evidence:       {metadata['final_triple_evidence_count']}")
+    print(f"  supporting patents:    {metadata['final_supporting_patent_count']}")
     print(f"  refinement entities:  {refinement_input['entity_count']}")
     print(f"  refinement triples:   {refinement_input['triple_count']}")
     print(f"  valid:              {metadata['valid_json']}")
 
     return {
+        "ontology": final_ontology,
+        "ontology_output_path": str(ontology_output_path),
+        "semantic_refinement": semantic_refinement,
+        "semantic_refinement_output_path": str(semantic_refinement_output_path),
+        "rehydration_metadata": rehydration_metadata,
+        "rehydration_metadata_path": str(rehydration_metadata_path),
         "refinement_input_path": str(refinement_input_path),
         "curation_input_path": str(curation_input_path),
-        "ontology_output_path": str(ontology_output_path),
         "metadata_path": str(metadata_path),
-        "ontology": curated_ontology,
         "metadata": metadata,
         "consolidated_ontology_path": str(consolidated_ontology_path),
         "consolidation_metadata_path": str(consolidation_metadata_path),
@@ -3415,7 +3945,9 @@ def main() -> None:
         )
     )
 
-    curation_effect_metrics = curation_effect_summary["summary"]
+    curation_effect_metrics = (
+        curation_effect_summary["summary"]
+    )
 
     if selection_mode == "frozen":
         patent_selection_metadata = {
@@ -3528,13 +4060,34 @@ def main() -> None:
         "discovery_unique_relation_count": (
             discovery_stage_summary["unique_relation_count"]
         ),
-        "final_ontology_path": curation_result["ontology_output_path"],
+        #"final_ontology_path": curation_result["ontology_output_path"],
+        #"final_entity_count": len(
+        #    curation_result.get("ontology", {}).get("entities", [])
+        #),
+        #"final_triple_count": len(
+        #    curation_result.get("ontology", {}).get("triples", [])
+        #),
+        "final_ontology_path": (
+            curation_result["ontology_output_path"]
+        ),
         "final_entity_count": len(
-            curation_result.get("ontology", {}).get("entities", [])
+            curation_result
+            .get("ontology", {})
+            .get("entities", [])
         ),
         "final_triple_count": len(
-            curation_result.get("ontology", {}).get("triples", [])
+            curation_result
+            .get("ontology", {})
+            .get("triples", [])
         ),
+
+        "semantic_refinement_output_path": (
+            curation_result["semantic_refinement_output_path"]
+        ),
+        "rehydration_metadata_path": (
+            curation_result["rehydration_metadata_path"]
+        ),        
+
         "valid_curation_json": curation_result.get("metadata", {}).get("valid_json", False),
         "parse_error": curation_result.get("metadata", {}).get("parse_error"),
         "created_at_utc": utcnow().isoformat(),
@@ -3550,6 +4103,9 @@ def main() -> None:
     print(f"Final ontology:       {curation_result['ontology_output_path']}")
     print(f"Final entities:       {run_summary['final_entity_count']}")
     print(f"Final triples:        {run_summary['final_triple_count']}")
+    print(f"Semantic refinement:  {curation_result['semantic_refinement_output_path']}")
+    print(f"Rehydration metadata: {curation_result['rehydration_metadata_path']}")
+
     print()
     print("Next scoring command:")
     print(
