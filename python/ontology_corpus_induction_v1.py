@@ -2,15 +2,20 @@
 """
 ontology_corpus_induction_v1.py
 
-Corpus-level ontology induction.
+Corpus-level ontology induction with deterministic provenance preservation.
 
-This pipeline:
-  1. Samples N patents deterministically.
-  2. Splits them into batches.
-  3. Builds compact corpus input packets.
-  4. Generates one discovery ontology per batch.
-  5. Merges discovery ontologies into one corpus ontology.
-  6. Writes ontology_output.json compatible with the existing scorer.
+Pipeline stages:
+  1. Select patents deterministically.
+  2. Split the corpus into discovery batches.
+  3. Perform entity and relationship discovery per batch.
+  4. Consolidate discovery outputs deterministically.
+  5. Build a compact semantic-refinement representation.
+  6. Refine entities and relationships using an LLM.
+  7. Rehydrate the refined ontology with deterministic provenance.
+  8. Write final ontology, metadata, diagnostics, and scoring inputs.
+
+The final ontology is written to:
+    final_ontology/ontology_output.json
 
 This script does not score directly in v1. Scoring can be run using
 score_ontology_output.py against final_ontology/ontology_output.json
@@ -942,106 +947,6 @@ CONTROLLED_RELATIONS = [
     "located_in",
 ]
 
-def build_corpus_ontology_response_schema(schema_name: str) -> dict[str, Any]:
-    """
-    Structured output schema for both discovery and curated corpus ontologies.
-
-    The scorer only requires:
-      entities[].name
-      entities[].class_id
-      triples[].subject
-      triples[].relation
-      triples[].object
-
-    Additional corpus-level evidence fields are included for analysis.
-    """
-    return {
-        "type": "json_schema",
-        "name": schema_name,
-        "strict": True,
-        "schema": {
-            "type": "object",
-            "properties": {
-                "entities": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "name": {"type": "string"},
-                            "class_id": {"type": "string"},
-                            "definition": {"type": "string"},
-                            "supporting_patents": {
-                                "type": "array",
-                                "items": {"type": "string"},
-                            },
-                            "evidence_count": {"type": "integer"},
-                            "evidence": {
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "patent_id": {"type": "string"},
-                                        "text": {"type": "string"},
-                                    },
-                                    "required": ["patent_id", "text"],
-                                    "additionalProperties": False,
-                                },
-                            },
-                        },
-                        "required": [
-                            "name",
-                            "class_id",
-                            "definition",
-                            "supporting_patents",
-                            "evidence_count",
-                            "evidence",
-                        ],
-                        "additionalProperties": False,
-                    },
-                },
-                "triples": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "subject": {"type": "string"},
-                            "relation": {"type": "string"},
-                            "object": {"type": "string"},
-                            "supporting_patents": {
-                                "type": "array",
-                                "items": {"type": "string"},
-                            },
-                            "evidence_count": {"type": "integer"},
-                            "evidence": {
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "patent_id": {"type": "string"},
-                                        "text": {"type": "string"},
-                                    },
-                                    "required": ["patent_id", "text"],
-                                    "additionalProperties": False,
-                                },
-                            },
-                        },
-                        "required": [
-                            "subject",
-                            "relation",
-                            "object",
-                            "supporting_patents",
-                            "evidence_count",
-                            "evidence",
-                        ],
-                        "additionalProperties": False,
-                    },
-                },
-            },
-            "required": ["entities", "triples"],
-            "additionalProperties": False,
-        },
-    }
-
 def build_semantic_refinement_response_schema(
     schema_name: str,
 ) -> dict[str, Any]:
@@ -1913,7 +1818,6 @@ def build_refinement_input(
 def rehydrate_semantic_refinement(
     *,
     consolidated_ontology: dict[str, Any],
-    refinement_input: dict[str, Any],
     semantic_refinement: dict[str, Any],
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """
@@ -2089,17 +1993,13 @@ def rehydrate_semantic_refinement(
             if str(source_id).strip()
         ]
 
-        if not source_entity_ids:
-            raise ValueError(
-                "Semantic entity has no source_entity_ids: "
-                f"{semantic_entity.get('name', '')}"
-            )
-
         source_entities: list[dict[str, Any]] = []
+        has_unknown_entity_source = False
 
         for source_entity_id in source_entity_ids:
             if source_entity_id not in entity_by_source_id:
                 unknown_entity_source_ids.add(source_entity_id)
+                has_unknown_entity_source = True
                 continue
 
             if source_entity_id in used_entity_source_ids:
@@ -2112,7 +2012,7 @@ def rehydrate_semantic_refinement(
                 entity_by_source_id[source_entity_id]
             )
 
-        if unknown_entity_source_ids:
+        if has_unknown_entity_source:
             continue
 
         supporting_patents: list[str] = []
@@ -2202,21 +2102,15 @@ def rehydrate_semantic_refinement(
             if str(source_id).strip()
         ]
 
-        if not source_triple_ids:
-            raise ValueError(
-                "Semantic triple has no source_triple_ids: "
-                f"{semantic_triple.get('subject', '')} "
-                f"{semantic_triple.get('relation', '')} "
-                f"{semantic_triple.get('object', '')}"
-            )
-
         source_triples: list[dict[str, Any]] = []
+        has_unknown_triple_source = False
 
         for source_triple_id in source_triple_ids:
             if source_triple_id not in triple_by_source_id:
                 unknown_triple_source_ids.add(
                     source_triple_id
                 )
+                has_unknown_triple_source = True
                 continue
 
             if source_triple_id in used_triple_source_ids:
@@ -2229,7 +2123,7 @@ def rehydrate_semantic_refinement(
                 triple_by_source_id[source_triple_id]
             )
 
-        if unknown_triple_source_ids:
+        if has_unknown_triple_source:
             continue
 
         subject = str(
@@ -3594,13 +3488,26 @@ def run_curation_ontology(
     max_output_tokens: int,
 ) -> dict[str, Any]:
     """
-    Merge discovery ontologies into one consolidated corpus ontology.
+    Create the final corpus ontology from discovery outputs.
 
-    Writes:
-      curation/curation_input.json
-      curation/raw_curation_output.json
-      curation/ontology_output.json
-      curation/curation_metadata.json
+    Stages:
+    1. Build and write the discovery curation input.
+    2. Consolidate discovery ontologies deterministically.
+    3. Build the compact semantic-refinement input.
+    4. Run semantic refinement.
+    5. Rehydrate provenance into the final ontology.
+    6. Write all intermediate and final artifacts.
+
+    Writes under final_ontology/:
+    curation_input.json
+    deterministic_consolidated_ontology.json
+    deterministic_consolidation_metadata.json
+    deterministic_refinement_input.json
+    raw_curation_output.json
+    semantic_refinement_output.json
+    rehydration_metadata.json
+    ontology_output.json
+    curation_metadata.json
     """
     curation_dir = output_dir / "final_ontology"
     curation_dir.mkdir(parents=True, exist_ok=True)
@@ -3703,7 +3610,6 @@ def run_curation_ontology(
     final_ontology, rehydration_metadata = (
         rehydrate_semantic_refinement(
             consolidated_ontology=consolidated_ontology,
-            refinement_input=refinement_input,
             semantic_refinement=semantic_refinement,
         )
     )
