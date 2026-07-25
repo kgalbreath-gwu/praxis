@@ -828,7 +828,7 @@ def build_relation_discovery_user_prompt(
 
 def build_curation_user_prompt(
     *,
-    refinement_input: list[dict[str, Any]],
+    refinement_input: dict[str, Any],
 ) -> str:
 
     ontology_json = json.dumps(
@@ -876,17 +876,41 @@ You MUST NOT:
 
 • create new concepts unsupported by the ontology
 
-For every refined entity you MUST return every
-source_entity_id that contributed to that entity.
+SOURCE LINEAGE REQUIREMENTS
 
-If an entity is unchanged, its source_entity_ids should
-contain exactly one ID.
+Every returned entity MUST contain at least one
+source_entity_id copied exactly from the input ontology.
 
-If several entities are merged, list every contributing
-source_entity_id.
+If an entity is unchanged, source_entity_ids must contain
+the ID of that input entity.
 
-Likewise, every refined relationship must list the
-source_triple_ids that contributed to it.
+If multiple input entities are merged, source_entity_ids
+must contain every input entity ID that contributed to the
+merged entity.
+
+Every returned relationship MUST contain at least one
+source_triple_id copied exactly from the input ontology.
+
+A returned relationship may rename its subject or object
+to use refined entity names, but it must remain traceable
+to one or more input relationships.
+
+Do not infer, synthesize, or create a relationship by
+combining facts from separate entities or relationships.
+
+If no input source_triple_id directly supports a proposed
+relationship, OMIT that relationship.
+
+Empty source_entity_ids arrays are invalid.
+
+Empty source_triple_ids arrays are invalid.
+
+Never invent or alter source IDs. Copy them exactly from
+the input ontology.
+
+Before returning the result, verify that every entity has
+at least one source_entity_id and every relationship has
+at least one source_triple_id.
 
 Return ONLY the semantic refinement.
 
@@ -1050,6 +1074,7 @@ def build_semantic_refinement_response_schema(
                             },
                             "source_entity_ids": {
                                 "type": "array",
+                                "minItems": 1,
                                 "items": {
                                     "type": "string",
                                 },
@@ -1081,6 +1106,7 @@ def build_semantic_refinement_response_schema(
                             },
                             "source_triple_ids": {
                                 "type": "array",
+                                "minItems": 1,
                                 "items": {
                                     "type": "string",
                                 },
@@ -1633,6 +1659,14 @@ def consolidate_discovery_ontologies(
         )
     )
 
+    for index, entity in enumerate(
+        consolidated_entities,
+        start=1,
+    ):
+        entity["source_entity_id"] = (
+            f"ENT_{index:04d}"
+        )
+
     triple_groups: dict[
         tuple[str, str, str],
         list[dict[str, Any]],
@@ -1750,6 +1784,14 @@ def consolidate_discovery_ontologies(
         )
     )
 
+    for index, triple in enumerate(
+        consolidated_triples,
+        start=1,
+    ):
+        triple["source_triple_id"] = (
+            f"TRI_{index:04d}"
+        )
+
     consolidated_ontology = {
         "entities": consolidated_entities,
         "triples": consolidated_triples,
@@ -1799,11 +1841,13 @@ def build_refinement_input(
     """
     refinement_entities: list[dict[str, Any]] = []
 
-    for index, entity in enumerate(
-        consolidated_ontology.get("entities", []),
-        start=1,
+    for entity in consolidated_ontology.get(
+        "entities",
+        [],
     ):
-        source_entity_id = f"ENT_{index:04d}"
+        source_entity_id = str(
+            entity["source_entity_id"]
+        ).strip()
 
         supporting_patents = (
             entity.get("supporting_patents", []) or []
@@ -1828,11 +1872,13 @@ def build_refinement_input(
 
     refinement_triples: list[dict[str, Any]] = []
 
-    for index, triple in enumerate(
-        consolidated_ontology.get("triples", []),
-        start=1,
+    for triple in consolidated_ontology.get(
+        "triples",
+        [],
     ):
-        source_triple_id = f"TRI_{index:04d}"
+        source_triple_id = str(
+            triple["source_triple_id"]
+        ).strip()
 
         supporting_patents = (
             triple.get("supporting_patents", []) or []
@@ -1890,51 +1936,118 @@ def rehydrate_semantic_refinement(
         consolidated_ontology.get("triples", [])
     )
 
-    refinement_entities = refinement_input.get("entities", [])
-    refinement_triples = refinement_input.get("triples", [])
-
     semantic_entities = semantic_refinement.get("entities", [])
     semantic_triples = semantic_refinement.get("triples", [])
+
+    # ---------------------------------------------------------
+    # Validate required semantic lineage
+    # ---------------------------------------------------------
+
+    entities_without_source_ids: list[str] = []
+
+    for semantic_entity in semantic_entities:
+        source_entity_ids = [
+            str(source_id).strip()
+            for source_id in semantic_entity.get(
+                "source_entity_ids",
+                [],
+            )
+            if str(source_id).strip()
+        ]
+
+        if not source_entity_ids:
+            entity_name = str(
+                semantic_entity.get("name", "")
+            ).strip()
+
+            entities_without_source_ids.append(
+                entity_name or "<unnamed entity>"
+            )
+
+
+    triples_without_source_ids: list[str] = []
+
+    for semantic_triple in semantic_triples:
+        source_triple_ids = [
+            str(source_id).strip()
+            for source_id in semantic_triple.get(
+                "source_triple_ids",
+                [],
+            )
+            if str(source_id).strip()
+        ]
+
+        if not source_triple_ids:
+            subject = str(
+                semantic_triple.get("subject", "")
+            ).strip()
+
+            relation = str(
+                semantic_triple.get("relation", "")
+            ).strip()
+
+            object_name = str(
+                semantic_triple.get("object", "")
+            ).strip()
+
+            triples_without_source_ids.append(
+                f"{subject} --{relation}--> {object_name}"
+            )
+
+
+    if (
+        entities_without_source_ids
+        or triples_without_source_ids
+    ):
+        error_lines = [
+            "Semantic refinement returned records without required source lineage."
+        ]
+
+        if entities_without_source_ids:
+            error_lines.append("")
+            error_lines.append(
+                "Entities without source_entity_ids "
+                f"({len(entities_without_source_ids)}):"
+            )
+
+            error_lines.extend(
+                f"  - {entity_name}"
+                for entity_name
+                in entities_without_source_ids
+            )
+
+        if triples_without_source_ids:
+            error_lines.append("")
+            error_lines.append(
+                "Triples without source_triple_ids "
+                f"({len(triples_without_source_ids)}):"
+            )
+
+            error_lines.extend(
+                f"  - {triple_description}"
+                for triple_description
+                in triples_without_source_ids
+            )
+
+        raise ValueError(
+            "\n".join(error_lines)
+        )
 
     # ---------------------------------------------------------
     # Build deterministic source-ID lookups
     # ---------------------------------------------------------
 
-    if len(consolidated_entities) != len(refinement_entities):
-        raise ValueError(
-            "Entity count mismatch between consolidated ontology "
-            "and refinement input: "
-            f"{len(consolidated_entities)} != "
-            f"{len(refinement_entities)}"
-        )
-
-    if len(consolidated_triples) != len(refinement_triples):
-        raise ValueError(
-            "Triple count mismatch between consolidated ontology "
-            "and refinement input: "
-            f"{len(consolidated_triples)} != "
-            f"{len(refinement_triples)}"
-        )
-
     entity_by_source_id: dict[str, dict[str, Any]] = {}
 
-    for compact_entity, full_entity in zip(
-        refinement_entities,
-        consolidated_entities,
-        strict=True,
-    ):
-        source_entity_id = str(
-            compact_entity.get("source_entity_id", "")
-        ).strip()
+    for full_entity in consolidated_entities:
 
-        if not source_entity_id:
-            raise ValueError(
-                "Refinement input entity is missing source_entity_id"
-            )
+        source_entity_id = str(
+            full_entity["source_entity_id"]
+        )
 
         if source_entity_id in entity_by_source_id:
             raise ValueError(
-                "Duplicate source_entity_id in refinement input: "
+                f"Duplicate source_entity_id: "
                 f"{source_entity_id}"
             )
 
@@ -1942,23 +2055,15 @@ def rehydrate_semantic_refinement(
 
     triple_by_source_id: dict[str, dict[str, Any]] = {}
 
-    for compact_triple, full_triple in zip(
-        refinement_triples,
-        consolidated_triples,
-        strict=True,
-    ):
-        source_triple_id = str(
-            compact_triple.get("source_triple_id", "")
-        ).strip()
+    for full_triple in consolidated_triples:
 
-        if not source_triple_id:
-            raise ValueError(
-                "Refinement input triple is missing source_triple_id"
-            )
+        source_triple_id = str(
+            full_triple["source_triple_id"]
+        )
 
         if source_triple_id in triple_by_source_id:
             raise ValueError(
-                "Duplicate source_triple_id in refinement input: "
+                f"Duplicate source_triple_id: "
                 f"{source_triple_id}"
             )
 
