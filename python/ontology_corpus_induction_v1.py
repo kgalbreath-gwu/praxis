@@ -3475,6 +3475,395 @@ def write_curation_effect_summary(
 
     return path, result
 
+def _prepare_curation_inputs(
+    *,
+    discovery_results: list[dict[str, Any]],
+) -> tuple[
+    dict[str, Any],
+    dict[str, Any],
+    dict[str, Any],
+    dict[str, Any],
+]:
+    """
+    Build deterministic inputs for semantic refinement.
+
+    Returns:
+      curation_input
+      consolidated_ontology
+      consolidation_metadata
+      refinement_input
+    """
+    curation_input = build_curation_input(
+        discovery_results
+    )
+
+    discovery_ontologies = [
+        item["ontology"]
+        for item in curation_input.get(
+            "discovery_ontologies",
+            [],
+        )
+    ]
+
+    (
+        consolidated_ontology,
+        consolidation_metadata,
+    ) = consolidate_discovery_ontologies(
+        discovery_ontologies
+    )
+
+    refinement_input = build_refinement_input(
+        consolidated_ontology
+    )
+
+    return (
+        curation_input,
+        consolidated_ontology,
+        consolidation_metadata,
+        refinement_input,
+    )
+
+def _run_semantic_refinement(
+    *,
+    client: OpenAI,
+    model: str,
+    system_prompt: str,
+    refinement_input: dict[str, Any],
+    max_output_tokens: int,
+) -> dict[str, Any]:
+    """
+    Run the LLM semantic-refinement stage.
+
+    Returns the parsed semantic refinement together with
+    the raw response, validation status, parse error, prompt,
+    and execution timestamps.
+    """
+    user_prompt = build_curation_user_prompt(
+        refinement_input=refinement_input
+    )
+
+    started_at = utcnow()
+
+    (
+        valid_json,
+        parsed_payload,
+        raw_text,
+        parse_error,
+    ) = call_openai_json(
+        client=client,
+        model=model,
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        response_schema=(
+            build_semantic_refinement_response_schema(
+                "semantic_refinement"
+            )
+        ),
+        max_output_tokens=max_output_tokens,
+        stage_name="Corpus ontology curation",
+    )
+
+    finished_at = utcnow()
+
+    return {
+        "semantic_refinement": parsed_payload,
+        "raw_text": raw_text,
+        "valid_json": valid_json,
+        "parse_error": parse_error,
+        "user_prompt": user_prompt,
+        "started_at": started_at,
+        "finished_at": finished_at,
+    }
+
+def _build_curation_metadata(
+    *,
+    model: str,
+    notes: str,
+    curation_prompt_version: str,
+    system_prompt: str,
+    system_prompt_path: Path,
+    discovery_results: list[dict[str, Any]],
+    curation_input: dict[str, Any],
+    curation_input_path: Path,
+    consolidated_ontology: dict[str, Any],
+    consolidated_ontology_path: Path,
+    consolidation_metadata: dict[str, Any],
+    consolidation_metadata_path: Path,
+    refinement_input: dict[str, Any],
+    refinement_input_path: Path,
+    semantic_refinement: dict[str, Any],
+    semantic_refinement_output_path: Path,
+    refinement_run: dict[str, Any],
+    raw_output_path: Path,
+    final_ontology: dict[str, Any],
+    ontology_output_path: Path,
+    rehydration_metadata: dict[str, Any],
+    rehydration_metadata_path: Path,
+) -> dict[str, Any]:
+    """
+    Build metadata for the complete curation stage.
+    """
+    return {
+        "model": model,
+        "notes": notes,
+        "curation_prompt_version": (
+            curation_prompt_version
+        ),
+        "system_prompt_path": str(
+            system_prompt_path
+        ),
+        "system_prompt_hash": sha256_text(
+            system_prompt
+        ),
+        "user_prompt_hash": sha256_text(
+            refinement_run["user_prompt"]
+        ),
+        "started_at_utc": refinement_run[
+            "started_at"
+        ].isoformat(),
+        "finished_at_utc": refinement_run[
+            "finished_at"
+        ].isoformat(),
+        "valid_json": refinement_run["valid_json"],
+        "parse_error": refinement_run["parse_error"],
+
+        "curation_input_path": str(
+            curation_input_path
+        ),
+        "curation_input_hash": sha256_json(
+            curation_input
+        ),
+
+        "consolidated_ontology_path": str(
+            consolidated_ontology_path
+        ),
+        "consolidated_ontology_hash": sha256_json(
+            consolidated_ontology
+        ),
+        "consolidation_metadata_path": str(
+            consolidation_metadata_path
+        ),
+        "consolidation_metadata_hash": sha256_json(
+            consolidation_metadata
+        ),
+
+        "refinement_input_path": str(
+            refinement_input_path
+        ),
+        "refinement_input_hash": sha256_json(
+            refinement_input
+        ),
+
+        "raw_output_path": str(
+            raw_output_path
+        ),
+
+        "semantic_refinement_output_path": str(
+            semantic_refinement_output_path
+        ),
+        "semantic_refinement_output_hash": sha256_json(
+            semantic_refinement
+        ),
+
+        "rehydration_metadata_path": str(
+            rehydration_metadata_path
+        ),
+        "rehydration_metadata_hash": sha256_json(
+            rehydration_metadata
+        ),
+
+        "ontology_output_path": str(
+            ontology_output_path
+        ),
+        "ontology_output_hash": sha256_json(
+            final_ontology
+        ),
+
+        "discovery_ontology_count": len(
+            discovery_results
+        ),
+        "discovery_entity_total": sum(
+            len(
+                result.get(
+                    "ontology",
+                    {},
+                ).get(
+                    "entities",
+                    [],
+                )
+            )
+            for result in discovery_results
+        ),
+        "discovery_triple_total": sum(
+            len(
+                result.get(
+                    "ontology",
+                    {},
+                ).get(
+                    "triples",
+                    [],
+                )
+            )
+            for result in discovery_results
+        ),
+
+        "consolidated_entity_count": (
+            consolidation_metadata.get(
+                "consolidated_entity_count",
+                0,
+            )
+        ),
+        "consolidated_triple_count": (
+            consolidation_metadata.get(
+                "consolidated_triple_count",
+                0,
+            )
+        ),
+        "removed_duplicate_entity_count": (
+            consolidation_metadata[
+                "removed_duplicate_entity_count"
+            ]
+        ),
+        "removed_duplicate_or_invalid_triple_count": (
+            consolidation_metadata[
+                "removed_duplicate_or_invalid_triple_count"
+            ]
+        ),
+
+        "semantic_entity_count": len(
+            semantic_refinement.get(
+                "entities",
+                [],
+            )
+        ),
+        "semantic_triple_count": len(
+            semantic_refinement.get(
+                "triples",
+                [],
+            )
+        ),
+
+        "final_entity_count": len(
+            final_ontology.get(
+                "entities",
+                [],
+            )
+        ),
+        "final_triple_count": len(
+            final_ontology.get(
+                "triples",
+                [],
+            )
+        ),
+
+        "final_entity_evidence_count": (
+            rehydration_metadata[
+                "final_entity_evidence_count"
+            ]
+        ),
+        "final_triple_evidence_count": (
+            rehydration_metadata[
+                "final_triple_evidence_count"
+            ]
+        ),
+        "final_supporting_patent_count": (
+            rehydration_metadata[
+                "final_supporting_patent_count"
+            ]
+        ),
+        "merged_entity_count": (
+            rehydration_metadata[
+                "merged_entity_count"
+            ]
+        ),
+        "merged_triple_count": (
+            rehydration_metadata[
+                "merged_triple_count"
+            ]
+        ),
+        "removed_entity_source_count": (
+            rehydration_metadata[
+                "removed_entity_source_count"
+            ]
+        ),
+        "removed_triple_source_count": (
+            rehydration_metadata[
+                "removed_triple_source_count"
+            ]
+        ),
+    }
+
+def _print_curation_summary(
+    *,
+    metadata: dict[str, Any],
+    refinement_input: dict[str, Any],
+) -> None:
+    """
+    Print a concise summary of the completed curation stage.
+    """
+    print()
+    print("Completed curation ontology")
+    print(
+        "  discovery ontologies:  "
+        f"{metadata['discovery_ontology_count']}"
+    )
+    print(
+        "  discovery entities:    "
+        f"{metadata['discovery_entity_total']}"
+    )
+    print(
+        "  discovery triples:     "
+        f"{metadata['discovery_triple_total']}"
+    )
+    print(
+        "  consolidated entities: "
+        f"{metadata['consolidated_entity_count']}"
+    )
+    print(
+        "  consolidated triples:  "
+        f"{metadata['consolidated_triple_count']}"
+    )
+    print(
+        "  refinement entities:   "
+        f"{refinement_input['entity_count']}"
+    )
+    print(
+        "  refinement triples:    "
+        f"{refinement_input['triple_count']}"
+    )
+    print(
+        "  semantic entities:     "
+        f"{metadata['semantic_entity_count']}"
+    )
+    print(
+        "  semantic triples:      "
+        f"{metadata['semantic_triple_count']}"
+    )
+    print(
+        "  final entities:        "
+        f"{metadata['final_entity_count']}"
+    )
+    print(
+        "  final triples:         "
+        f"{metadata['final_triple_count']}"
+    )
+    print(
+        "  entity evidence:       "
+        f"{metadata['final_entity_evidence_count']}"
+    )
+    print(
+        "  triple evidence:       "
+        f"{metadata['final_triple_evidence_count']}"
+    )
+    print(
+        "  supporting patents:    "
+        f"{metadata['final_supporting_patent_count']}"
+    )
+    print(
+        "  valid JSON:            "
+        f"{metadata['valid_json']}"
+    )
+
 def run_curation_ontology(
     *,
     client: OpenAI,
@@ -3491,28 +3880,20 @@ def run_curation_ontology(
     Create the final corpus ontology from discovery outputs.
 
     Stages:
-    1. Build and write the discovery curation input.
+    1. Build the discovery curation input.
     2. Consolidate discovery ontologies deterministically.
     3. Build the compact semantic-refinement input.
     4. Run semantic refinement.
-    5. Rehydrate provenance into the final ontology.
-    6. Write all intermediate and final artifacts.
+    5. Rehydrate deterministic provenance.
+    6. Write intermediate and final artifacts.
+    7. Record metadata and print a run summary.
 
-    Writes under final_ontology/:
-    curation_input.json
-    deterministic_consolidated_ontology.json
-    deterministic_consolidation_metadata.json
-    deterministic_refinement_input.json
-    raw_curation_output.json
-    semantic_refinement_output.json
-    rehydration_metadata.json
-    ontology_output.json
-    curation_metadata.json
+    Returns the final ontology, intermediate artifacts,
+    artifact paths, and curation metadata.
     """
     curation_dir = output_dir / "final_ontology"
     curation_dir.mkdir(parents=True, exist_ok=True)
 
-    curation_input = build_curation_input(discovery_results)
     curation_input_path = curation_dir / "curation_input.json"
     raw_output_path = curation_dir / "raw_curation_output.json"
     ontology_output_path = curation_dir / "ontology_output.json"
@@ -3530,22 +3911,18 @@ def run_curation_ontology(
         curation_dir / "deterministic_refinement_input.json"
     )
 
-    write_json(curation_input_path, curation_input)
-
-    consolidated_ontology, consolidation_metadata = (
-        consolidate_discovery_ontologies(
-            [
-                item["ontology"]
-                for item in curation_input.get(
-                    "discovery_ontologies",
-                    []
-                )
-            ]
-        )
+    (
+        curation_input,
+        consolidated_ontology,
+        consolidation_metadata,
+        refinement_input,
+    ) = _prepare_curation_inputs(
+        discovery_results=discovery_results,
     )
 
-    refinement_input = build_refinement_input(
-        consolidated_ontology
+    write_json(
+        curation_input_path,
+        curation_input
     )
 
     write_json(
@@ -3554,36 +3931,26 @@ def run_curation_ontology(
     )
 
     write_json(
-        refinement_input_path,
-        refinement_input,
-    )
-
-    write_json(
         consolidation_metadata_path,
         consolidation_metadata,
     )
 
-    user_prompt = build_curation_user_prompt(
-        refinement_input=refinement_input
+    write_json(
+        refinement_input_path,
+        refinement_input,
     )
 
-    started_at = utcnow()
-
-    valid_json, parsed_payload, raw_text, parse_error = call_openai_json(
+    refinement_run = _run_semantic_refinement(
         client=client,
         model=model,
         system_prompt=system_prompt,
-        user_prompt=user_prompt,
-        response_schema=build_semantic_refinement_response_schema(
-            "semantic_refinement"
-        ),
+        refinement_input=refinement_input,
         max_output_tokens=max_output_tokens,
-        stage_name="Corpus ontology curation",
     )
 
-    finished_at = utcnow()
-
-    semantic_refinement = parsed_payload
+    semantic_refinement = refinement_run[
+        "semantic_refinement"
+    ]
 
     semantic_refinement_output_path = (
         curation_dir / "semantic_refinement_output.json"
@@ -3596,9 +3963,9 @@ def run_curation_ontology(
     write_json(
         raw_output_path,
         {
-            "raw_response": raw_text,
-            "valid_json": valid_json,
-            "parse_error": parse_error,
+            "raw_response": refinement_run["raw_text"],
+            "valid_json": refinement_run["valid_json"],
+            "parse_error": refinement_run["parse_error"],
         },
     )
 
@@ -3624,84 +3991,90 @@ def run_curation_ontology(
         rehydration_metadata,
     )
 
-    metadata = {
-        "model": model,
-        "notes": notes,
-        "curation_prompt_version": curation_prompt_version,
-        "system_prompt_path": str(system_prompt_path),
-        "system_prompt_hash": sha256_text(system_prompt),
-        "user_prompt_hash": sha256_text(user_prompt),
-        "refinement_input_path": str(refinement_input_path),
-        "refinement_input_hash": sha256_json(refinement_input),
-        "curation_input_hash": sha256_json(curation_input),
-        "curation_input_path": str(curation_input_path),
-        "raw_output_path": str(raw_output_path),
-        "ontology_output_path": str(ontology_output_path),
-        "valid_json": valid_json,
-        "parse_error": parse_error,
-        "started_at_utc": started_at.isoformat(),
-        "finished_at_utc": finished_at.isoformat(),
-        "discovery_ontology_count": len(discovery_results),
-        "discovery_entity_total": sum(
-            len(r.get("ontology", {}).get("entities", []))
-            for r in discovery_results
+    metadata = _build_curation_metadata(
+        model=model,
+        notes=notes,
+        curation_prompt_version=(
+            curation_prompt_version
         ),
-        "discovery_triple_total": sum(
-            len(r.get("ontology", {}).get("triples", []))
-            for r in discovery_results
+        system_prompt=system_prompt,
+        system_prompt_path=system_prompt_path,
+        discovery_results=discovery_results,
+        curation_input=curation_input,
+        curation_input_path=curation_input_path,
+        consolidated_ontology=consolidated_ontology,
+        consolidated_ontology_path=(
+            consolidated_ontology_path
         ),
-        "consolidated_entity_count": (consolidation_metadata["consolidated_entity_count"]),
-        "consolidated_triple_count": (consolidation_metadata["consolidated_triple_count"]),
-        "removed_duplicate_entity_count": (consolidation_metadata["removed_duplicate_entity_count"]),
-        "removed_duplicate_or_invalid_triple_count": (consolidation_metadata["removed_duplicate_or_invalid_triple_count"]),
-        "semantic_entity_count": len(semantic_refinement.get("entities", [])),
-        "semantic_triple_count": len(semantic_refinement.get("triples", [])),
-        "semantic_refinement_output_path": str(semantic_refinement_output_path),
-        "semantic_refinement_output_hash": sha256_json(semantic_refinement),
-        "rehydration_metadata_path": str(rehydration_metadata_path),
-        "rehydration_metadata_hash": sha256_json(rehydration_metadata),
-        "final_entity_count": len(final_ontology.get("entities", [])),
-        "final_triple_count": len(final_ontology.get("triples", [])),
-        "final_entity_evidence_count": (rehydration_metadata["final_entity_evidence_count"]),
-        "final_triple_evidence_count": (rehydration_metadata["final_triple_evidence_count"]),
-        "final_supporting_patent_count": (rehydration_metadata["final_supporting_patent_count"]),
-        "merged_entity_count": (rehydration_metadata["merged_entity_count"]),
-        "merged_triple_count": (rehydration_metadata["merged_triple_count"]),
-        "removed_entity_source_count": (rehydration_metadata["removed_entity_source_count"]),
-        "removed_triple_source_count": (rehydration_metadata["removed_triple_source_count"]),
-    }
+        consolidation_metadata=(
+            consolidation_metadata
+        ),
+        consolidation_metadata_path=(
+            consolidation_metadata_path
+        ),
+        refinement_input=refinement_input,
+        refinement_input_path=refinement_input_path,
+        semantic_refinement=semantic_refinement,
+        semantic_refinement_output_path=(
+            semantic_refinement_output_path
+        ),
+        refinement_run=refinement_run,
+        raw_output_path=raw_output_path,
+        final_ontology=final_ontology,
+        ontology_output_path=ontology_output_path,
+        rehydration_metadata=rehydration_metadata,
+        rehydration_metadata_path=(
+            rehydration_metadata_path
+        ),
+    )
 
     write_json(metadata_path, metadata)
 
-    print()
-    print("Completed curation ontology")
-    print(f"  discovery ontologies:  {metadata['discovery_ontology_count']}")
-    print(f"  discovery entities:    {metadata['discovery_entity_total']}")
-    print(f"  consolidated entities: {metadata['consolidated_entity_count']}")
-    print(f"  semantic entities:     {metadata['semantic_entity_count']}")
-    print(f"  final entities:        {metadata['final_entity_count']}")
-    print(f"  semantic triples:      {metadata['semantic_triple_count']}")
-    print(f"  final triples:         {metadata['final_triple_count']}")
-    print(f"  entity evidence:       {metadata['final_entity_evidence_count']}")
-    print(f"  triple evidence:       {metadata['final_triple_evidence_count']}")
-    print(f"  supporting patents:    {metadata['final_supporting_patent_count']}")
-    print(f"  refinement entities:  {refinement_input['entity_count']}")
-    print(f"  refinement triples:   {refinement_input['triple_count']}")
-    print(f"  valid:              {metadata['valid_json']}")
+    _print_curation_summary(
+        metadata=metadata,
+        refinement_input=refinement_input,
+    )
 
     return {
+        # Final ontology
         "ontology": final_ontology,
-        "ontology_output_path": str(ontology_output_path),
+        "ontology_output_path": str(
+            ontology_output_path
+        ),
+
+        # Semantic refinement
         "semantic_refinement": semantic_refinement,
-        "semantic_refinement_output_path": str(semantic_refinement_output_path),
-        "rehydration_metadata": rehydration_metadata,
-        "rehydration_metadata_path": str(rehydration_metadata_path),
-        "refinement_input_path": str(refinement_input_path),
-        "curation_input_path": str(curation_input_path),
-        "metadata_path": str(metadata_path),
+        "semantic_refinement_output_path": str(
+            semantic_refinement_output_path
+        ),
+
+        # Provenance rehydration
+        "rehydration_metadata": (
+            rehydration_metadata
+        ),
+        "rehydration_metadata_path": str(
+            rehydration_metadata_path
+        ),
+
+        # Deterministic preparation
+        "curation_input_path": str(
+            curation_input_path
+        ),
+        "consolidated_ontology_path": str(
+            consolidated_ontology_path
+        ),
+        "consolidation_metadata_path": str(
+            consolidation_metadata_path
+        ),
+        "refinement_input_path": str(
+            refinement_input_path
+        ),
+
+        # Complete stage metadata
         "metadata": metadata,
-        "consolidated_ontology_path": str(consolidated_ontology_path),
-        "consolidation_metadata_path": str(consolidation_metadata_path),
+        "metadata_path": str(
+            metadata_path
+        ),
     }
 
 # =========================================================
