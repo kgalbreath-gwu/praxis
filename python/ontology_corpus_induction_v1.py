@@ -3420,8 +3420,8 @@ def build_curation_effect_summary(
         "added_by_curation_entities": added_entities,
         "notes": [
             "Retained entities use exact normalized-name matching.",
-            "Likely curationd entities use conservative token-containment matching.",
-            "Added-by-curation entities may be valid canonical names iintroduced during curation; they are not automatically hallucinations.",
+            "Likely curated entities use conservative token-containment matching.",
+            "Added-by-curation entities may be valid canonical names introduced during curation they are not automatically errors.",
             "Removed entities require manual review to distinguish appropriate pruning from excessive compression.",
         ],
     }
