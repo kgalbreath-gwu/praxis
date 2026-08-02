@@ -1,0 +1,4649 @@
+#!/usr/bin/env python3
+"""
+ontology_corpus_induction_v1.py
+
+Corpus-level ontology induction with deterministic provenance preservation.
+
+Pipeline stages:
+  1. Select patents deterministically.
+  2. Split the corpus into discovery batches.
+  3. Perform entity and relationship discovery per batch.
+  4. Consolidate discovery outputs deterministically.
+  5. Build a compact semantic-refinement representation.
+  6. Refine entities and relationships using an LLM.
+  7. Rehydrate the refined ontology with deterministic provenance.
+  8. Write final ontology, metadata, diagnostics, and scoring inputs.
+
+The final ontology is written to:
+    final_ontology/ontology_output.json
+
+This script does not score directly in v1. Scoring can be run using
+score_ontology_output.py against final_ontology/ontology_output.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import random
+import re
+import shutil
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Optional
+from collections import Counter, defaultdict
+
+from dotenv import load_dotenv
+from openai import OpenAI
+from psycopg import logger
+
+from config import PROJECT_ROOT, ONTOLOGY_VERSION, ONTOLOGY_PROMPTS_ROOT
+
+
+# =========================================================
+# Environment
+# =========================================================
+
+load_dotenv(PROJECT_ROOT / ".env")
+
+
+# =========================================================
+# Generic helpers
+# =========================================================
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def now_label() -> str:
+    return datetime.now().strftime("%Y%m%d_%H%M%S")
+
+
+def sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+def sha256_file(path: Path) -> str:
+    """
+    Compute the SHA-256 hash of a file.
+    """
+
+    digest = hashlib.sha256()
+
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+
+    return digest.hexdigest()
+
+def sha256_json(payload: Any) -> str:
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+    return sha256_text(canonical)
+
+
+def load_json(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        raise FileNotFoundError(f"JSON file not found: {path}")
+
+    with path.open("r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write_json(path: Path, payload: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+
+def load_text(path: Path) -> str:
+    if not path.exists():
+        raise FileNotFoundError(f"Text file not found: {path}")
+
+    return path.read_text(encoding="utf-8").strip()
+
+
+def copy_if_exists(src: Path, dst: Path) -> None:
+    if src.exists():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+
+
+def copytree_if_exists(src: Path, dst: Path) -> None:
+    if src.exists():
+        if dst.exists():
+            shutil.rmtree(dst)
+        shutil.copytree(src, dst)
+
+def normalize_name(value: Any) -> str:
+    """
+    Normalize entity/relation names for summary statistics.
+
+    This does not alter ontology output. It is only used for diagnostics.
+    """
+    if value is None:
+        return ""
+
+    text = str(value).strip()
+    text = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text)
+    text = text.replace("_", " ")
+    text = text.replace("-", " ")
+    text = text.lower()
+    text = re.sub(r"[^a-z0-9]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+def safe_label(value: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9._-]+", "_", value).strip("_")
+
+def load_frozen_patent_selection(selection_file: Path) -> dict:
+    """
+    Load and validate an existing corpus_selection.json file.
+    """
+
+    if not selection_file.exists():
+        raise FileNotFoundError(
+            f"Patent selection file not found: {selection_file}"
+        )
+
+    with selection_file.open("r", encoding="utf-8") as f:
+        selection = json.load(f)
+
+    required_fields = [
+        "selected_patents",
+        "patent_batches",
+    ]
+
+    missing = [
+        field
+        for field in required_fields
+        if field not in selection
+    ]
+
+    if missing:
+        raise ValueError(
+            f"Patent selection file is missing required fields: {missing}"
+        )
+
+    if not selection["selected_patents"]:
+        raise ValueError(
+            "Patent selection file contains no selected patents."
+        )
+
+    if not selection["patent_batches"]:
+        raise ValueError(
+            "Patent selection file contains no patent batches."
+        )
+    
+    logger.info(
+        "Loaded frozen patent selection: %d patents across %d batches.",
+        len(selection["selected_patents"]),
+        len(selection["patent_batches"]),
+    )
+
+    return selection
+
+def validate_frozen_patent_selection(
+    patent_data_root: Path,
+    selected_patents: list[str],
+    patent_batches: list[list[str]],
+) -> None:
+    """
+    Ensure every frozen patent exists and every batch is internally
+    consistent before starting the experiment.
+    """
+
+    # -----------------------------
+    # Validate patent files exist
+    # -----------------------------
+    missing = []
+
+    for patent_id in selected_patents:
+        patent_file = patent_data_root / patent_id / "source.json"
+
+        if not patent_file.exists():
+            missing.append(str(patent_file))
+
+    if missing:
+        raise FileNotFoundError(
+            "Missing patent files:\n"
+            + "\n".join(missing)
+        )
+
+    # -----------------------------
+    # Validate batches contain
+    # exactly the selected patents
+    # -----------------------------
+    flattened = [
+        patent
+        for batch in patent_batches
+        for patent in batch
+    ]
+
+    if flattened != selected_patents:
+        raise ValueError(
+            "Frozen patent batches do not exactly match "
+            "selected_patents ordering."
+        )
+
+    print(
+        f"Validated frozen corpus "
+        f"({len(selected_patents)} patents, "
+        f"{len(patent_batches)} batches)."
+    )
+
+def validate_relation_endpoints(
+    *,
+    entities: list[dict[str, Any]],
+    triples: list[dict[str, Any]],
+) -> tuple[
+    list[dict[str, Any]],
+    dict[str, Any],
+]:
+    """
+    Ensure every relationship endpoint exactly matches a discovered entity name.
+    """
+    entity_names = {
+        str(entity.get("name", "")).strip()
+        for entity in entities
+        if str(entity.get("name", "")).strip()
+    }
+
+    valid_triples: list[dict[str, Any]] = []
+
+    removed_invalid_endpoint_triples: list[
+        dict[str, Any]
+    ] = []
+
+    for triple in triples:
+
+        subject = str(
+            triple.get("subject", "")
+        ).strip()
+
+        object_name = str(
+            triple.get("object", "")
+        ).strip()
+
+        missing_subject = (
+            subject not in entity_names
+        )
+
+        missing_object = (
+            object_name not in entity_names
+        )
+
+        if missing_subject or missing_object:
+
+            removed_invalid_endpoint_triples.append(
+                {
+                    **triple,
+                    "missing_subject": (
+                        missing_subject
+                    ),
+                    "missing_object": (
+                        missing_object
+                    ),
+                    "removal_reason":
+                        "endpoint_not_in_entity_inventory",
+                }
+            )
+
+            continue
+
+        valid_triples.append(
+            triple
+        )
+
+        validation_metadata = {
+        "removed_invalid_endpoint_triple_count":
+            len(
+                removed_invalid_endpoint_triples
+            ),
+
+        "removed_invalid_endpoint_triples":
+            removed_invalid_endpoint_triples,
+    }
+
+    return (
+        valid_triples,
+        validation_metadata,
+    )
+
+def deduplicate_evidence_items(
+    evidence_items: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """
+    Deduplicate evidence deterministically while preserving
+    the complete evidence dictionaries.
+    """
+
+    evidence_by_key: dict[str, dict[str, Any]] = {}
+
+    for item in evidence_items:
+        if not isinstance(item, dict):
+            continue
+
+        patent_id = str(
+            item.get("patent_id", "")
+        ).strip()
+
+        text = str(
+            item.get("text", "")
+        ).strip()
+
+        if not patent_id and not text:
+            continue
+
+        key = json.dumps(
+            item,
+            sort_keys=True,
+            ensure_ascii=False,
+            default=str,
+        )
+
+        evidence_by_key.setdefault(
+            key,
+            dict(item),
+        )
+
+    return [
+        evidence_by_key[key]
+        for key in sorted(evidence_by_key)
+    ]
+
+# =========================================================
+# CLI
+# =========================================================
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run corpus-level ontology induction over sampled patent JSON files."
+    )
+
+    parser.add_argument(
+        "--experiment-name",
+        default="exp8_corpus_level_ontology_induction",
+        help="Experiment name used in output metadata.",
+    )
+
+    parser.add_argument(
+        "--sample-size",
+        type=int,
+        default=50,
+        help="Number of patents to sample.",
+    )
+
+    parser.add_argument(
+        "--sample-seed",
+        type=int,
+        default=42,
+        help="Random seed for deterministic patent sampling.",
+    )
+
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=10,
+        help="Number of patents per discovery ontology batch.",
+    )
+
+    parser.add_argument(
+        "--claims-to-use",
+        type=int,
+        default=2,
+        help="Number of claims to include per patent.",
+    )
+
+    parser.add_argument(
+        "--chunks-to-use",
+        type=int,
+        default=2,
+        help="Number of description chunks to include per patent.",
+    )
+
+    parser.add_argument(
+        "--max-output-tokens-discovery",
+        type=int,
+        default=5000,
+        help="Max output tokens for each discovery ontology generation call.",
+    )
+
+    parser.add_argument(
+        "--max-output-tokens-curation",
+        type=int,
+        default=7000,
+        help="Max output tokens for the curation ontology generation call.",
+    )
+
+    parser.add_argument(
+        "--discovery-prompt-version",
+        default="v3_corpus_discovery",
+        help="Prompt version for discovery corpus ontology induction.",
+    )
+
+    parser.add_argument(
+        "--curation-prompt-version",
+        default="v3_corpus_curation",
+        help="Prompt version for merging discovery ontologies.",
+    )
+
+    parser.add_argument(
+        "--model",
+        default=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+        help="OpenAI model to use.",
+    )
+
+    parser.add_argument(
+        "--notes",
+        default="",
+        help="Optional free-form notes describing this experiment run.",
+    )
+
+    parser.add_argument(
+        "--patent-data-root",
+        default=os.getenv("PATENT_DATA_ROOT"),
+        help="Root directory containing patent folders with source.json files.",
+    )
+
+    parser.add_argument(
+        "--experiments-root",
+        default=os.getenv("EXPERIMENTS_ROOT", "/home/kevin/gx10_share/praxis/data/experiments"),
+        help="Root directory for experiment outputs.",
+    )
+
+    parser.add_argument(
+        "--gold-dir",
+        default=os.getenv("GOLD_DIR", "/home/kevin/gx10_share/praxis/gold_standard_v0_4"),
+        help="Frozen gold standard directory to snapshot.",
+    )
+
+    parser.add_argument(
+        "--patent-selection-file",
+        type=Path,
+        default=None,
+        help=(
+            "Optional existing corpus_selection.json to reuse. "
+            "When provided, patent sampling is skipped and the exact stored "
+            "patent IDs and batch assignments are used."
+        ),
+    )
+
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate setup and exit before making any LLM calls.",
+    )
+
+    return parser.parse_args()
+
+# =========================================================
+# Patent sampling and corpus packet builder
+# =========================================================
+
+def get_all_patent_ids(patent_data_root: Path) -> list[str]:
+    if not patent_data_root.exists():
+        raise FileNotFoundError(f"Patent data root not found: {patent_data_root}")
+
+    return sorted([
+        p.name
+        for p in patent_data_root.iterdir()
+        if p.is_dir() and (p / "source.json").exists()
+    ])
+
+
+def sample_patents(
+    patent_data_root: Path,
+    sample_size: int,
+    sample_seed: int,
+) -> list[str]:
+    all_patents = get_all_patent_ids(patent_data_root)
+
+    if len(all_patents) < sample_size:
+        print(
+            f"Warning: requested {sample_size} patents, "
+            f"but only found {len(all_patents)}. Using all available patents."
+        )
+        return all_patents
+
+    rng = random.Random(sample_seed)
+    return rng.sample(all_patents, sample_size)
+
+
+def chunk_list(items: list[str], batch_size: int) -> list[list[str]]:
+    if batch_size <= 0:
+        raise ValueError("batch_size must be greater than 0")
+
+    return [
+        items[i:i + batch_size]
+        for i in range(0, len(items), batch_size)
+    ]
+
+
+def load_patent_source(
+    patent_data_root: Path,
+    patent_id: str,
+) -> dict[str, Any]:
+    source_path = patent_data_root / patent_id / "source.json"
+    return load_json(source_path)
+
+
+def extract_cpc_codes(patent: dict[str, Any]) -> list[str]:
+    """
+    Tries several possible CPC metadata locations.
+
+    This is intentionally defensive because enriched patent JSON structures
+    may evolve over time.
+    """
+    metadata = patent.get("patent_metadata", {}) or {}
+
+    candidates = [
+        metadata.get("cpc_codes"),
+        metadata.get("cpc"),
+        metadata.get("classification_cpc"),
+        patent.get("cpc_codes"),
+    ]
+
+    for candidate in candidates:
+        if isinstance(candidate, list):
+            return [str(x).strip() for x in candidate if str(x).strip()]
+
+        if isinstance(candidate, str) and candidate.strip():
+            return [candidate.strip()]
+
+    return []
+
+
+def build_patent_packet(
+    patent_data_root: Path,
+    patent_id: str,
+    *,
+    claims_to_use: int,
+    chunks_to_use: int,
+) -> dict[str, Any]:
+    """
+    Builds a compact patent packet for corpus-level ontology induction.
+
+    Keeps the input comparable to document-level experiments:
+      - title
+      - abstract
+      - first N claims
+      - first N description chunks
+      - CPC metadata if available
+    """
+    patent = load_patent_source(patent_data_root, patent_id)
+
+    patent_metadata = patent.get("patent_metadata", {}) or {}
+    document_metadata = patent.get("document_metadata", {}) or {}
+    content = patent.get("content", {}) or {}
+
+    title = patent_metadata.get("title") or ""
+    abstract = patent_metadata.get("abstract") or ""
+
+    raw_claims = content.get("claims", []) or []
+    selected_claims = []
+
+    for idx, claim in enumerate(raw_claims[:claims_to_use], start=1):
+        if not isinstance(claim, dict):
+            continue
+
+        claim_text = claim.get("claim_text") or claim.get("text") or ""
+        if not claim_text:
+            continue
+
+        selected_claims.append({
+            "claim_number": claim.get("claim_number") or idx,
+            "claim_text": claim_text,
+        })
+
+    sections = content.get("description", {}).get("sections", []) or []
+    selected_chunks = []
+
+    if sections:
+        # Preserve the same behavior as ontology_extraction_v2:
+        # take chunks from the first description section.
+        chunks = sections[0].get("chunks", []) or []
+
+        for idx, chunk in enumerate(chunks[:chunks_to_use], start=1):
+            if not isinstance(chunk, dict):
+                continue
+
+            text = chunk.get("text") or ""
+            if not text:
+                continue
+
+            selected_chunks.append({
+                "chunk_id": chunk.get("chunk_id") or f"description_chunk_{idx:03d}",
+                "section_title": sections[0].get("section_title", ""),
+                "text": text,
+            })
+
+    packet = {
+        "patent_id": patent_id,
+        "title": title,
+        "abstract": abstract,
+        "claims": selected_claims,
+        "description_chunks": selected_chunks,
+        "cpc_codes": extract_cpc_codes(patent),
+        "input_hash": document_metadata.get("input_hash", ""),
+    }
+
+    return packet
+
+
+def build_batch_input(
+    *,
+    batch_id: str,
+    patent_ids: list[str],
+    patent_data_root: Path,
+    claims_to_use: int,
+    chunks_to_use: int,
+) -> dict[str, Any]:
+    packets = [
+        build_patent_packet(
+            patent_data_root,
+            patent_id,
+            claims_to_use=claims_to_use,
+            chunks_to_use=chunks_to_use,
+        )
+        for patent_id in patent_ids
+    ]
+
+    return {
+        "batch_id": batch_id,
+        "patent_count": len(packets),
+        "patent_ids": patent_ids,
+        "patents": packets,
+    }
+
+
+def write_corpus_selection(
+    path: Path,
+    *,
+    experiment_name: str,
+    notes: str,
+    ontology_version: str,
+    discovery_prompt_version: str,
+    curation_prompt_version: str,
+    extraction_version: str,
+    model: str,
+    sample_seed: int,
+    sample_size: int,
+    batch_size: int,
+    claims_to_use: int,
+    chunks_to_use: int,
+    selected_patents: list[str],
+    patent_batches: list[list[str]],
+) -> dict[str, Any]:
+    payload = {
+        "experiment_name": experiment_name,
+        "notes": notes,
+        "ontology_version": ontology_version,
+        "discovery_prompt_version": discovery_prompt_version,
+        "curation_prompt_version": curation_prompt_version,
+        "extraction_version": extraction_version,
+        "model": model,
+        "sample_seed": sample_seed,
+        "sample_size": sample_size,
+        "batch_size": batch_size,
+        "claims_to_use": claims_to_use,
+        "chunks_to_use": chunks_to_use,
+        "selected_patents": selected_patents,
+        "patent_batches": [
+            {
+                "batch_id": f"batch_{idx:03d}",
+                "patent_ids": batch,
+            }
+            for idx, batch in enumerate(patent_batches, start=1)
+        ],
+        "created_at_utc": utcnow().isoformat(),
+    }
+
+    write_json(path, payload)
+    return payload
+
+# =========================================================
+# Prompt loading and structured output schemas
+# =========================================================
+
+def resolve_prompt_path(prompt_version: str) -> Path:
+    """
+    Resolve a prompt version to a prompt file.
+
+    """
+    prompt_file_map = {
+        "v3_corpus_discovery": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "discovery"
+            / "v3_corpus_discovery_system.txt"
+        ),
+        "v3_corpus_curation": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "curation"
+            / "v3_corpus_curation_system.txt"
+        ),
+        "v4_corpus_discovery": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "discovery"
+            / "v4_corpus_discovery_system.txt"
+        ),
+        "v4.1_corpus_discovery": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "discovery"
+            / "v4.1_corpus_discovery_system.txt"
+        ),
+        "v4.2_entity_discovery": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "discovery"
+            / "v4.2_entity_discovery_system.txt"
+        ),
+        "v4.2_relation_discovery": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "discovery"
+            / "v4.2_relation_discovery_system.txt"
+        ),
+        "v4.3_relation_discovery": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "discovery"
+            / "v4.3_relation_discovery_system.txt"
+        ),
+    }
+
+    if prompt_version not in prompt_file_map:
+        raise ValueError(
+            f"Unknown prompt version: {prompt_version}. "
+            f"Valid prompt versions: {sorted(prompt_file_map.keys())}"
+        )
+
+    return prompt_file_map[prompt_version]
+
+
+def load_prompt(prompt_version: str) -> tuple[Path, str]:
+    path = resolve_prompt_path(prompt_version)
+    text = load_text(path)
+    return path, text
+
+
+def build_entity_discovery_user_prompt(
+        batch_input: dict[str, Any],
+    ) -> str:
+        """
+        Build the user prompt for the entity-discovery stage.
+
+        The system prompt defines the ontology methodology. This user prompt
+        supplies the patent batch and reinforces that this call returns entities
+        only.
+        """
+        patent_count = batch_input.get("patent_count", 0)
+
+        return f"""
+    Identify a representative inventory of semiconductor ontology entities from
+    the supplied patent batch.
+
+    The batch contains {patent_count} patents.
+
+    This is the entity-discovery stage of a two-stage ontology induction protocol.
+
+    Return entities only.
+
+    Do not identify relationships.
+    Do not generate triples.
+    Do not include a triples field.
+
+    Use only information supported by the supplied patent text.
+
+    Return only valid JSON matching the required entity-discovery schema.
+
+    PATENT BATCH JSON
+    =================
+
+    {json.dumps(batch_input, ensure_ascii=False, indent=2)}
+    """.strip()
+
+def build_relation_entity_inventory(
+        entities: list[dict[str, Any]],
+    ) -> list[dict[str, str]]:
+        """
+        Build the compact entity inventory passed to relationship discovery.
+
+        Evidence, patent lists, and evidence counts are intentionally omitted
+        because the relationship stage only needs canonical entity names and
+        definitions.
+        """
+        inventory: list[dict[str, str]] = []
+
+        for entity in entities:
+            name = str(entity.get("name", "")).strip()
+            definition = str(entity.get("definition", "")).strip()
+
+            if not name:
+                continue
+
+            inventory.append({
+                "name": name,
+                "definition": definition,
+            })
+
+        if not inventory:
+            raise ValueError(
+                "Cannot build relationship-discovery prompt because the entity inventory is empty."
+            )
+
+        return inventory
+
+def build_relation_discovery_user_prompt(
+        *,
+        batch_input: dict[str, Any],
+        entities: list[dict[str, Any]],
+    ) -> str:
+        """
+        Build the user prompt for the relationship-discovery stage.
+
+        The relationship stage receives the same patent batch plus a compact,
+        immutable inventory of entities produced by entity discovery.
+        """
+        patent_count = batch_input.get("patent_count", 0)
+
+        entity_inventory = build_relation_entity_inventory(entities)
+
+        return f"""
+    Identify grounded ontology relationships among the supplied entity inventory
+    using the supplied semiconductor patent batch.
+
+    The batch contains {patent_count} patents.
+
+    This is the relationship-discovery stage of a two-stage ontology induction
+    protocol.
+
+    Use only entity names from the declared entity inventory.
+
+    Every triple subject and object must exactly match one of the declared entity
+    names.
+
+    Do not create entities.
+    Do not rename entities.
+    Do not merge entities.
+    Do not use synonyms in place of declared names.
+    Do not include an entities field.
+
+    If a relationship requires an entity that is not declared in the inventory,
+    omit that relationship.
+
+    Return only valid JSON matching the required relationship-discovery schema.
+
+    DECLARED ENTITY INVENTORY
+    =========================
+
+    {json.dumps(entity_inventory, ensure_ascii=False, indent=2)}
+
+    PATENT BATCH JSON
+    =================
+
+    {json.dumps(batch_input, ensure_ascii=False, indent=2)}
+    """.strip()
+
+def build_curation_user_prompt(
+    *,
+    refinement_input: dict[str, Any],
+) -> str:
+
+    ontology_json = json.dumps(
+        refinement_input,
+        indent=2,
+        ensure_ascii=False,
+    )
+
+    return f"""
+You are performing semantic refinement of a consolidated ontology.
+
+The ontology has already undergone deterministic consolidation.
+
+Duplicate entities have already been merged where names matched
+deterministically.
+
+Duplicate relationships have already been merged.
+
+Patent provenance and evidence have already been preserved
+outside this refinement process.
+
+Your task is NOT to regenerate the ontology.
+
+Instead, refine the existing ontology.
+
+You MAY:
+
+• merge synonymous entities
+
+• improve canonical names
+
+• improve definitions
+
+• remove entities only when they are redundant, unsupported, or semantically subsumed by another entity
+
+• remove redundant relationships
+
+You MUST NOT:
+
+• invent entities
+
+• invent relationships
+
+• invent definitions
+
+• create new concepts unsupported by the ontology
+
+SOURCE LINEAGE REQUIREMENTS
+
+Every returned entity MUST contain at least one
+source_entity_id copied exactly from the input ontology.
+
+If an entity is unchanged, source_entity_ids must contain
+the ID of that input entity.
+
+If multiple input entities are merged, source_entity_ids
+must contain every input entity ID that contributed to the
+merged entity.
+
+Every returned relationship MUST contain at least one
+source_triple_id copied exactly from the input ontology.
+
+A returned relationship may rename its subject or object
+to use refined entity names, but it must remain traceable
+to one or more input relationships.
+
+Do not infer, synthesize, or create a relationship by
+combining facts from separate entities or relationships.
+
+If no input source_triple_id directly supports a proposed
+relationship, OMIT that relationship.
+
+Empty source_entity_ids arrays are invalid.
+
+Empty source_triple_ids arrays are invalid.
+
+Never invent or alter source IDs. Copy them exactly from
+the input ontology.
+
+Before returning the result, verify that every entity has
+at least one source_entity_id and every relationship has
+at least one source_triple_id.
+
+Return ONLY the semantic refinement.
+
+Ontology to refine:
+
+{ontology_json}
+"""
+
+CONTROLLED_RELATIONS = [
+    "is_a",
+    "part_of",
+    "occurs_during",
+    "uses",
+    "produces",
+    "removes",
+    "caused_by",
+    "contributes_to",
+    "affects",
+    "results_in",
+    "mitigated_by",
+    "measured_by",
+    "has_measurement",
+    "has_parameter",
+    "has_unit",
+    "controls",
+    "reports",
+    "monitors",
+    "triggers",
+    "located_in",
+]
+
+def build_semantic_refinement_response_schema(
+    schema_name: str,
+) -> dict[str, Any]:
+    """
+    Structured output schema for semantic ontology refinement.
+
+    The LLM returns semantic decisions and source-record lineage only.
+    Patent provenance and evidence are restored deterministically afterward.
+    """
+    return {
+        "type": "json_schema",
+        "name": schema_name,
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "entities": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                            },
+                            "class_id": {
+                                "type": "string",
+                            },
+                            "definition": {
+                                "type": "string",
+                            },
+                            "source_entity_ids": {
+                                "type": "array",
+                                "minItems": 1,
+                                "items": {
+                                    "type": "string",
+                                },
+                            },
+                        },
+                        "required": [
+                            "name",
+                            "class_id",
+                            "definition",
+                            "source_entity_ids",
+                        ],
+                        "additionalProperties": False,
+                    },
+                },
+                "triples": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "subject": {
+                                "type": "string",
+                            },
+                            "relation": {
+                                "type": "string",
+                                "enum": CONTROLLED_RELATIONS,
+                            },
+                            "object": {
+                                "type": "string",
+                            },
+                            "source_triple_ids": {
+                                "type": "array",
+                                "minItems": 1,
+                                "items": {
+                                    "type": "string",
+                                },
+                            },
+                        },
+                        "required": [
+                            "subject",
+                            "relation",
+                            "object",
+                            "source_triple_ids",
+                        ],
+                        "additionalProperties": False,
+                    },
+                },
+            },
+            "required": [
+                "entities",
+                "triples",
+            ],
+            "additionalProperties": False,
+        },
+    }
+
+def build_entity_discovery_response_schema(
+    schema_name: str,
+) -> dict[str, Any]:
+    """
+    Structured output schema for the entity-discovery stage.
+
+    Returns entities only. Relationships are generated in a separate call.
+    """
+    return {
+        "type": "json_schema",
+        "name": schema_name,
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "entities": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                            },
+                            "class_id": {
+                                "type": "string",
+                            },
+                            "definition": {
+                                "type": "string",
+                            },
+                            "supporting_patents": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                },
+                            },
+                            "evidence_count": {
+                                "type": "integer",
+                            },
+                            "evidence": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "patent_id": {
+                                            "type": "string",
+                                        },
+                                        "text": {
+                                            "type": "string",
+                                        },
+                                    },
+                                    "required": [
+                                        "patent_id",
+                                        "text",
+                                    ],
+                                    "additionalProperties": False,
+                                },
+                            },
+                        },
+                        "required": [
+                            "name",
+                            "class_id",
+                            "definition",
+                            "supporting_patents",
+                            "evidence_count",
+                            "evidence",
+                        ],
+                        "additionalProperties": False,
+                    },
+                },
+            },
+            "required": [
+                "entities",
+            ],
+            "additionalProperties": False,
+        },
+    }
+
+def build_relation_discovery_response_schema(
+    schema_name: str,
+) -> dict[str, Any]:
+    """
+    Structured output schema for the relationship-discovery stage.
+
+    Returns triples only. Triple endpoints must come from the entity inventory
+    supplied to the relationship-discovery prompt.
+    """
+    return {
+        "type": "json_schema",
+        "name": schema_name,
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "triples": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "subject": {
+                                "type": "string",
+                            },
+                            "relation": {
+                                "type": "string",
+                                "enum": CONTROLLED_RELATIONS,
+                            },
+                            "object": {
+                                "type": "string",
+                            },
+                            "supporting_patents": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                },
+                            },
+                            "evidence_count": {
+                                "type": "integer",
+                            },
+                            "evidence": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "patent_id": {
+                                            "type": "string",
+                                        },
+                                        "text": {
+                                            "type": "string",
+                                        },
+                                    },
+                                    "required": [
+                                        "patent_id",
+                                        "text",
+                                    ],
+                                    "additionalProperties": False,
+                                },
+                            },
+                        },
+                        "required": [
+                            "subject",
+                            "relation",
+                            "object",
+                            "supporting_patents",
+                            "evidence_count",
+                            "evidence",
+                        ],
+                        "additionalProperties": False,
+                    },
+                },
+            },
+            "required": [
+                "triples",
+            ],
+            "additionalProperties": False,
+        },
+    }
+
+def normalize_ontology_payload(payload: Optional[dict[str, Any]]) -> dict[str, Any]:
+    """
+    Ensures the ontology payload always has entities/triples arrays.
+    """
+    if not payload:
+        return {
+            "entities": [],
+            "triples": [],
+        }
+
+    entities = payload.get("entities", [])
+    triples = payload.get("triples", [])
+
+    if not isinstance(entities, list):
+        entities = []
+
+    if not isinstance(triples, list):
+        triples = []
+
+    return {
+        "entities": entities,
+        "triples": triples,
+    }
+
+def normalize_entity_key(value: Any) -> str:
+    """
+    Produce the deterministic matching key used to consolidate entity names.
+
+    This key is used only for matching. The final ontology retains a selected
+    human-readable entity name.
+    """
+    return normalize_name(str(value or ""))
+
+
+def normalize_relation_key(value: Any) -> str:
+    """
+    Produce a deterministic matching key for controlled relationship labels.
+    """
+    return normalize_name(str(value or ""))
+
+
+def merge_string_values(values: list[Any]) -> list[str]:
+    """
+    Return unique, non-empty string values in stable sorted order.
+    """
+    merged = {
+        str(value).strip()
+        for value in values
+        if str(value or "").strip()
+    }
+
+    return sorted(
+        merged,
+        key=lambda value: value.casefold(),
+    )
+
+
+def merge_evidence_items(
+    evidence_groups: list[list[dict[str, Any]]],
+) -> list[dict[str, str]]:
+    """
+    Merge and deduplicate evidence using patent_id plus evidence text.
+
+    The returned order is stable so identical inputs produce identical output.
+    """
+    evidence_by_key: dict[
+        tuple[str, str],
+        dict[str, str],
+    ] = {}
+
+    for evidence_group in evidence_groups:
+        if not isinstance(evidence_group, list):
+            continue
+
+        for item in evidence_group:
+            if not isinstance(item, dict):
+                continue
+
+            patent_id = str(
+                item.get("patent_id", "")
+            ).strip()
+
+            text = str(
+                item.get("text", "")
+            ).strip()
+
+            if not patent_id or not text:
+                continue
+
+            key = (
+                patent_id.casefold(),
+                text.casefold(),
+            )
+
+            if key not in evidence_by_key:
+                evidence_by_key[key] = {
+                    "patent_id": patent_id,
+                    "text": text,
+                }
+
+    return sorted(
+        evidence_by_key.values(),
+        key=lambda item: (
+            item["patent_id"].casefold(),
+            item["text"].casefold(),
+        ),
+    )
+
+
+def select_most_common_string(
+    values: list[Any],
+    *,
+    default: str = "",
+) -> str:
+    """
+    Select the most frequent non-empty string deterministically.
+
+    Ties are resolved alphabetically.
+    """
+    cleaned_values = [
+        str(value).strip()
+        for value in values
+        if str(value or "").strip()
+    ]
+
+    if not cleaned_values:
+        return default
+
+    counts = Counter(cleaned_values)
+
+    return sorted(
+        counts,
+        key=lambda value: (
+            -counts[value],
+            value.casefold(),
+            value,
+        ),
+    )[0]
+
+
+def select_canonical_entity_name(
+    entity_records: list[dict[str, Any]],
+) -> str:
+    """
+    Select a canonical display name for one normalized entity group.
+
+    Selection priority:
+      1. Greater total patent support.
+      2. More discovery occurrences.
+      3. Longer available definition.
+      4. Alphabetical order for deterministic tie-breaking.
+    """
+    variant_records: dict[
+        str,
+        list[dict[str, Any]],
+    ] = defaultdict(list)
+
+    for entity in entity_records:
+        name = str(entity.get("name", "")).strip()
+
+        if name:
+            variant_records[name].append(entity)
+
+    if not variant_records:
+        return ""
+
+    ranked_variants: list[
+        tuple[int, int, int, str]
+    ] = []
+
+    for name, records in variant_records.items():
+        supporting_patents = {
+            str(patent_id).strip()
+            for record in records
+            for patent_id in (
+                record.get("supporting_patents", []) or []
+            )
+            if str(patent_id or "").strip()
+        }
+
+        longest_definition_length = max(
+            (
+                len(
+                    str(
+                        record.get("definition", "")
+                    ).strip()
+                )
+                for record in records
+            ),
+            default=0,
+        )
+
+        ranked_variants.append(
+            (
+                len(supporting_patents),
+                len(records),
+                longest_definition_length,
+                name,
+            )
+        )
+
+    ranked_variants.sort(
+        key=lambda item: (
+            -item[0],
+            -item[1],
+            -item[2],
+            item[3].casefold(),
+            item[3],
+        )
+    )
+
+    return ranked_variants[0][3]
+
+
+def select_entity_definition(
+    entity_records: list[dict[str, Any]],
+    *,
+    canonical_name: str,
+) -> str:
+    """
+    Select a grounded definition for the consolidated entity.
+
+    Prefer definitions attached to the canonical spelling. Within that set,
+    retain the longest definition. Fall back to the longest definition across
+    the entire normalized entity group.
+    """
+    canonical_definitions = [
+        str(entity.get("definition", "")).strip()
+        for entity in entity_records
+        if (
+            str(entity.get("name", "")).strip()
+            == canonical_name
+            and str(entity.get("definition", "")).strip()
+        )
+    ]
+
+    candidate_definitions = canonical_definitions
+
+    if not candidate_definitions:
+        candidate_definitions = [
+            str(entity.get("definition", "")).strip()
+            for entity in entity_records
+            if str(entity.get("definition", "")).strip()
+        ]
+
+    if not candidate_definitions:
+        return ""
+
+    return sorted(
+        candidate_definitions,
+        key=lambda value: (
+            -len(value),
+            value.casefold(),
+            value,
+        ),
+    )[0]
+
+
+def consolidate_discovery_ontologies(
+    discovery_ontologies: list[dict[str, Any]],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """
+    Deterministically consolidate discovery ontologies before LLM refinement.
+
+    The function:
+    - groups entities by normalized name;
+    - selects one reproducible canonical display name;
+    - merges patent support and evidence;
+    - recalculates evidence counts;
+    - remaps triple endpoints to canonical names;
+    - deduplicates triples;
+    - merges triple provenance;
+    - rejects triples whose endpoints cannot be resolved.
+
+    It intentionally does not attempt semantic synonym resolution. That remains
+    the responsibility of the bounded curation/refinement call.
+    """
+    entity_groups: dict[
+        str,
+        list[dict[str, Any]],
+    ] = defaultdict(list)
+
+    raw_entity_count = 0
+    raw_triple_count = 0
+
+    for ontology in discovery_ontologies:
+        normalized_ontology = normalize_ontology_payload(
+            ontology
+        )
+
+        entities = normalized_ontology["entities"]
+        triples = normalized_ontology["triples"]
+
+        raw_entity_count += len(entities)
+        raw_triple_count += len(triples)
+
+        for entity in entities:
+            if not isinstance(entity, dict):
+                continue
+
+            entity_key = normalize_entity_key(
+                entity.get("name", "")
+            )
+
+            if not entity_key:
+                continue
+
+            entity_groups[entity_key].append(entity)
+
+    consolidated_entities: list[dict[str, Any]] = []
+    canonical_name_by_key: dict[str, str] = {}
+
+    for entity_key in sorted(entity_groups):
+        records = entity_groups[entity_key]
+
+        canonical_name = select_canonical_entity_name(
+            records
+        )
+
+        if not canonical_name:
+            continue
+
+        canonical_name_by_key[entity_key] = canonical_name
+
+        class_id = select_most_common_string(
+            [
+                record.get("class_id", "")
+                for record in records
+            ]
+        )
+
+        definition = select_entity_definition(
+            records,
+            canonical_name=canonical_name,
+        )
+
+        supporting_patents = merge_string_values(
+            [
+                patent_id
+                for record in records
+                for patent_id in (
+                    record.get(
+                        "supporting_patents",
+                        [],
+                    )
+                    or []
+                )
+            ]
+        )
+
+        evidence = merge_evidence_items(
+            [
+                record.get("evidence", []) or []
+                for record in records
+            ]
+        )
+
+        consolidated_entities.append({
+            "name": canonical_name,
+            "class_id": class_id,
+            "definition": definition,
+            "supporting_patents": supporting_patents,
+            "evidence_count": len(evidence),
+            "evidence": evidence,
+        })
+
+    consolidated_entities.sort(
+        key=lambda entity: (
+            entity["name"].casefold(),
+            entity["name"],
+        )
+    )
+
+    for index, entity in enumerate(
+        consolidated_entities,
+        start=1,
+    ):
+        entity["source_entity_id"] = (
+            f"ENT_{index:04d}"
+        )
+
+    triple_groups: dict[
+        tuple[str, str, str],
+        list[dict[str, Any]],
+    ] = defaultdict(list)
+
+    rejected_triples: list[dict[str, Any]] = []
+
+    for ontology in discovery_ontologies:
+        normalized_ontology = normalize_ontology_payload(
+            ontology
+        )
+
+        for triple in normalized_ontology["triples"]:
+            if not isinstance(triple, dict):
+                continue
+
+            subject_key = normalize_entity_key(
+                triple.get("subject", "")
+            )
+            relation_key = normalize_relation_key(
+                triple.get("relation", "")
+            )
+            object_key = normalize_entity_key(
+                triple.get("object", "")
+            )
+
+            canonical_subject = canonical_name_by_key.get(
+                subject_key
+            )
+            canonical_object = canonical_name_by_key.get(
+                object_key
+            )
+
+            if (
+                not canonical_subject
+                or not relation_key
+                or not canonical_object
+            ):
+                rejected_triples.append({
+                    "triple": triple,
+                    "reason": (
+                        "Subject, relation, or object could not "
+                        "be resolved during consolidation."
+                    ),
+                })
+                continue
+
+            consolidated_key = (
+                normalize_entity_key(canonical_subject),
+                relation_key,
+                normalize_entity_key(canonical_object),
+            )
+
+            triple_groups[consolidated_key].append({
+                **triple,
+                "subject": canonical_subject,
+                "object": canonical_object,
+            })
+
+    consolidated_triples: list[dict[str, Any]] = []
+
+    for triple_key in sorted(triple_groups):
+        records = triple_groups[triple_key]
+
+        subject = str(
+            records[0].get("subject", "")
+        ).strip()
+
+        object_name = str(
+            records[0].get("object", "")
+        ).strip()
+
+        relation = select_most_common_string(
+            [
+                record.get("relation", "")
+                for record in records
+            ]
+        )
+
+        supporting_patents = merge_string_values(
+            [
+                patent_id
+                for record in records
+                for patent_id in (
+                    record.get(
+                        "supporting_patents",
+                        [],
+                    )
+                    or []
+                )
+            ]
+        )
+
+        evidence = merge_evidence_items(
+            [
+                record.get("evidence", []) or []
+                for record in records
+            ]
+        )
+
+        consolidated_triples.append({
+            "subject": subject,
+            "relation": relation,
+            "object": object_name,
+            "supporting_patents": supporting_patents,
+            "evidence_count": len(evidence),
+            "evidence": evidence,
+        })
+
+    consolidated_triples.sort(
+        key=lambda triple: (
+            triple["subject"].casefold(),
+            triple["relation"].casefold(),
+            triple["object"].casefold(),
+        )
+    )
+
+    for index, triple in enumerate(
+        consolidated_triples,
+        start=1,
+    ):
+        triple["source_triple_id"] = (
+            f"TRI_{index:04d}"
+        )
+
+    consolidated_ontology = {
+        "entities": consolidated_entities,
+        "triples": consolidated_triples,
+    }
+
+    consolidation_metadata = {
+        "input_ontology_count": len(
+            discovery_ontologies
+        ),
+        "raw_entity_count": raw_entity_count,
+        "consolidated_entity_count": len(
+            consolidated_entities
+        ),
+        "removed_duplicate_entity_count": (
+            raw_entity_count
+            - len(consolidated_entities)
+        ),
+        "raw_triple_count": raw_triple_count,
+        "consolidated_triple_count": len(
+            consolidated_triples
+        ),
+        "removed_duplicate_or_invalid_triple_count": (
+            raw_triple_count
+            - len(consolidated_triples)
+        ),
+        "rejected_triple_count": len(
+            rejected_triples
+        ),
+        "rejected_triples": rejected_triples,
+    }
+
+    return (
+        consolidated_ontology,
+        consolidation_metadata,
+    )
+
+def build_refinement_input(
+    consolidated_ontology: dict[str, Any],
+) -> dict[str, Any]:
+    """
+    Build the compact ontology representation supplied to semantic refinement.
+
+    Full patent identifiers and evidence text remain in the deterministic
+    consolidated ontology. This compact representation provides stable source
+    IDs so the LLM can report exactly which consolidated records contributed
+    to each refined entity and triple.
+    """
+    refinement_entities: list[dict[str, Any]] = []
+
+    for entity in consolidated_ontology.get(
+        "entities",
+        [],
+    ):
+        source_entity_id = str(
+            entity["source_entity_id"]
+        ).strip()
+
+        supporting_patents = (
+            entity.get("supporting_patents", []) or []
+        )
+
+        evidence = entity.get("evidence", []) or []
+
+        refinement_entities.append({
+            "source_entity_id": source_entity_id,
+            "name": str(entity.get("name", "")).strip(),
+            "class_id": str(
+                entity.get("class_id", "")
+            ).strip(),
+            "definition": str(
+                entity.get("definition", "")
+            ).strip(),
+            "supporting_patent_count": len(
+                supporting_patents
+            ),
+            "evidence_count": len(evidence),
+        })
+
+    refinement_triples: list[dict[str, Any]] = []
+
+    for triple in consolidated_ontology.get(
+        "triples",
+        [],
+    ):
+        source_triple_id = str(
+            triple["source_triple_id"]
+        ).strip()
+
+        supporting_patents = (
+            triple.get("supporting_patents", []) or []
+        )
+
+        evidence = triple.get("evidence", []) or []
+
+        refinement_triples.append({
+            "source_triple_id": source_triple_id,
+            "subject": str(
+                triple.get("subject", "")
+            ).strip(),
+            "relation": str(
+                triple.get("relation", "")
+            ).strip(),
+            "object": str(
+                triple.get("object", "")
+            ).strip(),
+            "supporting_patent_count": len(
+                supporting_patents
+            ),
+            "evidence_count": len(evidence),
+        })
+
+    return {
+        "entity_count": len(refinement_entities),
+        "triple_count": len(refinement_triples),
+        "entities": refinement_entities,
+        "triples": refinement_triples,
+    }
+
+def rehydrate_semantic_refinement(
+    *,
+    consolidated_ontology: dict[str, Any],
+    semantic_refinement: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """
+    Rebuild the final ontology by applying semantic refinement decisions
+    to the full deterministic consolidated ontology.
+
+    The semantic refinement contains compact source IDs only.
+    This function restores supporting patents and evidence from the
+    deterministic consolidated ontology.
+
+    Returns:
+        final_ontology
+        rehydration_metadata
+    """
+
+    consolidated_entities = (
+        consolidated_ontology.get("entities", [])
+    )
+    consolidated_triples = (
+        consolidated_ontology.get("triples", [])
+    )
+
+    semantic_entities = semantic_refinement.get("entities", [])
+    semantic_triples = semantic_refinement.get("triples", [])
+
+    # ---------------------------------------------------------
+    # Validate required semantic lineage
+    # ---------------------------------------------------------
+
+    entities_without_source_ids: list[str] = []
+
+    for semantic_entity in semantic_entities:
+        source_entity_ids = [
+            str(source_id).strip()
+            for source_id in semantic_entity.get(
+                "source_entity_ids",
+                [],
+            )
+            if str(source_id).strip()
+        ]
+
+        if not source_entity_ids:
+            entity_name = str(
+                semantic_entity.get("name", "")
+            ).strip()
+
+            entities_without_source_ids.append(
+                entity_name or "<unnamed entity>"
+            )
+
+
+    triples_without_source_ids: list[str] = []
+
+    for semantic_triple in semantic_triples:
+        source_triple_ids = [
+            str(source_id).strip()
+            for source_id in semantic_triple.get(
+                "source_triple_ids",
+                [],
+            )
+            if str(source_id).strip()
+        ]
+
+        if not source_triple_ids:
+            subject = str(
+                semantic_triple.get("subject", "")
+            ).strip()
+
+            relation = str(
+                semantic_triple.get("relation", "")
+            ).strip()
+
+            object_name = str(
+                semantic_triple.get("object", "")
+            ).strip()
+
+            triples_without_source_ids.append(
+                f"{subject} --{relation}--> {object_name}"
+            )
+
+
+    if (
+        entities_without_source_ids
+        or triples_without_source_ids
+    ):
+        error_lines = [
+            "Semantic refinement returned records without required source lineage."
+        ]
+
+        if entities_without_source_ids:
+            error_lines.append("")
+            error_lines.append(
+                "Entities without source_entity_ids "
+                f"({len(entities_without_source_ids)}):"
+            )
+
+            error_lines.extend(
+                f"  - {entity_name}"
+                for entity_name
+                in entities_without_source_ids
+            )
+
+        if triples_without_source_ids:
+            error_lines.append("")
+            error_lines.append(
+                "Triples without source_triple_ids "
+                f"({len(triples_without_source_ids)}):"
+            )
+
+            error_lines.extend(
+                f"  - {triple_description}"
+                for triple_description
+                in triples_without_source_ids
+            )
+
+        raise ValueError(
+            "\n".join(error_lines)
+        )
+
+    # ---------------------------------------------------------
+    # Build deterministic source-ID lookups
+    # ---------------------------------------------------------
+
+    entity_by_source_id: dict[str, dict[str, Any]] = {}
+
+    for full_entity in consolidated_entities:
+
+        source_entity_id = str(
+            full_entity["source_entity_id"]
+        )
+
+        if source_entity_id in entity_by_source_id:
+            raise ValueError(
+                f"Duplicate source_entity_id: "
+                f"{source_entity_id}"
+            )
+
+        entity_by_source_id[source_entity_id] = full_entity
+
+    triple_by_source_id: dict[str, dict[str, Any]] = {}
+
+    for full_triple in consolidated_triples:
+
+        source_triple_id = str(
+            full_triple["source_triple_id"]
+        )
+
+        if source_triple_id in triple_by_source_id:
+            raise ValueError(
+                f"Duplicate source_triple_id: "
+                f"{source_triple_id}"
+            )
+
+        triple_by_source_id[source_triple_id] = full_triple
+
+    # ---------------------------------------------------------
+    # Rehydrate entities
+    # ---------------------------------------------------------
+
+    final_entities: list[dict[str, Any]] = []
+
+    used_entity_source_ids: set[str] = set()
+    duplicate_entity_source_ids: set[str] = set()
+    unknown_entity_source_ids: set[str] = set()
+
+    for semantic_entity in semantic_entities:
+        source_entity_ids = [
+            str(source_id).strip()
+            for source_id in semantic_entity.get(
+                "source_entity_ids",
+                [],
+            )
+            if str(source_id).strip()
+        ]
+
+        source_entities: list[dict[str, Any]] = []
+        has_unknown_entity_source = False
+
+        for source_entity_id in source_entity_ids:
+            if source_entity_id not in entity_by_source_id:
+                unknown_entity_source_ids.add(source_entity_id)
+                has_unknown_entity_source = True
+                continue
+
+            if source_entity_id in used_entity_source_ids:
+                duplicate_entity_source_ids.add(
+                    source_entity_id
+                )
+
+            used_entity_source_ids.add(source_entity_id)
+            source_entities.append(
+                entity_by_source_id[source_entity_id]
+            )
+
+        if has_unknown_entity_source:
+            continue
+
+        supporting_patents: list[str] = []
+        evidence: list[dict[str, Any]] = []
+
+        for source_entity in source_entities:
+            supporting_patents.extend(
+                source_entity.get("supporting_patents", [])
+            )
+            evidence.extend(
+                source_entity.get("evidence", [])
+            )
+
+        supporting_patents = sorted(
+            {
+                str(patent_id).strip()
+                for patent_id in supporting_patents
+                if str(patent_id).strip()
+            }
+        )
+
+        evidence = deduplicate_evidence_items(evidence)
+
+        final_entities.append(
+            {
+                "name": str(
+                    semantic_entity.get("name", "")
+                ).strip(),
+                "class_id": str(
+                    semantic_entity.get("class_id", "")
+                ).strip(),
+                "definition": str(
+                    semantic_entity.get("definition", "")
+                ).strip(),
+                "supporting_patents": supporting_patents,
+                "evidence_count": len(evidence),
+                "evidence": evidence,
+            }
+        )
+
+    if unknown_entity_source_ids:
+        raise ValueError(
+            "Semantic refinement referenced unknown entity IDs: "
+            + ", ".join(sorted(unknown_entity_source_ids))
+        )
+
+    if duplicate_entity_source_ids:
+        raise ValueError(
+            "Semantic refinement reused entity source IDs: "
+            + ", ".join(sorted(duplicate_entity_source_ids))
+        )
+
+    # ---------------------------------------------------------
+    # Validate final entity names
+    # ---------------------------------------------------------
+
+    final_entity_names = {
+        str(entity.get("name", "")).strip()
+        for entity in final_entities
+        if str(entity.get("name", "")).strip()
+    }
+
+    if len(final_entity_names) != len(final_entities):
+        raise ValueError(
+            "Semantic refinement produced duplicate or empty "
+            "final entity names"
+        )
+
+    # ---------------------------------------------------------
+    # Rehydrate triples
+    # ---------------------------------------------------------
+
+    final_triples: list[dict[str, Any]] = []
+
+    seen_triple_source_ids: set[str] = set()
+    used_triple_source_ids: set[str] = set()
+    duplicate_triple_source_ids: set[str] = set()
+    unknown_triple_source_ids: set[str] = set()
+    removed_invalid_endpoint_triples: list[
+        dict[str, Any]
+    ] = []
+
+    for semantic_triple in semantic_triples:
+        source_triple_ids = [
+            str(source_id).strip()
+            for source_id in semantic_triple.get(
+                "source_triple_ids",
+                [],
+            )
+            if str(source_id).strip()
+        ]
+
+        source_triples: list[dict[str, Any]] = []
+        has_unknown_triple_source = False
+
+        for source_triple_id in source_triple_ids:
+            if source_triple_id not in triple_by_source_id:
+                unknown_triple_source_ids.add(
+                    source_triple_id
+                )
+                has_unknown_triple_source = True
+                continue
+
+            if source_triple_id in seen_triple_source_ids:
+                duplicate_triple_source_ids.add(
+                    source_triple_id
+                )
+
+            seen_triple_source_ids.add(
+                source_triple_id
+            )
+
+            source_triples.append(
+                triple_by_source_id[source_triple_id]
+            )
+
+        if has_unknown_triple_source:
+            continue
+
+        subject = str(
+            semantic_triple.get("subject", "")
+        ).strip()
+
+        relation = str(
+            semantic_triple.get("relation", "")
+        ).strip()
+
+        object_name = str(
+            semantic_triple.get("object", "")
+        ).strip()
+
+        missing_subject = (
+            subject not in final_entity_names
+        )
+
+        missing_object = (
+            object_name not in final_entity_names
+        )
+
+        if missing_subject or missing_object:
+            removed_invalid_endpoint_triples.append(
+                {
+                    "subject": subject,
+                    "relation": relation,
+                    "object": object_name,
+                    "source_triple_ids": list(
+                        source_triple_ids
+                    ),
+                    "missing_subject": missing_subject,
+                    "missing_object": missing_object,
+                    "removal_reason": (
+                        "endpoint_not_retained_in_"
+                        "semantic_entity_set"
+                    ),
+                }
+            )
+            continue
+
+        used_triple_source_ids.update(
+            source_triple_ids
+        )
+
+        supporting_patents: list[str] = []
+        evidence: list[dict[str, Any]] = []
+
+        for source_triple in source_triples:
+            supporting_patents.extend(
+                source_triple.get(
+                    "supporting_patents",
+                    [],
+                )
+            )
+            evidence.extend(
+                source_triple.get(
+                    "evidence",
+                    [],
+                )
+            )
+
+        supporting_patents = sorted(
+            {
+                str(patent_id).strip()
+                for patent_id in supporting_patents
+                if str(patent_id).strip()
+            }
+        )
+
+        evidence = deduplicate_evidence_items(
+            evidence
+        )
+
+        final_triples.append(
+            {
+                "subject": subject,
+                "relation": relation,
+                "object": object_name,
+                "supporting_patents": supporting_patents,
+                "evidence_count": len(evidence),
+                "evidence": evidence,
+            }
+        )
+
+    if unknown_triple_source_ids:
+        raise ValueError(
+            "Semantic refinement referenced unknown triple IDs: "
+            + ", ".join(sorted(unknown_triple_source_ids))
+        )
+
+    if duplicate_triple_source_ids:
+        raise ValueError(
+            "Semantic refinement reused triple source IDs: "
+            + ", ".join(sorted(duplicate_triple_source_ids))
+        )
+
+    # ---------------------------------------------------------
+    # Deterministic ordering
+    # ---------------------------------------------------------
+
+    final_entities.sort(
+        key=lambda entity: normalize_entity_key(
+            entity.get("name", "")
+        )
+    )
+
+    final_triples.sort(
+        key=lambda triple: (
+            normalize_entity_key(
+                triple.get("subject", "")
+            ),
+            normalize_relation_key(
+                triple.get("relation", "")
+            ),
+            normalize_entity_key(
+                triple.get("object", "")
+            ),
+        )
+    )
+
+    # ---------------------------------------------------------
+    # Metadata
+    # ---------------------------------------------------------
+
+    all_entity_source_ids = set(entity_by_source_id)
+    all_triple_source_ids = set(triple_by_source_id)
+
+    removed_entity_source_ids = sorted(
+        all_entity_source_ids - used_entity_source_ids
+    )
+
+    removed_triple_source_ids = sorted(
+        all_triple_source_ids - used_triple_source_ids
+    )
+
+    merged_entity_count = sum(
+        1
+        for entity in semantic_entities
+        if len(entity.get("source_entity_ids", [])) > 1
+    )
+
+    merged_triple_count = sum(
+        1
+        for triple in semantic_triples
+        if len(triple.get("source_triple_ids", [])) > 1
+    )
+
+    final_ontology = {
+        "entities": final_entities,
+        "triples": final_triples,
+    }
+
+    rehydration_metadata = {
+        "consolidated_entity_count": len(
+            consolidated_entities
+        ),
+        "semantic_entity_count": len(
+            semantic_entities
+        ),
+        "final_entity_count": len(final_entities),
+        "merged_entity_count": merged_entity_count,
+        "removed_entity_source_count": len(
+            removed_entity_source_ids
+        ),
+        "removed_entity_source_ids": (
+            removed_entity_source_ids
+        ),
+
+        "consolidated_triple_count": len(
+            consolidated_triples
+        ),
+        "semantic_triple_count": len(
+            semantic_triples
+        ),
+        "final_triple_count": len(final_triples),
+        "merged_triple_count": merged_triple_count,
+        "removed_triple_source_count": len(
+            removed_triple_source_ids
+        ),
+        "removed_triple_source_ids": (
+            removed_triple_source_ids
+        ),
+
+        "removed_invalid_endpoint_triple_count": len(
+            removed_invalid_endpoint_triples
+        ),
+
+        "removed_invalid_endpoint_triples": (
+            removed_invalid_endpoint_triples
+        ),
+
+        "removed_invalid_endpoint_source_triple_ids": sorted(
+            {
+                source_triple_id
+                for triple
+                in removed_invalid_endpoint_triples
+                for source_triple_id
+                in triple.get(
+                    "source_triple_ids",
+                    [],
+                )
+            }
+        ),
+
+        "final_supporting_patent_count": len(
+            {
+                patent_id
+                for entity in final_entities
+                for patent_id in entity.get(
+                    "supporting_patents",
+                    [],
+                )
+            }
+            |
+            {
+                patent_id
+                for triple in final_triples
+                for patent_id in triple.get(
+                    "supporting_patents",
+                    [],
+                )
+            }
+        ),
+        "final_entity_evidence_count": sum(
+            len(entity.get("evidence", []))
+            for entity in final_entities
+        ),
+        "final_triple_evidence_count": sum(
+            len(triple.get("evidence", []))
+            for triple in final_triples
+        ),
+    }
+
+    return final_ontology, rehydration_metadata
+
+# =========================================================
+# Merge ontology generation
+# =========================================================
+
+def call_openai_json(
+    *,
+    client: OpenAI,
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+    response_schema: dict[str, Any],
+    max_output_tokens: int,
+    stage_name: str = "OpenAI JSON generation",
+) -> tuple[bool, Optional[dict[str, Any]], str, Optional[str]]:
+    """
+    Calls OpenAI Responses API and attempts to parse JSON output.
+
+    Returns:
+      valid_json, parsed_payload, raw_text, parse_error
+    """
+    request = {
+        "model": model,
+        "max_output_tokens": max_output_tokens,
+        "text": {
+            "format": response_schema
+        },
+        "input": [
+            {
+                "role": "system",
+                "content": system_prompt,
+            },
+            {
+                "role": "user",
+                "content": user_prompt,
+            },
+        ],
+    }
+
+    SUPPORTED_REASONING_MODELS = {
+        "gpt-5.5",
+        "o3",
+    }
+
+    if model in SUPPORTED_REASONING_MODELS:
+        request["reasoning"] = {
+            "effort": "low"
+        }
+
+    response = client.responses.create(
+        **request
+    )
+
+    if response.status != "completed":
+        reason = None
+
+        if response.incomplete_details is not None:
+
+            reason = response.incomplete_details.reason
+
+            raise RuntimeError(
+                f"{stage_name} response incomplete: "
+                f"status={response.status}, "
+                f"reason={reason}, "
+                f"usage={response.usage}"
+            )
+    
+    raw_text = response.output_text
+    parse_error = None
+    parsed_payload = None
+    valid_json = True
+
+    try:
+        parsed_payload = json.loads(raw_text)
+    except Exception as e:
+        valid_json = False
+        parse_error = str(e)
+
+    return valid_json, parsed_payload, raw_text, parse_error
+
+
+def run_discovery_ontology_batch(
+    *,
+    client: OpenAI,
+    model: str,
+    notes: str,
+    batch_id: str,
+    batch_input: dict[str, Any],
+    output_dir: Path,
+    entity_system_prompt: str,
+    entity_system_prompt_path: Path,
+    entity_prompt_version: str,
+    relation_system_prompt: str,
+    relation_system_prompt_path: Path,
+    relation_prompt_version: str,
+    entity_max_output_tokens: int,
+    relation_max_output_tokens: int,
+) -> dict[str, Any]:
+    """
+    Runs one two-stage discovery ontology induction batch.
+
+    Stage 1 discovers entities from the patent batch.
+    Stage 2 discovers relationships among the Stage 1 entity inventory.
+
+    Writes:
+      corpus_input/batch_XXX_input.json
+
+      discovery_ontologies/batch_XXX_entity_raw_output.json
+      discovery_ontologies/batch_XXX_entity_ontology.json
+
+      discovery_ontologies/batch_XXX_relation_raw_output.json
+      discovery_ontologies/batch_XXX_relation_ontology.json
+
+      discovery_ontologies/batch_XXX_discovery_ontology.json
+      discovery_ontologies/batch_XXX_metadata.json
+    """
+    corpus_input_dir = output_dir / "corpus_input"
+    discovery_dir = output_dir / "discovery_ontologies"
+
+    batch_input_path = corpus_input_dir / f"{batch_id}_input.json"
+
+    entity_raw_output_path = (
+        discovery_dir / f"{batch_id}_entity_raw_output.json"
+    )
+    entity_ontology_path = (
+        discovery_dir / f"{batch_id}_entity_ontology.json"
+    )
+
+    relation_raw_output_path = (
+        discovery_dir / f"{batch_id}_relation_raw_output.json"
+    )
+    relation_ontology_path = (
+        discovery_dir / f"{batch_id}_relation_ontology.json"
+    )
+
+    discovery_ontology_path = (
+        discovery_dir / f"{batch_id}_discovery_ontology.json"
+    )
+    metadata_path = discovery_dir / f"{batch_id}_metadata.json"
+
+    write_json(batch_input_path, batch_input)
+
+    # =========================================================
+    # STAGE 1: ENTITY DISCOVERY
+    # =========================================================
+
+    entity_user_prompt = build_entity_discovery_user_prompt(
+        batch_input
+    )
+
+    entity_started_at = utcnow()
+
+    (
+        entity_valid_json,
+        entity_parsed_payload,
+        entity_raw_text,
+        entity_parse_error,
+    ) = call_openai_json(
+        client=client,
+        model=model,
+        system_prompt=entity_system_prompt,
+        user_prompt=entity_user_prompt,
+        response_schema=build_entity_discovery_response_schema(
+            f"{batch_id}_entity_discovery"
+        ),
+        max_output_tokens=entity_max_output_tokens,
+        stage_name=f"Entity discovery for {batch_id}",
+    )
+
+    entity_finished_at = utcnow()
+
+    if not entity_valid_json:
+        write_json(
+            entity_raw_output_path,
+            {
+                "raw_response": entity_raw_text,
+                "valid_json": entity_valid_json,
+                "parse_error": entity_parse_error,
+            },
+        )
+
+        raise RuntimeError(
+            f"Entity discovery failed for {batch_id}: "
+            f"{entity_parse_error or 'invalid JSON'}"
+        )
+
+    entities = entity_parsed_payload.get("entities", [])
+
+    if not entities:
+        raise RuntimeError(
+            f"Entity discovery returned no entities for {batch_id}."
+        )
+
+    entity_ontology = {
+        "entities": entities,
+    }
+
+    write_json(
+        entity_raw_output_path,
+        {
+            "raw_response": entity_raw_text,
+            "valid_json": entity_valid_json,
+            "parse_error": entity_parse_error,
+        },
+    )
+
+    write_json(
+        entity_ontology_path,
+        entity_ontology,
+    )
+
+    # =========================================================
+    # STAGE 2: RELATIONSHIP DISCOVERY
+    # =========================================================
+
+    relation_user_prompt = build_relation_discovery_user_prompt(
+        batch_input=batch_input,
+        entities=entities,
+    )
+
+    relation_started_at = utcnow()
+
+    (
+        relation_valid_json,
+        relation_parsed_payload,
+        relation_raw_text,
+        relation_parse_error,
+    ) = call_openai_json(
+        client=client,
+        model=model,
+        system_prompt=relation_system_prompt,
+        user_prompt=relation_user_prompt,
+        response_schema=build_relation_discovery_response_schema(
+            f"{batch_id}_relation_discovery"
+        ),
+        max_output_tokens=relation_max_output_tokens,
+        stage_name=f"Relationship discovery for {batch_id}",
+    )
+
+    relation_finished_at = utcnow()
+
+    if not relation_valid_json:
+        write_json(
+            relation_raw_output_path,
+            {
+                "raw_response": relation_raw_text,
+                "valid_json": relation_valid_json,
+                "parse_error": relation_parse_error,
+            },
+        )
+
+        raise RuntimeError(
+            f"Relationship discovery failed for {batch_id}: "
+            f"{relation_parse_error or 'invalid JSON'}"
+        )
+
+    triples = relation_parsed_payload.get("triples", [])
+
+    triples, relation_validation_metadata = (
+        validate_relation_endpoints(
+            entities=entities,
+            triples=triples,
+        )
+    )
+
+    relation_ontology = {
+        "triples": triples,
+    }
+
+    write_json(
+        relation_raw_output_path,
+        {
+            "raw_response": relation_raw_text,
+            "valid_json": relation_valid_json,
+            "parse_error": relation_parse_error,
+        },
+    )
+
+    # =========================================================
+    # COMBINE BOTH STAGES
+    # =========================================================
+
+    combined_payload = {
+        "entities": entities,
+        "triples": triples,
+    }
+
+    discovery_ontology = normalize_ontology_payload(
+        combined_payload
+    )
+
+    write_json(
+        discovery_ontology_path,
+        discovery_ontology,
+    )
+
+    # =========================================================
+    # BATCH METADATA
+    # =========================================================
+
+    valid_json = entity_valid_json and relation_valid_json
+
+    metadata = {
+        "batch_id": batch_id,
+        "model": model,
+        "notes": notes,
+        "discovery_protocol_version": "v4.2_split_discovery",
+
+        "entity_prompt_version": entity_prompt_version,
+        "entity_system_prompt_path": str(
+            entity_system_prompt_path
+        ),
+        "entity_system_prompt_hash": sha256_text(
+            entity_system_prompt
+        ),
+        "entity_user_prompt_hash": sha256_text(
+            entity_user_prompt
+        ),
+        "entity_max_output_tokens": entity_max_output_tokens,
+        "entity_valid_json": entity_valid_json,
+        "entity_parse_error": entity_parse_error,
+        "entity_started_at_utc": (
+            entity_started_at.isoformat()
+        ),
+        "entity_finished_at_utc": (
+            entity_finished_at.isoformat()
+        ),
+
+        "relation_prompt_version": relation_prompt_version,
+        "relation_system_prompt_path": str(
+            relation_system_prompt_path
+        ),
+        "relation_system_prompt_hash": sha256_text(
+            relation_system_prompt
+        ),
+        "relation_user_prompt_hash": sha256_text(
+            relation_user_prompt
+        ),
+        "relation_max_output_tokens": (
+            relation_max_output_tokens
+        ),
+        "relation_valid_json": relation_valid_json,
+        "relation_parse_error": relation_parse_error,
+        "relation_started_at_utc": (
+            relation_started_at.isoformat()
+        ),
+        "relation_finished_at_utc": (
+            relation_finished_at.isoformat()
+        ),
+
+        "input_hash": sha256_json(batch_input),
+        "batch_input_path": str(batch_input_path),
+
+        "entity_raw_output_path": str(
+            entity_raw_output_path
+        ),
+        "entity_ontology_path": str(
+            entity_ontology_path
+        ),
+        "relation_raw_output_path": str(
+            relation_raw_output_path
+        ),
+        "relation_ontology_path": str(
+            relation_ontology_path
+        ),
+        "discovery_ontology_path": str(
+            discovery_ontology_path
+        ),
+
+        "valid_json": valid_json,
+        "patent_count": batch_input.get(
+            "patent_count",
+            0,
+        ),
+        "patent_ids": batch_input.get(
+            "patent_ids",
+            [],
+        ),
+        "entity_count": len(
+            discovery_ontology.get("entities", [])
+        ),
+        "triple_count": len(
+            discovery_ontology.get("triples", [])
+        ),
+        "removed_invalid_endpoint_triple_count": (
+            relation_validation_metadata[
+                "removed_invalid_endpoint_triple_count"
+            ]
+        ),
+
+        "removed_invalid_endpoint_triples": (
+            relation_validation_metadata[
+                "removed_invalid_endpoint_triples"
+            ]
+        ),
+    }
+
+    write_json(
+        metadata_path,
+        metadata,
+    )
+
+    print(f"Completed {batch_id}")
+    print(f"  patents:         {metadata['patent_count']}")
+    print(f"  entities:        {metadata['entity_count']}")
+    print(f"  triples:         {metadata['triple_count']}")
+    print(
+        f"  entity valid:    "
+        f"{metadata['entity_valid_json']}"
+    )
+    print(
+        f"  relation valid:  "
+        f"{metadata['relation_valid_json']}"
+    )
+
+    removed_count = (
+        relation_validation_metadata[
+            "removed_invalid_endpoint_triple_count"
+        ]
+    )
+
+    if removed_count:
+
+        print(
+            "  relationship endpoint "
+            f"violations removed: "
+            f"{removed_count}"
+        )
+
+    return {
+        "batch_id": batch_id,
+        "batch_input_path": str(batch_input_path),
+        "entity_ontology_path": str(entity_ontology_path),
+        "relation_ontology_path": str(
+            relation_ontology_path
+        ),
+        "discovery_ontology_path": str(
+            discovery_ontology_path
+        ),
+        "metadata_path": str(metadata_path),
+        "ontology": discovery_ontology,
+        "metadata": metadata,
+    }
+
+def run_all_discovery_batches(
+        *,
+        client: OpenAI,
+        model: str,
+        output_dir: Path,
+        patent_batches: list[list[str]],
+        patent_data_root: Path,
+        claims_to_use: int,
+        chunks_to_use: int,
+        entity_system_prompt: str,
+        entity_system_prompt_path: Path,
+        entity_prompt_version: str,
+        relation_system_prompt: str,
+        relation_system_prompt_path: Path,
+        relation_prompt_version: str,
+        entity_max_output_tokens: int,
+        relation_max_output_tokens: int,
+        notes: str,
+    ) -> list[dict[str, Any]]:
+        """
+        Builds batch inputs and runs all two-stage discovery ontology calls.
+        """
+        discovery_results: list[dict[str, Any]] = []
+
+        for idx, patent_ids in enumerate(patent_batches, start=1):
+            batch_id = f"batch_{idx:03d}"
+
+            print()
+            print(
+                f"Running two-stage discovery ontology induction "
+                f"for {batch_id}"
+            )
+
+            batch_input = build_batch_input(
+                batch_id=batch_id,
+                patent_ids=patent_ids,
+                patent_data_root=patent_data_root,
+                claims_to_use=claims_to_use,
+                chunks_to_use=chunks_to_use,
+            )
+
+            result = run_discovery_ontology_batch(
+                client=client,
+                model=model,
+                notes=notes,
+                batch_id=batch_id,
+                batch_input=batch_input,
+                output_dir=output_dir,
+
+                entity_system_prompt=entity_system_prompt,
+                entity_system_prompt_path=entity_system_prompt_path,
+                entity_prompt_version=entity_prompt_version,
+
+                relation_system_prompt=relation_system_prompt,
+                relation_system_prompt_path=relation_system_prompt_path,
+                relation_prompt_version=relation_prompt_version,
+
+                entity_max_output_tokens=entity_max_output_tokens,
+                relation_max_output_tokens=relation_max_output_tokens,
+            )
+
+            discovery_results.append(result)
+
+        return discovery_results
+
+# =========================================================
+# Ontology curation
+# =========================================================
+
+def build_curation_input(
+    discovery_results: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """
+    Build a compact curation input from discovery ontology results.
+
+    Keeps batch IDs and discovery ontology payloads together so evidence
+    provenance is not lost during merging.
+    """
+    discovery_ontologies = []
+
+    for result in discovery_results:
+        discovery_ontologies.append({
+            "batch_id": result.get("batch_id", ""),
+            "metadata": {
+                "patent_count": result.get("metadata", {}).get("patent_count", 0),
+                "patent_ids": result.get("metadata", {}).get("patent_ids", []),
+                "entity_count": result.get("metadata", {}).get("entity_count", 0),
+                "triple_count": result.get("metadata", {}).get("triple_count", 0),
+            },
+            "ontology": result.get("ontology", {"entities": [], "triples": []}),
+        })
+
+    return {
+        "discovery_ontology_count": len(discovery_ontologies),
+        "discovery_ontologies": discovery_ontologies,
+    }
+
+# =========================================================
+# Discovery stage diagnostics
+# =========================================================
+
+def build_discovery_stage_summary(
+    discovery_results: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """
+    Summarize the ontology induction behavior before the curation call.
+
+    The summary describes:
+      - total and average entity/triple counts
+      - unique normalized entities
+      - entity overlap across batches
+      - relation frequencies
+      - entity support by batch and patent
+      - duplicate/canonicalization candidates
+
+    This is a diagnostic artifact only. It does not modify the curation input.
+    """
+    batch_rows: list[dict[str, Any]] = []
+
+    entity_occurrence_counter: Counter[str] = Counter()
+    entity_batch_support: dict[str, set[str]] = defaultdict(set)
+    entity_patent_support: dict[str, set[str]] = defaultdict(set)
+    entity_variants: dict[str, set[str]] = defaultdict(set)
+
+    relation_counter: Counter[str] = Counter()
+    relation_batch_support: dict[str, set[str]] = defaultdict(set)
+
+    triple_occurrence_counter: Counter[tuple[str, str, str]] = Counter()
+    triple_batch_support: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+
+    entity_total = 0
+    triple_total = 0
+
+    for result in discovery_results:
+        batch_id = str(result.get("batch_id", "")).strip()
+        ontology = result.get("ontology", {}) or {}
+        metadata = result.get("metadata", {}) or {}
+
+        entities = ontology.get("entities", []) or []
+        triples = ontology.get("triples", []) or []
+
+        entity_total += len(entities)
+        triple_total += len(triples)
+
+        batch_rows.append({
+            "batch_id": batch_id,
+            "patent_count": metadata.get("patent_count", 0),
+            "patent_ids": metadata.get("patent_ids", []),
+            "entity_count": len(entities),
+            "triple_count": len(triples),
+            "valid_json": metadata.get("valid_json", False),
+        })
+
+        for entity in entities:
+            if not isinstance(entity, dict):
+                continue
+
+            raw_name = str(entity.get("name", "")).strip()
+            normalized_name = normalize_name(raw_name)
+
+            if not normalized_name:
+                continue
+
+            entity_occurrence_counter[normalized_name] += 1
+            entity_batch_support[normalized_name].add(batch_id)
+            entity_variants[normalized_name].add(raw_name)
+
+            supporting_patents = entity.get("supporting_patents", []) or []
+
+            if isinstance(supporting_patents, list):
+                for patent_id in supporting_patents:
+                    patent_id = str(patent_id).strip()
+                    if patent_id:
+                        entity_patent_support[normalized_name].add(patent_id)
+
+        for triple in triples:
+            if not isinstance(triple, dict):
+                continue
+
+            raw_subject = str(triple.get("subject", "")).strip()
+            raw_relation = str(triple.get("relation", "")).strip()
+            raw_object = str(triple.get("object", "")).strip()
+
+            subject = normalize_name(raw_subject)
+            relation = normalize_name(raw_relation)
+            obj = normalize_name(raw_object)
+
+            if relation:
+                relation_counter[relation] += 1
+                relation_batch_support[relation].add(batch_id)
+
+            if subject and relation and obj:
+                key = (subject, relation, obj)
+                triple_occurrence_counter[key] += 1
+                triple_batch_support[key].add(batch_id)
+
+    discovery_count = len(discovery_results)
+
+    unique_entity_count = len(entity_occurrence_counter)
+    unique_triple_count = len(triple_occurrence_counter)
+
+    entities_in_multiple_batches = sum(
+        1
+        for batches in entity_batch_support.values()
+        if len(batches) >= 2
+    )
+
+    entities_in_all_batches = sum(
+        1
+        for batches in entity_batch_support.values()
+        if discovery_count > 0 and len(batches) == discovery_count
+    )
+
+    triples_in_multiple_batches = sum(
+        1
+        for batches in triple_batch_support.values()
+        if len(batches) >= 2
+    )
+
+    duplicate_entity_occurrences = max(entity_total - unique_entity_count, 0)
+    duplicate_triple_occurrences = max(triple_total - unique_triple_count, 0)
+
+    entity_duplicate_rate = (
+        duplicate_entity_occurrences / entity_total
+        if entity_total
+        else 0.0
+    )
+
+    triple_duplicate_rate = (
+        duplicate_triple_occurrences / triple_total
+        if triple_total
+        else 0.0
+    )
+
+    top_entities = []
+
+    for normalized_name, occurrence_count in entity_occurrence_counter.most_common(50):
+        variants = sorted(entity_variants.get(normalized_name, set()))
+        batches = sorted(entity_batch_support.get(normalized_name, set()))
+        patents = sorted(entity_patent_support.get(normalized_name, set()))
+
+        top_entities.append({
+            "normalized_name": normalized_name,
+            "preferred_display_name": variants[0] if variants else normalized_name,
+            "variants": variants,
+            "occurrence_count": occurrence_count,
+            "batch_support_count": len(batches),
+            "supporting_batches": batches,
+            "patent_support_count": len(patents),
+            "supporting_patents": patents,
+        })
+
+    top_relations = [
+        {
+            "relation": relation,
+            "occurrence_count": count,
+            "batch_support_count": len(
+                relation_batch_support.get(relation, set())
+            ),
+            "supporting_batches": sorted(
+                relation_batch_support.get(relation, set())
+            ),
+        }
+        for relation, count in relation_counter.most_common()
+    ]
+
+    top_triples = []
+
+    for key, occurrence_count in triple_occurrence_counter.most_common(50):
+        subject, relation, obj = key
+        batches = sorted(triple_batch_support.get(key, set()))
+
+        top_triples.append({
+            "subject": subject,
+            "relation": relation,
+            "object": obj,
+            "occurrence_count": occurrence_count,
+            "batch_support_count": len(batches),
+            "supporting_batches": batches,
+        })
+
+    duplicate_candidates = []
+
+    for normalized_name, variants in sorted(entity_variants.items()):
+        sorted_variants = sorted(variants)
+
+        if len(sorted_variants) > 1:
+            duplicate_candidates.append({
+                "normalized_name": normalized_name,
+                "variants": sorted_variants,
+                "variant_count": len(sorted_variants),
+                "occurrence_count": entity_occurrence_counter[normalized_name],
+                "batch_support_count": len(
+                    entity_batch_support.get(normalized_name, set())
+                ),
+            })
+
+    summary = {
+        "discovery_ontology_count": discovery_count,
+        "entity_total": entity_total,
+        "unique_entity_count": unique_entity_count,
+        "duplicate_entity_occurrences": duplicate_entity_occurrences,
+        "entity_duplicate_rate": round(entity_duplicate_rate, 6),
+        "entities_in_multiple_batches": entities_in_multiple_batches,
+        "entities_in_all_batches": entities_in_all_batches,
+        "average_entities_per_batch": round(
+            entity_total / discovery_count,
+            6,
+        ) if discovery_count else 0.0,
+        "triple_total": triple_total,
+        "unique_triple_count": unique_triple_count,
+        "duplicate_triple_occurrences": duplicate_triple_occurrences,
+        "triple_duplicate_rate": round(triple_duplicate_rate, 6),
+        "triples_in_multiple_batches": triples_in_multiple_batches,
+        "average_triples_per_batch": round(
+            triple_total / discovery_count,
+            6,
+        ) if discovery_count else 0.0,
+        "unique_relation_count": len(relation_counter),
+        "batches": batch_rows,
+        "top_entities": top_entities,
+        "top_relations": top_relations,
+        "top_triples": top_triples,
+        "duplicate_candidates": duplicate_candidates,
+    }
+
+    return summary
+
+def write_discovery_stage_summary(
+    *,
+    output_dir: Path,
+    discovery_results: list[dict[str, Any]],
+) -> tuple[Path, dict[str, Any]]:
+    """
+    Build and write analysis/discovery_stage_summary.json.
+    """
+    analysis_dir = output_dir / "analysis"
+    analysis_dir.mkdir(parents=True, exist_ok=True)
+
+    summary = build_discovery_stage_summary(discovery_results)
+    summary_path = analysis_dir / "discovery_stage_summary.json"
+
+    write_json(summary_path, summary)
+
+    print()
+    print("Merge input summary")
+    print("-------------------")
+    print(f"  discovery ontologies:        {summary['discovery_ontology_count']}")
+    print(f"  total entities:            {summary['entity_total']}")
+    print(f"  unique entities:           {summary['unique_entity_count']}")
+    print(f"  entities in 2+ batches:    {summary['entities_in_multiple_batches']}")
+    print(f"  entities in all batches:   {summary['entities_in_all_batches']}")
+    print(f"  entity duplicate rate:     {summary['entity_duplicate_rate']:.3f}")
+    print(f"  total triples:             {summary['triple_total']}")
+    print(f"  unique triples:            {summary['unique_triple_count']}")
+    print(f"  triples in 2+ batches:     {summary['triples_in_multiple_batches']}")
+    print(f"  triple duplicate rate:     {summary['triple_duplicate_rate']:.3f}")
+    print(f"  unique relations:          {summary['unique_relation_count']}")
+    print(f"  summary file:              {summary_path}")
+
+    return summary_path, summary
+
+# =========================================================
+# Curation stage diagnostics
+# =========================================================
+
+def collect_discovery_entity_records(
+    discovery_results: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """
+    Collect normalized entity records across all discovery ontologies.
+
+    Returns:
+      normalized entity name -> summary record
+    """
+    records: dict[str, dict[str, Any]] = {}
+
+    for result in discovery_results:
+        batch_id = str(result.get("batch_id", "")).strip()
+        ontology = result.get("ontology", {}) or {}
+
+        for entity in ontology.get("entities", []) or []:
+            if not isinstance(entity, dict):
+                continue
+
+            raw_name = str(entity.get("name", "")).strip()
+            normalized_name = normalize_name(raw_name)
+
+            if not normalized_name:
+                continue
+
+            record = records.setdefault(
+                normalized_name,
+                {
+                    "normalized_name": normalized_name,
+                    "variants": set(),
+                    "supporting_batches": set(),
+                    "supporting_patents": set(),
+                    "evidence_items": [],
+                    "class_ids": set(),
+                    "occurrence_count": 0,
+                },
+            )
+
+            record["variants"].add(raw_name)
+            record["supporting_batches"].add(batch_id)
+            record["occurrence_count"] += 1
+
+            class_id = str(entity.get("class_id", "")).strip()
+            if class_id:
+                record["class_ids"].add(class_id)
+
+            patents = entity.get("supporting_patents", []) or []
+            if isinstance(patents, list):
+                record["supporting_patents"].update(
+                    str(p).strip()
+                    for p in patents
+                    if str(p).strip()
+                )
+
+            evidence = entity.get("evidence", []) or []
+            if isinstance(evidence, list):
+                record["evidence_items"].extend(
+                    item for item in evidence if isinstance(item, dict)
+                )
+
+    return records
+
+
+def collect_final_entity_records(
+    curated_ontology: dict[str, Any],
+) -> dict[str, dict[str, Any]]:
+    """
+    Collect normalized entity records from the final curationd ontology.
+    """
+    records: dict[str, dict[str, Any]] = {}
+
+    for entity in curated_ontology.get("entities", []) or []:
+        if not isinstance(entity, dict):
+            continue
+
+        raw_name = str(entity.get("name", "")).strip()
+        normalized_name = normalize_name(raw_name)
+
+        if not normalized_name:
+            continue
+
+        patents = entity.get("supporting_patents", []) or []
+        evidence = entity.get("evidence", []) or []
+
+        records[normalized_name] = {
+            "normalized_name": normalized_name,
+            "name": raw_name,
+            "class_id": str(entity.get("class_id", "")).strip(),
+            "definition": str(entity.get("definition", "")).strip(),
+            "supporting_patents": sorted({
+                str(p).strip()
+                for p in patents
+                if str(p).strip()
+            }) if isinstance(patents, list) else [],
+            "evidence_count_declared": int(entity.get("evidence_count", 0) or 0),
+            "evidence_item_count": (
+                len(evidence) if isinstance(evidence, list) else 0
+            ),
+        }
+
+    return records
+
+def find_likely_curation_target(
+    removed_name: str,
+    final_names: set[str],
+) -> str:
+    """
+    Find a conservative lexical curation candidate.
+
+    Examples:
+      semiconductor wafer -> wafer
+      inspection apparatus -> inspection tool may NOT be found here,
+      because that requires semantic normalization rather than containment.
+    """
+    removed_tokens = set(removed_name.split())
+
+    candidates: list[tuple[int, str]] = []
+
+    for final_name in final_names:
+        final_tokens = set(final_name.split())
+
+        if not final_tokens:
+            continue
+
+        if final_tokens.issubset(removed_tokens):
+            candidates.append((len(final_tokens), final_name))
+        elif removed_tokens.issubset(final_tokens):
+            candidates.append((len(removed_tokens), final_name))
+
+    if not candidates:
+        return ""
+
+    candidates.sort(key=lambda item: (-item[0], item[1]))
+    return candidates[0][1]
+
+def build_curation_effect_summary(
+    *,
+    discovery_results: list[dict[str, Any]],
+    discovery_stage_summary: dict[str, Any],
+    curated_ontology: dict[str, Any],
+) -> dict[str, Any]:
+    """
+    Describe how the curation stage transformed the discovery ontologies.
+
+    Entity outcomes:
+      - retained_exact: normalized entity exists before and after curation
+      - likely_curationd: removed entity has a conservative lexical target
+      - removed: no matching final entity or likely curation target
+      - added_by_curation: final entity did not exist by normalized name
+        in the discovery ontologies
+
+    'Likely curationd' is diagnostic, not a definitive semantic judgment.
+    """
+    discovery_records = collect_discovery_entity_records(discovery_results)
+    final_records = collect_final_entity_records(curated_ontology)
+
+    discovery_names = set(discovery_records)
+    final_names = set(final_records)
+
+    retained_names = sorted(discovery_names & final_names)
+    removed_names = sorted(discovery_names - final_names)
+    added_names = sorted(final_names - discovery_names)
+
+    retained_entities: list[dict[str, Any]] = []
+    likely_merged_entities: list[dict[str, Any]] = []
+    removed_entities: list[dict[str, Any]] = []
+    added_entities: list[dict[str, Any]] = []
+
+    for name in retained_names:
+        discovery = discovery_records[name]
+        final = final_records[name]
+
+        retained_entities.append({
+            "normalized_name": name,
+            "discovery_variants": sorted(discovery["variants"]),
+            "final_name": final["name"],
+            "discovery_occurrence_count": discovery["occurrence_count"],
+            "discovery_batch_support_count": len(
+                discovery["supporting_batches"]
+            ),
+            "discovery_patent_support_count": len(
+                discovery["supporting_patents"]
+            ),
+            "final_patent_support_count": len(
+                final["supporting_patents"]
+            ),
+            "discovery_evidence_item_count": len(
+                discovery["evidence_items"]
+            ),
+            "final_evidence_item_count": final["evidence_item_count"],
+        })
+
+    for name in removed_names:
+        discovery = discovery_records[name]
+        target = find_likely_curation_target(name, final_names)
+
+        row = {
+            "normalized_name": name,
+            "discovery_variants": sorted(discovery["variants"]),
+            "discovery_occurrence_count": discovery["occurrence_count"],
+            "batch_support_count": len(discovery["supporting_batches"]),
+            "supporting_batches": sorted(
+                discovery["supporting_batches"]
+            ),
+            "patent_support_count": len(
+                discovery["supporting_patents"]
+            ),
+            "supporting_patents": sorted(
+                discovery["supporting_patents"]
+            ),
+            "class_ids": sorted(discovery["class_ids"]),
+        }
+
+        if target:
+            likely_merged_entities.append({
+                **row,
+                "likely_curation_target": target,
+                "target_final_name": final_records[target]["name"],
+                "match_basis": "normalized token containment",
+            })
+        else:
+            removed_entities.append(row)
+
+    for name in added_names:
+        final = final_records[name]
+
+        added_entities.append({
+            "normalized_name": name,
+            "final_name": final["name"],
+            "class_id": final["class_id"],
+            "patent_support_count": len(
+                final["supporting_patents"]
+            ),
+            "supporting_patents": final["supporting_patents"],
+            "evidence_item_count": final["evidence_item_count"],
+            "interpretation": (
+                "Canonical name introduced during curation or concept "
+                "not present by the same normalized name in discovery outputs."
+            ),
+        })
+
+    final_triples = curated_ontology.get("triples", []) or []
+
+    final_triple_keys = {
+        (
+            normalize_name(t.get("subject", "")),
+            normalize_name(t.get("relation", "")),
+            normalize_name(t.get("object", "")),
+        )
+        for t in final_triples
+        if (
+            isinstance(t, dict)
+            and normalize_name(t.get("subject", ""))
+            and normalize_name(t.get("relation", ""))
+            and normalize_name(t.get("object", ""))
+        )
+    }
+
+    final_relations = {
+        key[1] for key in final_triple_keys
+    }
+
+    discovery_entity_total = int(
+        discovery_stage_summary.get("entity_total", 0)
+    )
+    discovery_unique_entities = int(
+        discovery_stage_summary.get("unique_entity_count", 0)
+    )
+    discovery_triple_total = int(
+        discovery_stage_summary.get("triple_total", 0)
+    )
+    discovery_unique_triples = int(
+        discovery_stage_summary.get("unique_triple_count", 0)
+    )
+
+    final_entity_count = len(
+        curated_ontology.get("entities", []) or []
+    )
+    final_unique_entity_count = len(final_records)
+    final_triple_count = len(final_triples)
+    final_unique_triple_count = len(final_triple_keys)
+
+    return {
+        "summary": {
+            "discovery_entity_total": discovery_entity_total,
+            "discovery_unique_entity_count": discovery_unique_entities,
+            "final_entity_count": final_entity_count,
+            "final_unique_entity_count": final_unique_entity_count,
+            "retained_exact_count": len(retained_entities),
+            "likely_merged_count": len(likely_merged_entities),
+            "removed_count": len(removed_entities),
+            "added_by_curation_count": len(added_entities),
+            "entity_retention_ratio_from_raw": round(
+                final_entity_count / discovery_entity_total,
+                6,
+            ) if discovery_entity_total else 0.0,
+            "entity_retention_ratio_from_unique": round(
+                final_unique_entity_count / discovery_unique_entities,
+                6,
+            ) if discovery_unique_entities else 0.0,
+            "discovery_triple_total": discovery_triple_total,
+            "discovery_unique_triple_count": discovery_unique_triples,
+            "final_triple_count": final_triple_count,
+            "final_unique_triple_count": final_unique_triple_count,
+            "triple_retention_ratio_from_raw": round(
+                final_triple_count / discovery_triple_total,
+                6,
+            ) if discovery_triple_total else 0.0,
+            "triple_retention_ratio_from_unique": round(
+                final_unique_triple_count / discovery_unique_triples,
+                6,
+            ) if discovery_unique_triples else 0.0,
+            "discovery_unique_relation_count": int(
+                discovery_stage_summary.get(
+                    "unique_relation_count",
+                    0,
+                )
+            ),
+            "final_unique_relation_count": len(final_relations),
+        },
+        "retained_entities": retained_entities,
+        "likely_merged_entities": likely_merged_entities,
+        "removed_entities": removed_entities,
+        "added_by_curation_entities": added_entities,
+        "notes": [
+            "Retained entities use exact normalized-name matching.",
+            "Likely curated entities use conservative token-containment matching.",
+            "Added-by-curation entities may be valid canonical names introduced during curation they are not automatically errors.",
+            "Removed entities require manual review to distinguish appropriate pruning from excessive compression.",
+        ],
+    }
+
+def write_curation_effect_summary(
+    *,
+    output_dir: Path,
+    discovery_results: list[dict[str, Any]],
+    discovery_stage_summary: dict[str, Any],
+    curated_ontology: dict[str, Any],
+) -> tuple[Path, dict[str, Any]]:
+    analysis_dir = output_dir / "analysis"
+    analysis_dir.mkdir(parents=True, exist_ok=True)
+
+    result = build_curation_effect_summary(
+        discovery_results=discovery_results,
+        discovery_stage_summary=discovery_stage_summary,
+        curated_ontology=curated_ontology,
+    )
+
+    path = analysis_dir / "curation_effect_summary.json"
+    write_json(path, result)
+
+    summary = result["summary"]
+
+    print()
+    print("Merge effect summary")
+    print("--------------------")
+    print(
+        f"  entities:      "
+        f"{summary['discovery_entity_total']} raw / "
+        f"{summary['discovery_unique_entity_count']} unique "
+        f"-> {summary['final_entity_count']} final"
+    )
+    print(f"  retained exact: {summary['retained_exact_count']}")
+    print(f"  likely curationd:  {summary['likely_merged_count']}")
+    print(f"  removed:        {summary['removed_count']}")
+    print(f"  added by curation: {summary['added_by_curation_count']}")
+    print(
+        f"  triples:       "
+        f"{summary['discovery_triple_total']} raw / "
+        f"{summary['discovery_unique_triple_count']} unique "
+        f"-> {summary['final_triple_count']} final"
+    )
+    print(
+        f"  relations:     "
+        f"{summary['discovery_unique_relation_count']} "
+        f"-> {summary['final_unique_relation_count']}"
+    )
+    print(f"  summary file:  {path}")
+
+    return path, result
+
+def _prepare_curation_inputs(
+    *,
+    discovery_results: list[dict[str, Any]],
+) -> tuple[
+    dict[str, Any],
+    dict[str, Any],
+    dict[str, Any],
+    dict[str, Any],
+]:
+    """
+    Build deterministic inputs for semantic refinement.
+
+    Returns:
+      curation_input
+      consolidated_ontology
+      consolidation_metadata
+      refinement_input
+    """
+    curation_input = build_curation_input(
+        discovery_results
+    )
+
+    discovery_ontologies = [
+        item["ontology"]
+        for item in curation_input.get(
+            "discovery_ontologies",
+            [],
+        )
+    ]
+
+    (
+        consolidated_ontology,
+        consolidation_metadata,
+    ) = consolidate_discovery_ontologies(
+        discovery_ontologies
+    )
+
+    refinement_input = build_refinement_input(
+        consolidated_ontology
+    )
+
+    return (
+        curation_input,
+        consolidated_ontology,
+        consolidation_metadata,
+        refinement_input,
+    )
+
+def _run_semantic_refinement(
+    *,
+    client: OpenAI,
+    model: str,
+    system_prompt: str,
+    refinement_input: dict[str, Any],
+    max_output_tokens: int,
+) -> dict[str, Any]:
+    """
+    Run the LLM semantic-refinement stage.
+
+    Returns the parsed semantic refinement together with
+    the raw response, validation status, parse error, prompt,
+    and execution timestamps.
+    """
+    user_prompt = build_curation_user_prompt(
+        refinement_input=refinement_input
+    )
+
+    started_at = utcnow()
+
+    (
+        valid_json,
+        parsed_payload,
+        raw_text,
+        parse_error,
+    ) = call_openai_json(
+        client=client,
+        model=model,
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        response_schema=(
+            build_semantic_refinement_response_schema(
+                "semantic_refinement"
+            )
+        ),
+        max_output_tokens=max_output_tokens,
+        stage_name="Corpus ontology curation",
+    )
+
+    finished_at = utcnow()
+
+    return {
+        "semantic_refinement": parsed_payload,
+        "raw_text": raw_text,
+        "valid_json": valid_json,
+        "parse_error": parse_error,
+        "user_prompt": user_prompt,
+        "started_at": started_at,
+        "finished_at": finished_at,
+    }
+
+def _build_curation_metadata(
+    *,
+    model: str,
+    notes: str,
+    curation_prompt_version: str,
+    system_prompt: str,
+    system_prompt_path: Path,
+    discovery_results: list[dict[str, Any]],
+    curation_input: dict[str, Any],
+    curation_input_path: Path,
+    consolidated_ontology: dict[str, Any],
+    consolidated_ontology_path: Path,
+    consolidation_metadata: dict[str, Any],
+    consolidation_metadata_path: Path,
+    refinement_input: dict[str, Any],
+    refinement_input_path: Path,
+    semantic_refinement: dict[str, Any],
+    semantic_refinement_output_path: Path,
+    refinement_run: dict[str, Any],
+    raw_output_path: Path,
+    final_ontology: dict[str, Any],
+    ontology_output_path: Path,
+    rehydration_metadata: dict[str, Any],
+    rehydration_metadata_path: Path,
+) -> dict[str, Any]:
+    """
+    Build metadata for the complete curation stage.
+    """
+    return {
+        "model": model,
+        "notes": notes,
+        "curation_prompt_version": (
+            curation_prompt_version
+        ),
+        "system_prompt_path": str(
+            system_prompt_path
+        ),
+        "system_prompt_hash": sha256_text(
+            system_prompt
+        ),
+        "user_prompt_hash": sha256_text(
+            refinement_run["user_prompt"]
+        ),
+        "started_at_utc": refinement_run[
+            "started_at"
+        ].isoformat(),
+        "finished_at_utc": refinement_run[
+            "finished_at"
+        ].isoformat(),
+        "valid_json": refinement_run["valid_json"],
+        "parse_error": refinement_run["parse_error"],
+
+        "curation_input_path": str(
+            curation_input_path
+        ),
+        "curation_input_hash": sha256_json(
+            curation_input
+        ),
+
+        "consolidated_ontology_path": str(
+            consolidated_ontology_path
+        ),
+        "consolidated_ontology_hash": sha256_json(
+            consolidated_ontology
+        ),
+        "consolidation_metadata_path": str(
+            consolidation_metadata_path
+        ),
+        "consolidation_metadata_hash": sha256_json(
+            consolidation_metadata
+        ),
+
+        "refinement_input_path": str(
+            refinement_input_path
+        ),
+        "refinement_input_hash": sha256_json(
+            refinement_input
+        ),
+
+        "raw_output_path": str(
+            raw_output_path
+        ),
+
+        "semantic_refinement_output_path": str(
+            semantic_refinement_output_path
+        ),
+        "semantic_refinement_output_hash": sha256_json(
+            semantic_refinement
+        ),
+
+        "rehydration_metadata_path": str(
+            rehydration_metadata_path
+        ),
+        "rehydration_metadata_hash": sha256_json(
+            rehydration_metadata
+        ),
+
+        "ontology_output_path": str(
+            ontology_output_path
+        ),
+        "ontology_output_hash": sha256_json(
+            final_ontology
+        ),
+
+        "discovery_ontology_count": len(
+            discovery_results
+        ),
+        "discovery_entity_total": sum(
+            len(
+                result.get(
+                    "ontology",
+                    {},
+                ).get(
+                    "entities",
+                    [],
+                )
+            )
+            for result in discovery_results
+        ),
+        "discovery_triple_total": sum(
+            len(
+                result.get(
+                    "ontology",
+                    {},
+                ).get(
+                    "triples",
+                    [],
+                )
+            )
+            for result in discovery_results
+        ),
+
+        "consolidated_entity_count": (
+            consolidation_metadata.get(
+                "consolidated_entity_count",
+                0,
+            )
+        ),
+        "consolidated_triple_count": (
+            consolidation_metadata.get(
+                "consolidated_triple_count",
+                0,
+            )
+        ),
+        "removed_duplicate_entity_count": (
+            consolidation_metadata[
+                "removed_duplicate_entity_count"
+            ]
+        ),
+        "removed_duplicate_or_invalid_triple_count": (
+            consolidation_metadata[
+                "removed_duplicate_or_invalid_triple_count"
+            ]
+        ),
+
+        "semantic_entity_count": len(
+            semantic_refinement.get(
+                "entities",
+                [],
+            )
+        ),
+        "semantic_triple_count": len(
+            semantic_refinement.get(
+                "triples",
+                [],
+            )
+        ),
+
+        "final_entity_count": len(
+            final_ontology.get(
+                "entities",
+                [],
+            )
+        ),
+        "final_triple_count": len(
+            final_ontology.get(
+                "triples",
+                [],
+            )
+        ),
+
+        "final_entity_evidence_count": (
+            rehydration_metadata[
+                "final_entity_evidence_count"
+            ]
+        ),
+        "final_triple_evidence_count": (
+            rehydration_metadata[
+                "final_triple_evidence_count"
+            ]
+        ),
+        "final_supporting_patent_count": (
+            rehydration_metadata[
+                "final_supporting_patent_count"
+            ]
+        ),
+        "merged_entity_count": (
+            rehydration_metadata[
+                "merged_entity_count"
+            ]
+        ),
+        "merged_triple_count": (
+            rehydration_metadata[
+                "merged_triple_count"
+            ]
+        ),
+        "removed_entity_source_count": (
+            rehydration_metadata[
+                "removed_entity_source_count"
+            ]
+        ),
+        "removed_triple_source_count": (
+            rehydration_metadata[
+                "removed_triple_source_count"
+            ]
+        ),
+        "removed_invalid_endpoint_triple_count": (
+            rehydration_metadata[
+                "removed_invalid_endpoint_triple_count"
+            ]
+        ),
+    }
+
+def _print_curation_summary(
+    *,
+    metadata: dict[str, Any],
+    refinement_input: dict[str, Any],
+) -> None:
+    """
+    Print a concise summary of the completed curation stage.
+    """
+    print()
+    print("Completed curation ontology")
+    print(
+        "  discovery ontologies:  "
+        f"{metadata['discovery_ontology_count']}"
+    )
+    print(
+        "  discovery entities:    "
+        f"{metadata['discovery_entity_total']}"
+    )
+    print(
+        "  discovery triples:     "
+        f"{metadata['discovery_triple_total']}"
+    )
+    print(
+        "  consolidated entities: "
+        f"{metadata['consolidated_entity_count']}"
+    )
+    print(
+        "  consolidated triples:  "
+        f"{metadata['consolidated_triple_count']}"
+    )
+    print(
+        "  refinement entities:   "
+        f"{refinement_input['entity_count']}"
+    )
+    print(
+        "  refinement triples:    "
+        f"{refinement_input['triple_count']}"
+    )
+    print(
+        "  semantic entities:     "
+        f"{metadata['semantic_entity_count']}"
+    )
+    print(
+        "  semantic triples:      "
+        f"{metadata['semantic_triple_count']}"
+    )
+    print(
+        "  final entities:        "
+        f"{metadata['final_entity_count']}"
+    )
+    print(
+        "  final triples:         "
+        f"{metadata['final_triple_count']}"
+    )
+    print(
+        "  entity evidence:       "
+        f"{metadata['final_entity_evidence_count']}"
+    )
+    print(
+        "  triple evidence:       "
+        f"{metadata['final_triple_evidence_count']}"
+    )
+    print(
+        "  supporting patents:    "
+        f"{metadata['final_supporting_patent_count']}"
+    )
+    print(
+        "  valid JSON:            "
+        f"{metadata['valid_json']}"
+    )
+    print(
+        "  invalid endpoint triples removed: "
+        f"{metadata[
+            'removed_invalid_endpoint_triple_count'
+        ]}"
+    )
+
+def run_curation_ontology(
+    *,
+    client: OpenAI,
+    model: str,
+    notes: str,
+    output_dir: Path,
+    discovery_results: list[dict[str, Any]],
+    system_prompt: str,
+    system_prompt_path: Path,
+    curation_prompt_version: str,
+    max_output_tokens: int,
+) -> dict[str, Any]:
+    """
+    Create the final corpus ontology from discovery outputs.
+
+    Stages:
+    1. Build the discovery curation input.
+    2. Consolidate discovery ontologies deterministically.
+    3. Build the compact semantic-refinement input.
+    4. Run semantic refinement.
+    5. Rehydrate deterministic provenance.
+    6. Write intermediate and final artifacts.
+    7. Record metadata and print a run summary.
+
+    Returns the final ontology, intermediate artifacts,
+    artifact paths, and curation metadata.
+    """
+    curation_dir = output_dir / "final_ontology"
+    curation_dir.mkdir(parents=True, exist_ok=True)
+
+    curation_input_path = curation_dir / "curation_input.json"
+    raw_output_path = curation_dir / "raw_curation_output.json"
+    ontology_output_path = curation_dir / "ontology_output.json"
+    metadata_path = curation_dir / "curation_metadata.json"
+
+    consolidated_ontology_path = (
+        curation_dir / "deterministic_consolidated_ontology.json"
+    )
+
+    consolidation_metadata_path = (
+        curation_dir / "deterministic_consolidation_metadata.json"
+    )
+
+    refinement_input_path = (
+        curation_dir / "deterministic_refinement_input.json"
+    )
+
+    (
+        curation_input,
+        consolidated_ontology,
+        consolidation_metadata,
+        refinement_input,
+    ) = _prepare_curation_inputs(
+        discovery_results=discovery_results,
+    )
+
+    write_json(
+        curation_input_path,
+        curation_input
+    )
+
+    write_json(
+        consolidated_ontology_path,
+        consolidated_ontology,
+    )
+
+    write_json(
+        consolidation_metadata_path,
+        consolidation_metadata,
+    )
+
+    write_json(
+        refinement_input_path,
+        refinement_input,
+    )
+
+    refinement_run = _run_semantic_refinement(
+        client=client,
+        model=model,
+        system_prompt=system_prompt,
+        refinement_input=refinement_input,
+        max_output_tokens=max_output_tokens,
+    )
+
+    semantic_refinement = refinement_run[
+        "semantic_refinement"
+    ]
+
+    semantic_refinement_output_path = (
+        curation_dir / "semantic_refinement_output.json"
+    )
+
+    rehydration_metadata_path = (
+        curation_dir / "rehydration_metadata.json"
+    )
+
+    write_json(
+        raw_output_path,
+        {
+            "raw_response": refinement_run["raw_text"],
+            "valid_json": refinement_run["valid_json"],
+            "parse_error": refinement_run["parse_error"],
+        },
+    )
+
+    write_json(
+        semantic_refinement_output_path,
+        semantic_refinement,
+    )
+
+    final_ontology, rehydration_metadata = (
+        rehydrate_semantic_refinement(
+            consolidated_ontology=consolidated_ontology,
+            semantic_refinement=semantic_refinement,
+        )
+    )
+
+    write_json(
+        ontology_output_path,
+        final_ontology,
+    )
+
+    write_json(
+        rehydration_metadata_path,
+        rehydration_metadata,
+    )
+
+    metadata = _build_curation_metadata(
+        model=model,
+        notes=notes,
+        curation_prompt_version=(
+            curation_prompt_version
+        ),
+        system_prompt=system_prompt,
+        system_prompt_path=system_prompt_path,
+        discovery_results=discovery_results,
+        curation_input=curation_input,
+        curation_input_path=curation_input_path,
+        consolidated_ontology=consolidated_ontology,
+        consolidated_ontology_path=(
+            consolidated_ontology_path
+        ),
+        consolidation_metadata=(
+            consolidation_metadata
+        ),
+        consolidation_metadata_path=(
+            consolidation_metadata_path
+        ),
+        refinement_input=refinement_input,
+        refinement_input_path=refinement_input_path,
+        semantic_refinement=semantic_refinement,
+        semantic_refinement_output_path=(
+            semantic_refinement_output_path
+        ),
+        refinement_run=refinement_run,
+        raw_output_path=raw_output_path,
+        final_ontology=final_ontology,
+        ontology_output_path=ontology_output_path,
+        rehydration_metadata=rehydration_metadata,
+        rehydration_metadata_path=(
+            rehydration_metadata_path
+        ),
+    )
+
+    write_json(metadata_path, metadata)
+
+    _print_curation_summary(
+        metadata=metadata,
+        refinement_input=refinement_input,
+    )
+
+    return {
+        # Final ontology
+        "ontology": final_ontology,
+        "ontology_output_path": str(
+            ontology_output_path
+        ),
+
+        # Semantic refinement
+        "semantic_refinement": semantic_refinement,
+        "semantic_refinement_output_path": str(
+            semantic_refinement_output_path
+        ),
+
+        # Provenance rehydration
+        "rehydration_metadata": (
+            rehydration_metadata
+        ),
+        "rehydration_metadata_path": str(
+            rehydration_metadata_path
+        ),
+
+        # Deterministic preparation
+        "curation_input_path": str(
+            curation_input_path
+        ),
+        "consolidated_ontology_path": str(
+            consolidated_ontology_path
+        ),
+        "consolidation_metadata_path": str(
+            consolidation_metadata_path
+        ),
+        "refinement_input_path": str(
+            refinement_input_path
+        ),
+
+        # Complete stage metadata
+        "metadata": metadata,
+        "metadata_path": str(
+            metadata_path
+        ),
+    }
+
+# =========================================================
+# Snapshot experiment artifacts
+# =========================================================
+
+def snapshot_experiment(
+    *,
+    output_dir: Path,
+    entity_prompt_path: Path,
+    relation_prompt_path: Path,
+    curation_prompt_path: Path,
+    gold_dir: Path,
+) -> None:
+    """
+    Preserve prompt and ontology artifacts for reproducibility.
+    """
+    prompt_snapshot_dir = output_dir / "prompt_snapshot"
+    ontology_snapshot_dir = output_dir / "ontology_snapshot"
+
+    prompt_snapshot_dir.mkdir(parents=True, exist_ok=True)
+    ontology_snapshot_dir.mkdir(parents=True, exist_ok=True)
+
+    copy_if_exists(
+        entity_prompt_path,
+        prompt_snapshot_dir / entity_prompt_path.name,
+    )
+
+    copy_if_exists(
+        relation_prompt_path,
+        prompt_snapshot_dir / relation_prompt_path.name,
+    )
+
+    copy_if_exists(
+        curation_prompt_path,
+        prompt_snapshot_dir / curation_prompt_path.name,
+    )
+
+    copytree_if_exists(
+        gold_dir,
+        ontology_snapshot_dir / gold_dir.name,
+    )
+
+
+# =========================================================
+# Main orchestration
+# =========================================================
+
+EXTRACTION_VERSION = "ontology_corpus_induction_v1_1"
+
+
+def main() -> None:
+    args = parse_args()
+
+    if not args.patent_data_root:
+        raise ValueError(
+            "Missing patent data root. Provide --patent-data-root or set PATENT_DATA_ROOT."
+        )
+
+    patent_data_root = Path(args.patent_data_root)
+    experiments_root = Path(args.experiments_root)
+    gold_dir = Path(args.gold_dir)
+
+    if not os.getenv("OPENAI_API_KEY"):
+        raise ValueError("OPENAI_API_KEY is not set.")
+
+    client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+
+    entity_prompt_path, entity_system_prompt = load_prompt(
+        "v4.2_entity_discovery"
+    )
+
+    relation_prompt_path, relation_system_prompt = load_prompt(
+        "v4.3_relation_discovery"
+    )
+    
+    curation_prompt_path, curation_system_prompt = load_prompt(
+        args.curation_prompt_version
+    )
+
+    run_label = (
+        f"corpus_run_{now_label()}_"
+        f"{safe_label(args.model)}"
+    )
+    output_dir = (
+        experiments_root
+        / args.experiment_name
+        / f"seed{args.sample_seed}"
+        / run_label
+    )
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    print("---------------------------------------------")
+    print(f"Experiment name:       {args.experiment_name}")
+    print(f"Output directory:      {output_dir}")
+    print(f"Ontology version:      {ONTOLOGY_VERSION}")
+    print(f"Extraction version:    {EXTRACTION_VERSION}")
+    print(f"Model:                 {args.model}")
+    print(f"Notes:                 {args.notes}")
+    print(f"Sample size:           {args.sample_size}")
+    print(f"Sample seed:           {args.sample_seed}")
+    print(f"Batch size:            {args.batch_size}")
+    print(f"Claims to use:         {args.claims_to_use}")
+    print(f"Chunks to use:         {args.chunks_to_use}")
+    print("Discovery protocol:    v4.2_split_discovery")
+    print("Entity prompt:         v4.2_entity_discovery")
+    print("Relation prompt:       v4.3_relation_discovery")
+    print(f"Curation prompt:       {args.curation_prompt_version}")
+    print("---------------------------------------------")
+    print()
+
+    snapshot_experiment(
+        output_dir=output_dir,
+        entity_prompt_path=entity_prompt_path,
+        relation_prompt_path=relation_prompt_path,
+        curation_prompt_path=curation_prompt_path,
+        gold_dir=gold_dir,
+    )
+
+    if args.patent_selection_file is not None:
+        frozen_selection = load_frozen_patent_selection(
+            args.patent_selection_file
+        )
+
+        selected_patents = list(
+            frozen_selection["selected_patents"]
+        )
+
+        patent_batches = chunk_list(
+            selected_patents,
+            batch_size=args.batch_size,
+        )
+
+        selection_mode = "frozen"
+
+        print(
+            f"Using frozen patent selection: "
+            f"{args.patent_selection_file}"
+        )
+
+        validate_frozen_patent_selection(
+            patent_data_root=patent_data_root,
+            selected_patents=selected_patents,
+            patent_batches=patent_batches,
+        )
+
+    else:
+        selected_patents = sample_patents(
+            patent_data_root=patent_data_root,
+            sample_size=args.sample_size,
+            sample_seed=args.sample_seed,
+        )
+
+        patent_batches = chunk_list(
+            selected_patents,
+            batch_size=args.batch_size,
+        )
+
+        selection_mode = "seeded_random"
+
+    print(f"Selected patents: {len(selected_patents)}")
+    print(f"Patent batches:   {len(patent_batches)}")
+    for idx, batch in enumerate(patent_batches, start=1):
+        print(f"  batch_{idx:03d}: {len(batch)} patents")
+    print()
+
+    corpus_selection_path = output_dir / "corpus_selection.json"
+
+    corpus_selection = write_corpus_selection(
+        corpus_selection_path,
+        experiment_name=args.experiment_name,
+        notes=args.notes,
+        ontology_version=ONTOLOGY_VERSION,
+        discovery_prompt_version=args.discovery_prompt_version,
+        curation_prompt_version=args.curation_prompt_version,
+        extraction_version=EXTRACTION_VERSION,
+        model=args.model,
+        sample_seed=args.sample_seed,
+        sample_size=args.sample_size,
+        batch_size=args.batch_size,
+        claims_to_use=args.claims_to_use,
+        chunks_to_use=args.chunks_to_use,
+        selected_patents=selected_patents,
+        patent_batches=patent_batches,
+    )
+
+    print(f"Wrote corpus selection: {corpus_selection_path}")
+    print()
+
+    if args.dry_run:
+        print("---------------------------------------------")
+        print("DRY RUN SUCCESSFUL")
+        print("---------------------------------------------")
+        print(f"Selection mode: {selection_mode}")
+        print(f"Patents:        {len(selected_patents)}")
+        print(f"Batches:        {len(patent_batches)}")
+
+        for idx, batch in enumerate(patent_batches, start=1):
+            print(f"  batch_{idx:03d}: {len(batch)} patents")
+
+        print()
+        print("Corpus selection was validated.")
+        print("No discovery, curation, or other LLM calls were made.")
+        return
+
+    discovery_results = run_all_discovery_batches(
+        client=client,
+        model=args.model,
+        notes=args.notes,
+        output_dir=output_dir,
+        patent_batches=patent_batches,
+        patent_data_root=patent_data_root,
+        claims_to_use=args.claims_to_use,
+        chunks_to_use=args.chunks_to_use,
+
+        entity_system_prompt=entity_system_prompt,
+        entity_system_prompt_path=entity_prompt_path,
+        entity_prompt_version="v4.2_entity_discovery",
+
+        relation_system_prompt=relation_system_prompt,
+        relation_system_prompt_path=relation_prompt_path,
+        relation_prompt_version="v4.3_relation_discovery",
+
+        entity_max_output_tokens=args.max_output_tokens_discovery,
+        relation_max_output_tokens=args.max_output_tokens_discovery,
+    )
+
+    discovery_stage_summary_path, discovery_stage_summary = write_discovery_stage_summary(
+        output_dir=output_dir,
+       discovery_results=discovery_results,
+    )
+
+    curation_result = run_curation_ontology(
+        client=client,
+        model=args.model,
+        notes=args.notes,
+        output_dir=output_dir,
+        discovery_results=discovery_results,
+        system_prompt=curation_system_prompt,
+        system_prompt_path=curation_prompt_path,
+        curation_prompt_version=args.curation_prompt_version,
+        max_output_tokens=args.max_output_tokens_curation,
+    )
+
+    curation_effect_summary_path, curation_effect_summary = (
+        write_curation_effect_summary(
+            output_dir=output_dir,
+            discovery_results=discovery_results,
+            discovery_stage_summary=discovery_stage_summary,
+            curated_ontology=curation_result["ontology"],
+        )
+    )
+
+    curation_effect_metrics = (
+        curation_effect_summary["summary"]
+    )
+
+    if selection_mode == "frozen":
+        patent_selection_metadata = {
+            "patent_selection": {
+                "mode": selection_mode,
+                "source_file": str(args.patent_selection_file),
+                "sha256": sha256_file(args.patent_selection_file),
+                "patent_count": len(selected_patents),
+                "batch_count": len(patent_batches),
+            }       
+        }
+    else:
+        patent_selection_metadata = {
+            "patent_selection": {
+                "mode": selection_mode,
+                "seed": args.sample_seed,
+                "sample_size": args.sample_size,
+                "batch_size": args.batch_size,
+                "patent_count": len(selected_patents),
+                "batch_count": len(patent_batches),
+            }
+        }
+
+    run_summary = {
+        "experiment_name": args.experiment_name,
+        "notes": args.notes,
+        "ontology_version": ONTOLOGY_VERSION,
+        "extraction_version": EXTRACTION_VERSION,
+        "model": args.model,
+        "patent_selection": patent_selection_metadata["patent_selection"],
+        "sample_seed": args.sample_seed,
+        "sample_size": args.sample_size,
+        "batch_size": args.batch_size,
+        "claims_to_use": args.claims_to_use,
+        "chunks_to_use": args.chunks_to_use,
+        "discovery_protocol_version": "v4.2_split_discovery",
+        "entity_prompt_version": "v4.2_entity_discovery",
+        "entity_prompt_path": str(entity_prompt_path),
+        "entity_prompt_hash": sha256_text(entity_system_prompt),
+        "relation_prompt_version": "v4.3_relation_discovery",
+        "relation_prompt_path": str(relation_prompt_path),
+        "relation_prompt_hash": sha256_text(relation_system_prompt),
+        "curation_prompt_version": args.curation_prompt_version,
+        "curation_prompt_path": str(curation_prompt_path),
+        "curation_prompt_hash": sha256_text(curation_system_prompt),
+        "corpus_selection_path": str(corpus_selection_path),
+        "corpus_selection_hash": sha256_json(corpus_selection),
+        "discovery_batch_count": len(discovery_results),
+        "discovery_entity_total": sum(
+            len(r.get("ontology", {}).get("entities", []))
+            for r in discovery_results
+        ),
+        "discovery_triple_total": sum(
+            len(r.get("ontology", {}).get("triples", []))
+            for r in discovery_results
+        ),
+        "discovery_stage_summary_path": str(discovery_stage_summary_path),
+        "discovery_stage_summary_hash": sha256_json(discovery_stage_summary),
+        "curation_effect_summary_path": str(curation_effect_summary_path),
+        "curation_effect_summary_hash": sha256_json(curation_effect_summary),
+
+        "entity_retention_ratio_from_raw": (
+            curation_effect_metrics["entity_retention_ratio_from_raw"]
+        ),
+        "entity_retention_ratio_from_unique": (
+            curation_effect_metrics["entity_retention_ratio_from_unique"]
+        ),
+        "triple_retention_ratio_from_raw": (
+            curation_effect_metrics["triple_retention_ratio_from_raw"]
+        ),
+        "triple_retention_ratio_from_unique": (
+            curation_effect_metrics["triple_retention_ratio_from_unique"]
+        ),
+
+        "retained_exact_entity_count": (
+            curation_effect_metrics["retained_exact_count"]
+        ),
+        "likely_curated_entity_count": (
+            curation_effect_metrics["likely_merged_count"]
+        ),
+        "removed_entity_count": (
+            curation_effect_metrics["removed_count"]
+        ),
+        "added_by_curation_entity_count": (
+            curation_effect_metrics["added_by_curation_count"]
+        ),
+
+        "final_unique_relation_count": (
+            curation_effect_metrics["final_unique_relation_count"]
+        ),
+        "discovery_unique_entity_count": discovery_stage_summary["unique_entity_count"],
+        "discovery_entities_in_multiple_batches": (
+            discovery_stage_summary["entities_in_multiple_batches"]
+        ),
+        "discovery_entities_in_all_batches": (
+            discovery_stage_summary["entities_in_all_batches"]
+        ),
+        "discovery_entity_duplicate_rate": (
+            discovery_stage_summary["entity_duplicate_rate"]
+        ),
+        "discovery_unique_triple_count": (
+            discovery_stage_summary["unique_triple_count"]
+        ),
+        "discovery_triples_in_multiple_batches": (
+            discovery_stage_summary["triples_in_multiple_batches"]
+        ),
+        "discovery_triple_duplicate_rate": (
+            discovery_stage_summary["triple_duplicate_rate"]
+        ),
+        "discovery_unique_relation_count": (
+            discovery_stage_summary["unique_relation_count"]
+        ),
+        #"final_ontology_path": curation_result["ontology_output_path"],
+        #"final_entity_count": len(
+        #    curation_result.get("ontology", {}).get("entities", [])
+        #),
+        #"final_triple_count": len(
+        #    curation_result.get("ontology", {}).get("triples", [])
+        #),
+        "final_ontology_path": (
+            curation_result["ontology_output_path"]
+        ),
+        "final_entity_count": len(
+            curation_result
+            .get("ontology", {})
+            .get("entities", [])
+        ),
+        "final_triple_count": len(
+            curation_result
+            .get("ontology", {})
+            .get("triples", [])
+        ),
+
+        "semantic_refinement_output_path": (
+            curation_result["semantic_refinement_output_path"]
+        ),
+        "rehydration_metadata_path": (
+            curation_result["rehydration_metadata_path"]
+        ),        
+
+        "valid_curation_json": curation_result.get("metadata", {}).get("valid_json", False),
+        "parse_error": curation_result.get("metadata", {}).get("parse_error"),
+        "created_at_utc": utcnow().isoformat(),
+    }
+
+    run_summary_path = output_dir / "run_summary.json"
+    write_json(run_summary_path, run_summary)
+
+    print()
+    print(f"{args.experiment_name} complete")
+    print("-------------------------------------")
+    print(f"Run summary:          {run_summary_path}")
+    print(f"Final ontology:       {curation_result['ontology_output_path']}")
+    print(f"Final entities:       {run_summary['final_entity_count']}")
+    print(f"Final triples:        {run_summary['final_triple_count']}")
+    print(f"Semantic refinement:  {curation_result['semantic_refinement_output_path']}")
+    print(f"Rehydration metadata: {curation_result['rehydration_metadata_path']}")
+
+    print()
+    print("Next scoring command:")
+    print(
+        "python "
+        "/home/kevin/repos/praxis/python/score_ontology_output_v2.py "
+        f"--gold-dir {gold_dir} "
+        f"--llm-output {curation_result['ontology_output_path']} "
+        f"--out-dir {output_dir / 'scoring'} "
+        f"--ontology-version {ONTOLOGY_VERSION} "
+    )
+
+
+if __name__ == "__main__":
+    main()

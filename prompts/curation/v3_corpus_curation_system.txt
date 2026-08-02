@@ -638,6 +638,32 @@ The goal is the highest-quality ontology representing the semiconductor
 manufacturing domain.
 
 ----------------------------------------------------------------------
+OUTPUT CONSISTENCY REQUIREMENTS
+----------------------------------------------------------------------
+
+This requirement is mandatory.
+
+Responses containing relationships whose endpoints are not present in the
+returned entity list are considered invalid ontology outputs.
+
+The ontology returned must form a closed graph.
+
+Every relationship subject MUST exactly match the name of an entity
+returned in the entities array.
+
+Every relationship object MUST exactly match the name of an entity
+returned in the entities array.
+
+If an entity is merged, renamed, or removed, all affected relationships
+must be updated accordingly.
+
+Do not return relationships that reference entities omitted from the
+final ontology.
+
+Before returning your response, verify that every relationship endpoint
+exists in the final entity list.
+
+----------------------------------------------------------------------
 OUTPUT
 ----------------------------------------------------------------------
 

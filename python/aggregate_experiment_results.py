@@ -10,6 +10,7 @@ one row per run.
 
 Primary outputs:
   - experiment_results.csv
+  - experiment_results_by_model.csv
   - aggregate_summary.json
   - aggregation_warnings.csv
 
@@ -60,7 +61,7 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 
 
-AGGREGATOR_VERSION = "1.0"
+AGGREGATOR_VERSION = "1.1"
 
 
 # Column order is explicit so the CSV remains stable across runs.
@@ -110,6 +111,8 @@ RESULT_COLUMNS = [
     "consolidated_triple_count",
     "removed_duplicate_entity_count",
     "removed_duplicate_or_invalid_triple_count",
+    "discovery_invalid_endpoint_triple_count",
+    "discovery_invalid_endpoint_triple_rate",
 
     # Semantic refinement and final ontology
     "semantic_entity_count",
@@ -134,6 +137,7 @@ RESULT_COLUMNS = [
     "merged_triple_count",
     "removed_entity_source_count",
     "removed_triple_source_count",
+    "semantic_invalid_endpoint_triple_count",
 
     # Gold-standard entity evaluation
     "entity_tp",
@@ -179,6 +183,56 @@ RESULT_COLUMNS = [
     "scoring_summary_path",
     "rehydration_metadata_path",
     "ontology_output_hash",
+]
+
+MODEL_SUMMARY_COLUMNS = [
+    "experiment_name",
+    "model",
+    "run_count",
+
+    "entity_precision_mean",
+    "entity_precision_std",
+    "entity_recall_mean",
+    "entity_recall_std",
+    "entity_f1_mean",
+    "entity_f1_std",
+
+    "triple_precision_mean",
+    "triple_precision_std",
+    "triple_recall_mean",
+    "triple_recall_std",
+    "triple_f1_mean",
+    "triple_f1_std",
+
+    "macro_f1_mean",
+    "macro_f1_std",
+
+    "gold_unmatched_rate_mean",
+    "gold_unmatched_rate_std",
+
+    "final_entity_count_mean",
+    "final_entity_count_std",
+    "final_triple_count_mean",
+    "final_triple_count_std",
+
+    "discovery_runtime_seconds_mean",
+    "discovery_runtime_seconds_std",
+    "curation_runtime_seconds_mean",
+    "curation_runtime_seconds_std",
+    "pipeline_runtime_seconds_mean",
+    "pipeline_runtime_seconds_std",
+
+    "discovery_invalid_endpoint_triple_count_mean",
+    "discovery_invalid_endpoint_triple_count_std",
+    "discovery_invalid_endpoint_triple_rate_mean",
+    "discovery_invalid_endpoint_triple_rate_std",
+
+    "semantic_invalid_endpoint_triple_count_mean",
+    "semantic_invalid_endpoint_triple_count_std",
+
+    "valid_curation_run_count",
+    "discovery_valid_run_count",
+    "total_artifact_warning_count",
 ]
 
 WARNING_COLUMNS = [
@@ -372,6 +426,27 @@ def load_optional_json(
         )
         return {}
 
+def summary_mean(
+    rows: list[dict[str, Any]],
+    column: str,
+) -> Optional[float]:
+    summary = numeric_summary(
+        rows,
+        column,
+    )
+    return summary["mean"]
+
+
+def summary_std(
+    rows: list[dict[str, Any]],
+    column: str,
+) -> Optional[float]:
+    summary = numeric_summary(
+        rows,
+        column,
+    )
+    return summary["sample_standard_deviation"]
+
 
 def batch_metadata_paths(run_dir: Path) -> list[Path]:
     discovery_dir = run_dir / "discovery_ontologies"
@@ -379,18 +454,271 @@ def batch_metadata_paths(run_dir: Path) -> list[Path]:
         return []
     return sorted(discovery_dir.glob("batch_*_metadata.json"))
 
+def build_model_summary_rows(
+    rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """
+    Aggregate run-level results into one descriptive row
+    per experiment and model.
+    """
+    grouped_rows: dict[
+        tuple[str, str],
+        list[dict[str, Any]],
+    ] = {}
+
+    for row in rows:
+        experiment_name = str(
+            row.get("experiment_name") or ""
+        )
+
+        model = str(
+            row.get("model") or ""
+        )
+
+        group_key = (
+            experiment_name,
+            model,
+        )
+
+        grouped_rows.setdefault(
+            group_key,
+            [],
+        ).append(row)
+
+    model_summary_rows: list[
+        dict[str, Any]
+    ] = []
+
+    for (
+        experiment_name,
+        model,
+    ), model_rows in sorted(
+        grouped_rows.items()
+    ):
+        model_summary_rows.append(
+            {
+                "experiment_name": experiment_name,
+                "model": model,
+                "run_count": len(model_rows),
+
+                "entity_precision_mean": summary_mean(
+                    model_rows,
+                    "entity_precision",
+                ),
+                "entity_precision_std": summary_std(
+                    model_rows,
+                    "entity_precision",
+                ),
+                "entity_recall_mean": summary_mean(
+                    model_rows,
+                    "entity_recall",
+                ),
+                "entity_recall_std": summary_std(
+                    model_rows,
+                    "entity_recall",
+                ),
+                "entity_f1_mean": summary_mean(
+                    model_rows,
+                    "entity_f1",
+                ),
+                "entity_f1_std": summary_std(
+                    model_rows,
+                    "entity_f1",
+                ),
+
+                "triple_precision_mean": summary_mean(
+                    model_rows,
+                    "triple_precision",
+                ),
+                "triple_precision_std": summary_std(
+                    model_rows,
+                    "triple_precision",
+                ),
+                "triple_recall_mean": summary_mean(
+                    model_rows,
+                    "triple_recall",
+                ),
+                "triple_recall_std": summary_std(
+                    model_rows,
+                    "triple_recall",
+                ),
+                "triple_f1_mean": summary_mean(
+                    model_rows,
+                    "triple_f1",
+                ),
+                "triple_f1_std": summary_std(
+                    model_rows,
+                    "triple_f1",
+                ),
+
+                "macro_f1_mean": summary_mean(
+                    model_rows,
+                    "macro_f1_entity_triple",
+                ),
+                "macro_f1_std": summary_std(
+                    model_rows,
+                    "macro_f1_entity_triple",
+                ),
+
+                "gold_unmatched_rate_mean": summary_mean(
+                    model_rows,
+                    "gold_unmatched_rate",
+                ),
+                "gold_unmatched_rate_std": summary_std(
+                    model_rows,
+                    "gold_unmatched_rate",
+                ),
+
+                "final_entity_count_mean": summary_mean(
+                    model_rows,
+                    "final_entity_count",
+                ),
+                "final_entity_count_std": summary_std(
+                    model_rows,
+                    "final_entity_count",
+                ),
+                "final_triple_count_mean": summary_mean(
+                    model_rows,
+                    "final_triple_count",
+                ),
+                "final_triple_count_std": summary_std(
+                    model_rows,
+                    "final_triple_count",
+                ),
+
+                "discovery_runtime_seconds_mean": summary_mean(
+                    model_rows,
+                    "discovery_runtime_seconds",
+                ),
+                "discovery_runtime_seconds_std": summary_std(
+                    model_rows,
+                    "discovery_runtime_seconds",
+                ),
+                "curation_runtime_seconds_mean": summary_mean(
+                    model_rows,
+                    "curation_runtime_seconds",
+                ),
+                "curation_runtime_seconds_std": summary_std(
+                    model_rows,
+                    "curation_runtime_seconds",
+                ),
+                "pipeline_runtime_seconds_mean": summary_mean(
+                    model_rows,
+                    "pipeline_runtime_seconds",
+                ),
+                "pipeline_runtime_seconds_std": summary_std(
+                    model_rows,
+                    "pipeline_runtime_seconds",
+                ),
+
+                "discovery_invalid_endpoint_triple_count_mean": (
+                    summary_mean(
+                        model_rows,
+                        (
+                            "discovery_invalid_endpoint_"
+                            "triple_count"
+                        ),
+                    )
+                ),
+                "discovery_invalid_endpoint_triple_count_std": (
+                    summary_std(
+                        model_rows,
+                        (
+                            "discovery_invalid_endpoint_"
+                            "triple_count"
+                        ),
+                    )
+                ),
+                "discovery_invalid_endpoint_triple_rate_mean": (
+                    summary_mean(
+                        model_rows,
+                        (
+                            "discovery_invalid_endpoint_"
+                            "triple_rate"
+                        ),
+                    )
+                ),
+                "discovery_invalid_endpoint_triple_rate_std": (
+                    summary_std(
+                        model_rows,
+                        (
+                            "discovery_invalid_endpoint_"
+                            "triple_rate"
+                        ),
+                    )
+                ),
+
+                "semantic_invalid_endpoint_triple_count_mean": (
+                    summary_mean(
+                        model_rows,
+                        (
+                            "semantic_invalid_endpoint_"
+                            "triple_count"
+                        ),
+                    )
+                ),
+                "semantic_invalid_endpoint_triple_count_std": (
+                    summary_std(
+                        model_rows,
+                        (
+                            "semantic_invalid_endpoint_"
+                            "triple_count"
+                        ),
+                    )
+                ),
+
+                "valid_curation_run_count": sum(
+                    bool(
+                        row.get(
+                            "valid_curation_json"
+                        )
+                    )
+                    for row in model_rows
+                ),
+
+                "discovery_valid_run_count": sum(
+                    bool(
+                        row.get(
+                            "discovery_valid_json"
+                        )
+                    )
+                    for row in model_rows
+                ),
+
+                "total_artifact_warning_count": sum(
+                    safe_int(
+                        row.get(
+                            "artifact_warning_count"
+                        )
+                    )
+                    or 0
+                    for row in model_rows
+                ),
+            }
+        )
+
+    return model_summary_rows
+
 
 def summarize_discovery_runtime(
     run_dir: Path,
     *,
     run_context: dict[str, str],
     warnings: list[dict[str, Any]],
-) -> tuple[Optional[float], Optional[bool], int]:
+) -> tuple[
+    Optional[float],
+    Optional[bool],
+    int,
+    int,
+    Optional[float],
+]:
     """Return total API elapsed time, all-valid flag, and parse-error count."""
     total_seconds = 0.0
     found_duration = False
     validity_values: list[bool] = []
     parse_error_count = 0
+    removed_invalid_endpoint_count = 0
+    retained_triple_count = 0
 
     for path in batch_metadata_paths(run_dir):
         metadata = load_optional_json(
@@ -414,6 +742,22 @@ def summarize_discovery_runtime(
             if isinstance(valid, bool):
                 validity_values.append(valid)
 
+            removed_count = safe_int(
+                metadata.get(
+                    "removed_invalid_endpoint_triple_count"
+                )
+            )
+
+            if removed_count is not None:
+                removed_invalid_endpoint_count += removed_count
+
+            batch_triple_count = safe_int(
+                metadata.get("triple_count")
+            )
+
+            if batch_triple_count is not None:
+                retained_triple_count += batch_triple_count
+
             parse_error = metadata.get(f"{prefix}_parse_error")
             if parse_error:
                 parse_error_count += 1
@@ -424,10 +768,27 @@ def summarize_discovery_runtime(
     else:
         all_valid = None
 
+    total_relationship_candidates = (
+        retained_triple_count
+        + removed_invalid_endpoint_count
+    )
+
+    invalid_endpoint_rate = (
+        round(
+            removed_invalid_endpoint_count
+            / total_relationship_candidates,
+            6,
+        )
+        if total_relationship_candidates
+        else None
+    )
+
     return (
         round(total_seconds, 6) if found_duration else None,
         all_valid,
         parse_error_count,
+        removed_invalid_endpoint_count,
+        invalid_endpoint_rate,
     )
 
 
@@ -530,12 +891,16 @@ def build_run_row(
         extract_gold_unmatched_metrics(triple_metrics, overall)
     )
 
-    discovery_runtime, discovery_valid_json, discovery_parse_error_count = (
-        summarize_discovery_runtime(
-            run_dir,
-            run_context=context,
-            warnings=warnings,
-        )
+    (
+        discovery_runtime,
+        discovery_valid_json,
+        discovery_parse_error_count,
+        discovery_invalid_endpoint_count,
+        discovery_invalid_endpoint_rate,
+    ) = summarize_discovery_runtime(
+        run_dir,
+        run_context=context,
+        warnings=warnings,
     )
     curation_runtime = elapsed_seconds(
         curation_metadata.get("started_at_utc"),
@@ -689,6 +1054,13 @@ def build_run_row(
         "removed_duplicate_or_invalid_triple_count": curation_metadata.get(
             "removed_duplicate_or_invalid_triple_count"
         ),
+                "discovery_invalid_endpoint_triple_count": (
+            discovery_invalid_endpoint_count
+        ),
+
+        "discovery_invalid_endpoint_triple_rate": (
+            discovery_invalid_endpoint_rate
+        ),
 
         "semantic_entity_count": first_non_none(
             curation_metadata.get("semantic_entity_count"),
@@ -772,6 +1144,17 @@ def build_run_row(
         "removed_triple_source_count": first_non_none(
             curation_metadata.get("removed_triple_source_count"),
             rehydration_metadata.get("removed_triple_source_count"),
+        ),
+        "semantic_invalid_endpoint_triple_count": (
+            first_non_none(
+                curation_metadata.get(
+                    "removed_invalid_endpoint_triple_count"
+                ),
+                rehydration_metadata.get(
+                    "removed_invalid_endpoint_triple_count"
+                ),
+                default=0,
+            )
         ),
 
         "entity_tp": entity_metrics.get("true_positive"),
@@ -867,6 +1250,108 @@ def numeric_summary(rows: list[dict[str, Any]], column: str) -> dict[str, Any]:
     }
 
 
+def build_model_summaries(
+    rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    grouped_rows: dict[
+        str,
+        list[dict[str, Any]],
+    ] = {}
+
+    for row in rows:
+        model = str(
+            row.get("model") or "<missing>"
+        )
+
+        grouped_rows.setdefault(
+            model,
+            [],
+        ).append(row)
+
+    summaries: dict[str, Any] = {}
+
+    for model, model_rows in sorted(
+        grouped_rows.items()
+    ):
+        summaries[model] = {
+            "run_count": len(model_rows),
+
+            "entity_precision": numeric_summary(
+                model_rows,
+                "entity_precision",
+            ),
+            "entity_recall": numeric_summary(
+                model_rows,
+                "entity_recall",
+            ),
+            "entity_f1": numeric_summary(
+                model_rows,
+                "entity_f1",
+            ),
+
+            "triple_precision": numeric_summary(
+                model_rows,
+                "triple_precision",
+            ),
+            "triple_recall": numeric_summary(
+                model_rows,
+                "triple_recall",
+            ),
+            "triple_f1": numeric_summary(
+                model_rows,
+                "triple_f1",
+            ),
+
+            "gold_unmatched_rate": numeric_summary(
+                model_rows,
+                "gold_unmatched_rate",
+            ),
+
+            "final_entity_count": numeric_summary(
+                model_rows,
+                "final_entity_count",
+            ),
+            "final_triple_count": numeric_summary(
+                model_rows,
+                "final_triple_count",
+            ),
+
+            "discovery_invalid_endpoint_triple_count": (
+                numeric_summary(
+                    model_rows,
+                    (
+                        "discovery_invalid_endpoint_"
+                        "triple_count"
+                    ),
+                )
+            ),
+            "discovery_invalid_endpoint_triple_rate": (
+                numeric_summary(
+                    model_rows,
+                    (
+                        "discovery_invalid_endpoint_"
+                        "triple_rate"
+                    ),
+                )
+            ),
+            "semantic_invalid_endpoint_triple_count": (
+                numeric_summary(
+                    model_rows,
+                    (
+                        "semantic_invalid_endpoint_"
+                        "triple_count"
+                    ),
+                )
+            ),
+
+            "pipeline_runtime_seconds": numeric_summary(
+                model_rows,
+                "pipeline_runtime_seconds",
+            ),
+        }
+
+    return summaries
+
 def build_aggregate_summary(
     *,
     experiment_root: Path,
@@ -885,6 +1370,9 @@ def build_aggregate_summary(
         "skipped_unscored_run_count": skipped_unscored,
         "warning_count": len(warnings),
         "models": dict(Counter(str(row.get("model") or "") for row in rows)),
+        "model_summaries": build_model_summaries(
+            rows
+        ),
         "experiments": dict(
             Counter(str(row.get("experiment_name") or "") for row in rows)
         ),
@@ -899,6 +1387,26 @@ def build_aggregate_summary(
             "final_triple_count": numeric_summary(rows, "final_triple_count"),
             "pipeline_runtime_seconds": numeric_summary(
                 rows, "pipeline_runtime_seconds"
+            ),
+            "discovery_invalid_endpoint_triple_count": (
+                numeric_summary(
+                    rows,
+                    "discovery_invalid_endpoint_triple_count",
+                )
+            ),
+
+            "discovery_invalid_endpoint_triple_rate": (
+                numeric_summary(
+                    rows,
+                    "discovery_invalid_endpoint_triple_rate",
+                )
+            ),
+
+            "semantic_invalid_endpoint_triple_count": (
+                numeric_summary(
+                    rows,
+                    "semantic_invalid_endpoint_triple_count",
+                )
             ),
         },
         "terminology_note": (
@@ -969,12 +1477,36 @@ def main() -> int:
         )
     )
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    results_path = out_dir / "experiment_results.csv"
-    summary_path = out_dir / "aggregate_summary.json"
-    warnings_path = out_dir / "aggregation_warnings.csv"
+    results_path = (
+        out_dir / "experiment_results.csv"
+    )
+
+    model_results_path = (
+        out_dir / "experiment_results_by_model.csv"
+    )
+
+    summary_path = (
+        out_dir / "aggregate_summary.json"
+    )
+
+    warnings_path = (
+        out_dir / "aggregation_warnings.csv"
+    )
 
     write_csv(results_path, rows, RESULT_COLUMNS)
+
+    model_summary_rows = (
+        build_model_summary_rows(
+            rows
+        )
+    )
+
+    write_csv(
+        model_results_path,
+        model_summary_rows,
+        MODEL_SUMMARY_COLUMNS,
+    )
+
     write_csv(warnings_path, warnings, WARNING_COLUMNS)
 
     aggregate_summary = build_aggregate_summary(
@@ -995,6 +1527,7 @@ def main() -> int:
     print(f"Skipped unscored:      {skipped_unscored}")
     print(f"Warnings:              {len(warnings)}")
     print(f"Results CSV:           {results_path}")
+    print(f"Results by model:      {model_results_path}")
     print(f"Aggregate summary:     {summary_path}")
     print(f"Warnings CSV:          {warnings_path}")
     if args.write_parquet:
