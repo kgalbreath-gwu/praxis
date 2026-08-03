@@ -46,6 +46,8 @@ Example:
     --experiment-root /path/to/experiments \
     --out-dir /path/to/experiments/aggregate \
     --include-unscored
+
+Version 1.2 adds first-class provider tracking to run-level and model-level aggregate outputs.
 """
 
 from __future__ import annotations
@@ -61,7 +63,7 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 
 
-AGGREGATOR_VERSION = "1.1"
+AGGREGATOR_VERSION = "1.2"
 
 
 # Column order is explicit so the CSV remains stable across runs.
@@ -80,6 +82,8 @@ RESULT_COLUMNS = [
     # Frozen configuration
     "pipeline_version",
     "ontology_version",
+    "provider",
+    "provider_source",
     "model",
     "sample_seed",
     "sample_size",
@@ -187,6 +191,7 @@ RESULT_COLUMNS = [
 
 MODEL_SUMMARY_COLUMNS = [
     "experiment_name",
+    "provider",
     "model",
     "run_count",
 
@@ -462,7 +467,7 @@ def build_model_summary_rows(
     per experiment and model.
     """
     grouped_rows: dict[
-        tuple[str, str],
+        tuple[str, str, str],
         list[dict[str, Any]],
     ] = {}
 
@@ -471,12 +476,17 @@ def build_model_summary_rows(
             row.get("experiment_name") or ""
         )
 
+        provider = str(
+            row.get("provider") or "unknown"
+        )
+
         model = str(
             row.get("model") or ""
         )
 
         group_key = (
             experiment_name,
+            provider,
             model,
         )
 
@@ -491,6 +501,7 @@ def build_model_summary_rows(
 
     for (
         experiment_name,
+        provider,
         model,
     ), model_rows in sorted(
         grouped_rows.items()
@@ -498,6 +509,7 @@ def build_model_summary_rows(
         model_summary_rows.append(
             {
                 "experiment_name": experiment_name,
+                "provider": provider,
                 "model": model,
                 "run_count": len(model_rows),
 
@@ -923,6 +935,38 @@ def build_run_row(
     if not isinstance(effect_metrics, dict):
         effect_metrics = {}
 
+    model = str(
+        first_non_none(
+            run_summary.get("model"),
+            curation_metadata.get("model"),
+            default="",
+        )
+    ).strip()
+
+    provider = first_non_none(
+        run_summary.get("provider"),
+        curation_metadata.get("provider"),
+        default=None,
+    )
+
+    provider_source = "recorded"
+
+    if provider is not None:
+        provider = str(provider).strip().lower()
+
+    if not provider:
+        known_openai_models = {
+            "gpt-4.1",
+            "gpt-5.5",
+            "o3",
+        }
+        if model in known_openai_models:
+            provider = "openai"
+            provider_source = "legacy_inferred_from_model"
+        else:
+            provider = "unknown"
+            provider_source = "unavailable"
+
     row: dict[str, Any] = {
         "run_id": run_id,
         "run_label": run_label,
@@ -931,6 +975,9 @@ def build_run_row(
             run_summary.get("experiment_name"),
             corpus_selection.get("experiment_name"),
         ),
+        "provider": provider,
+        "provider_source": provider_source,
+        "model": model,
         "notes": first_non_none(
             run_summary.get("notes"),
             corpus_selection.get("notes"),
@@ -1259,12 +1306,21 @@ def build_model_summaries(
     ] = {}
 
     for row in rows:
+        provider = str(
+            row.get("provider") or "unknown"
+        )
+
         model = str(
-            row.get("model") or "<missing>"
+            row.get("model") or ""
+        )
+
+        group_key = (
+            provider,
+            model,
         )
 
         grouped_rows.setdefault(
-            model,
+            group_key,
             [],
         ).append(row)
 
@@ -1273,7 +1329,11 @@ def build_model_summaries(
     for model, model_rows in sorted(
         grouped_rows.items()
     ):
-        summaries[model] = {
+        summary_key = (
+            f"{provider}:{model}"
+        )
+
+        summaries[summary_key] = {
             "run_count": len(model_rows),
 
             "entity_precision": numeric_summary(
@@ -1369,6 +1429,13 @@ def build_aggregate_summary(
         ),
         "skipped_unscored_run_count": skipped_unscored,
         "warning_count": len(warnings),
+        "providers": sorted(
+            {
+                str(row.get("provider"))
+                for row in rows
+                if row.get("provider")
+            }
+        ),
         "models": dict(Counter(str(row.get("model") or "") for row in rows)),
         "model_summaries": build_model_summaries(
             rows
