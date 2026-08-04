@@ -28,18 +28,28 @@ import hashlib
 import json
 import os
 import random
+import time
 import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
 from collections import Counter, defaultdict
+from typing import Any, Callable, Optional
 
 from dotenv import load_dotenv
-from openai import OpenAI
-from anthropic import Anthropic
+from openai import (
+    OpenAI,
+    APIStatusError as OpenAIAPIStatusError,
+)
+from anthropic import (
+    Anthropic,
+    APIStatusError as AnthropicAPIStatusError,
+)
 from google import genai
 from google.genai import types
+from google.genai.errors import (
+    ServerError as GoogleServerError,
+)
 from psycopg import logger
 
 from config import PROJECT_ROOT, ONTOLOGY_VERSION, ONTOLOGY_PROMPTS_ROOT
@@ -51,6 +61,9 @@ from config import PROJECT_ROOT, ONTOLOGY_VERSION, ONTOLOGY_PROMPTS_ROOT
 
 load_dotenv(PROJECT_ROOT / ".env")
 
+MAX_PROVIDER_RETRIES = 5
+INITIAL_RETRY_DELAY_SECONDS = 5
+MAX_RETRY_DELAY_SECONDS = 60
 
 # =========================================================
 # Generic helpers
@@ -354,6 +367,110 @@ def deduplicate_evidence_items(
         evidence_by_key[key]
         for key in sorted(evidence_by_key)
     ]
+
+def calculate_retry_delay(
+    attempt: int,
+) -> float:
+    """
+    Exponential backoff with a small random jitter.
+    """
+
+    delay = min(
+        INITIAL_RETRY_DELAY_SECONDS
+        * (2 ** (attempt - 1)),
+        MAX_RETRY_DELAY_SECONDS,
+    )
+
+    delay += random.uniform(
+        0,
+        2,
+    )
+
+    return delay
+
+def is_retryable_provider_error(
+    exception: Exception,
+) -> bool:
+    """
+    Returns True when the provider returned a transient
+    infrastructure error that is worth retrying.
+    """
+
+    #
+    # OpenAI
+    #
+
+    if isinstance(
+        exception,
+        OpenAIAPIStatusError,
+    ):
+        return (
+            exception.status_code >= 500
+            or exception.status_code == 429
+        )
+
+    #
+    # Anthropic
+    #
+
+    if isinstance(
+        exception,
+        AnthropicAPIStatusError,
+    ):
+        return (
+            exception.status_code >= 500
+            or exception.status_code == 429
+            )
+
+    #
+    # Google
+    #
+
+    if isinstance(
+        exception,
+        GoogleServerError,
+    ):
+        return True
+
+    return False
+
+def execute_with_retries(
+    *,
+    provider: str,
+    stage_name: str,
+    operation: Callable[[], Any],
+) -> Any:
+
+    for attempt in range(
+        1,
+        MAX_PROVIDER_RETRIES + 1,
+    ):
+
+        try:
+            return operation()
+
+        except Exception as exc:
+
+            if (
+                not is_retryable_provider_error(exc)
+                or attempt == MAX_PROVIDER_RETRIES
+            ):
+                raise
+
+            delay = calculate_retry_delay(
+                attempt
+            )
+
+            print(
+                f"[{provider}] "
+                f"{stage_name} "
+                f"attempt {attempt} failed "
+                f"({type(exc).__name__}). "
+                f"Retrying in "
+                f"{delay:.1f} sec..."
+            )
+
+            time.sleep(delay)
 
 # =========================================================
 # CLI
@@ -2775,19 +2892,34 @@ def call_gemini_json(
         f"stage: {stage_name}"
     )
 
-    response = client.models.generate_content(
-        model=model,
-        contents=user_prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=system_prompt,
-            max_output_tokens=max_output_tokens,
-            response_mime_type=(
-                "application/json"
+    def generate_gemini_response() -> Any:
+        return client.models.generate_content(
+            model=model,
+            contents=user_prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=system_prompt,
+
+                thinking_config=types.ThinkingConfig(
+                    thinking_level="low",
+                ),
+
+                max_output_tokens=max_output_tokens,
+
+                response_mime_type=(
+                    "application/json"
+                ),
+
+                response_json_schema=(
+                    json_schema
+                ),
             ),
-            response_json_schema=(
-                json_schema
-            ),
-        ),
+        )
+
+
+    response = execute_with_retries(
+        provider="google",
+        stage_name=stage_name,
+        operation=generate_gemini_response,
     )
 
     finish_reason = get_gemini_finish_reason(
@@ -4143,6 +4275,7 @@ def _build_curation_metadata(
     Build metadata for the complete curation stage.
     """
     return {
+        "provider": provider,
         "model": model,
         "notes": notes,
         "curation_prompt_version": (
