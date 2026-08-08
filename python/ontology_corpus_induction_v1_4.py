@@ -2647,8 +2647,8 @@ def build_model_client(
             base_url=base_url,
             api_key="local",
 
-            # Local 32B inference can take much longer than hosted API requests.
-            timeout=7200.0,
+            # Local 32B inference can take much longer than hosted API requests, setting timeout to 6 hours to avoid premature termination.
+            timeout=21600.0,
 
             # Let our own wrapper control retries.
             max_retries=0,
