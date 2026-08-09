@@ -26,5 +26,5 @@ echo
   --batch-size 10 \
   --claims-to-use 2 \
   --chunks-to-use 2 \
-  --max-output-tokens-discovery 24000 \
-  --max-output-tokens-curation 48000
+  --max-output-tokens-discovery 48000 \
+  --max-output-tokens-curation 64000

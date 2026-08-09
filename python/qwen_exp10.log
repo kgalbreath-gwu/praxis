@@ -44,3 +44,40 @@ Wrote corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp10_mod
 
 Running two-stage discovery ontology induction for batch_001
 Model provider: local_vllm | model: qwen3-32b | stage: Entity discovery for batch_001
+Traceback (most recent call last):
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_4.py", line 5581, in <module>
+    main()
+    ~~~~^^
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_4.py", line 5248, in main
+    discovery_results = run_all_discovery_batches(
+        provider=args.provider,
+    ...<18 lines>...
+        relation_max_output_tokens=args.max_output_tokens_discovery,
+    )
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_4.py", line 3674, in run_all_discovery_batches
+    result = run_discovery_ontology_batch(
+        client=client,
+    ...<16 lines>...
+        relation_max_output_tokens=relation_max_output_tokens,
+    )
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_4.py", line 3296, in run_discovery_ontology_batch
+    ) = call_model_json(
+        ~~~~~~~~~~~~~~~^
+        provider=provider,
+        ^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        stage_name=f"Entity discovery for {batch_id}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_4.py", line 3204, in call_model_json
+    return call_local_vllm_json(
+        client=client,
+    ...<5 lines>...
+        stage_name=stage_name,
+    )
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_4.py", line 3118, in call_local_vllm_json
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Entity discovery for batch_001 response incomplete: finish_reason=length, usage=CompletionUsage(completion_tokens=24000, prompt_tokens=42274, total_tokens=66274, completion_tokens_details=None, prompt_tokens_details=None)
