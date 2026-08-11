@@ -1,5 +1,5 @@
 =============================================
-Started: Sat Aug  8 04:07:01 PM PDT 2026
+Started: Sun Aug  9 12:28:54 PM PDT 2026
 Host:    gx10-a8fe
 Env:     praxis_env
 Python:  /home/kevin/miniconda3/envs/praxis_env/bin/python3
@@ -8,7 +8,7 @@ Version: Python 3.13.12
 
 ---------------------------------------------
 Experiment name:       exp10_model_comparison
-Output directory:      /home/kevin/gx10_share/praxis/data/experiments/exp10_model_comparison/seed42/corpus_run_20260808_160703_qwen3-32b
+Output directory:      /home/kevin/gx10_share/praxis/data/experiments/exp10_model_comparison/seed42/corpus_run_20260809_122855_qwen3-32b
 Ontology version:      gold_standard_v0_4
 Extraction version:    ontology_corpus_induction_v1_4
 Provider:              local_vllm
@@ -39,7 +39,7 @@ Patent batches:   5
   batch_004: 10 patents
   batch_005: 10 patents
 
-Wrote corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp10_model_comparison/seed42/corpus_run_20260808_160703_qwen3-32b/corpus_selection.json
+Wrote corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp10_model_comparison/seed42/corpus_run_20260809_122855_qwen3-32b/corpus_selection.json
 
 
 Running two-stage discovery ontology induction for batch_001
@@ -80,4 +80,4 @@ Traceback (most recent call last):
     raise RuntimeError(
     ...<3 lines>...
     )
-RuntimeError: Entity discovery for batch_001 response incomplete: finish_reason=length, usage=CompletionUsage(completion_tokens=24000, prompt_tokens=42274, total_tokens=66274, completion_tokens_details=None, prompt_tokens_details=None)
+RuntimeError: Entity discovery for batch_001 response incomplete: finish_reason=length, usage=CompletionUsage(completion_tokens=48000, prompt_tokens=42274, total_tokens=90274, completion_tokens_details=None, prompt_tokens_details=None)
