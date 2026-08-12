@@ -487,6 +487,22 @@ def execute_with_retries(
 
             time.sleep(delay)
 
+class IncompleteModelResponseError(
+    RuntimeError
+):
+    def __init__(
+        self,
+        message: str,
+        *,
+        raw_text: str,
+        finish_reason: str,
+        usage: Any = None,
+    ) -> None:
+        super().__init__(message)
+        self.raw_text = raw_text
+        self.finish_reason = finish_reason
+        self.usage = usage
+
 # =========================================================
 # CLI
 # =========================================================
@@ -3114,16 +3130,21 @@ def call_local_vllm_json(
         choice.finish_reason or ""
     ).strip().lower()
 
-    if finish_reason != "stop":
-        raise RuntimeError(
-            f"{stage_name} response incomplete: "
-            f"finish_reason={finish_reason}, "
-            f"usage={response.usage}"
-        )
-
     raw_text = str(
-        choice.message.content or ""
-    ).strip()
+            choice.message.content or ""
+        ).strip()
+
+    if finish_reason != "stop":
+        raise IncompleteModelResponseError(
+            (
+                f"{stage_name} response incomplete: "
+                f"finish_reason={finish_reason}, "
+                f"usage={response.usage}"
+            ),
+            raw_text=raw_text,
+            finish_reason=finish_reason,
+            usage=response.usage,
+        )
 
     parsed_payload: Optional[
         dict[str, Any]
@@ -3371,23 +3392,35 @@ def run_discovery_ontology_batch(
     relation_started_at = utcnow()
     relation_perf_started = time.perf_counter()
 
-    (
-        relation_valid_json,
-        relation_parsed_payload,
-        relation_raw_text,
-        relation_parse_error,
-    ) = call_model_json(
-        provider=provider,
-        client=client,
-        model=model,
-        system_prompt=relation_system_prompt,
-        user_prompt=relation_user_prompt,
-        response_schema=build_relation_discovery_response_schema(
-            f"{batch_id}_relation_discovery"
-        ),
-        max_output_tokens=relation_max_output_tokens,
-        stage_name=f"Relationship discovery for {batch_id}",
-    )
+    try:
+        (
+            relation_valid_json,
+            relation_parsed_payload,
+            relation_raw_text,
+            relation_parse_error,
+        ) = call_model_json(
+            provider=provider,
+            client=client,
+            model=model,
+            system_prompt=relation_system_prompt,
+            user_prompt=relation_user_prompt,
+            response_schema=build_relation_discovery_response_schema(
+                f"{batch_id}_relation_discovery"
+            ),
+            max_output_tokens=relation_max_output_tokens,
+            stage_name=f"Relationship discovery for {batch_id}",
+        )
+    except IncompleteModelResponseError as exc:
+        incomplete_path = (
+            relation_raw_output_path
+            / f"{batch_id}__relation_incomplete_raw_output.txt"
+        )
+        incomplete_path.write_text(
+            exc.raw_text,
+            encoding="utf-8",
+        )
+
+        raise
 
     relation_perf_finished = time.perf_counter()
     relation_finished_at = utcnow()
