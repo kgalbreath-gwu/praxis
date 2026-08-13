@@ -3109,6 +3109,8 @@ def call_local_vllm_json(
                     "chat_template_kwargs": {
                         "enable_thinking": False,
                     },
+                    "repetition_penalty": 1.05,
+                    "frequency_penalty": 0.2,
                 },
             )
         )
@@ -3412,8 +3414,8 @@ def run_discovery_ontology_batch(
         )
     except IncompleteModelResponseError as exc:
         incomplete_path = (
-            relation_raw_output_path
-            / f"{batch_id}__relation_incomplete_raw_output.txt"
+            discovery_dir
+            / f"{batch_id}_relation_incomplete_raw_output.txt"
         )
         incomplete_path.write_text(
             exc.raw_text,

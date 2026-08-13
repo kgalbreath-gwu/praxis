@@ -15,8 +15,8 @@ echo
 
 "$PYTHON" -u \
   /home/kevin/repos/praxis/python/ontology_corpus_induction_v1_4.py \
-  --experiment-name exp10_qwen_moe_one_patent \
-  --notes "Qwen3-30B-A3B-Instruct-2507-FP8 local one-patent timing test" \
+  --experiment-name exp10_qwen_moe_ten_patent \
+  --notes "Qwen3-30B-A3B-Instruct-2507-FP8 local 10 patent timing test" \
   --provider local_vllm \
   --model qwen3-30b-a3b-fp8 \
   --local-vllm-base-url http://localhost:8000/v1 \
