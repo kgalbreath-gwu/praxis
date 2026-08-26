@@ -3081,6 +3081,25 @@ def call_local_vllm_json(
         f"stage: {stage_name}"
     )
 
+    effective_system_prompt = system_prompt
+
+    #if model == "nemotron-nano-12b-v2":
+    #    effective_system_prompt = (
+    #        "/no_think\n\n"
+    #        + system_prompt
+    #    )
+
+    extra_body: dict[str, Any] = {}
+
+    if model.startswith("qwen"):
+        extra_body = {
+            "chat_template_kwargs": {
+                "enable_thinking": False,
+            },
+            "repetition_penalty": 1.05,
+            "frequency_penalty": 0.2,
+        }
+
     def generate_local_response() -> Any:
         return (
             client.chat.completions.create(
@@ -3105,13 +3124,7 @@ def call_local_vllm_json(
                         "schema": json_schema,
                     },
                 },
-                extra_body={
-                    "chat_template_kwargs": {
-                        "enable_thinking": False,
-                    },
-                    "repetition_penalty": 1.05,
-                    "frequency_penalty": 0.2,
-                },
+                extra_body=extra_body,
             )
         )
 
@@ -5160,8 +5173,8 @@ def main() -> None:
             f"{args.local_vllm_base_url}"
         )
         print(
-            "Local deployment:      "
-            "DGX Spark / Qwen3-32B / vLLM"
+            f"Local deployment:      "
+            f"DGX Spark / {args.model} / vLLM"
         )
         print(
             "Local temperature:     0"
