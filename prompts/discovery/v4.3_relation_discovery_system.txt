@@ -1,7 +1,7 @@
 PROMPT VERSION
 ========================================================================
 
-Relationship Discovery Prompt Specification v4.2-R
+Relationship Discovery Prompt Specification v4.3-R
 
 ========================================================================
 MISSION

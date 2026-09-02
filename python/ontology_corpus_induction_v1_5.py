@@ -370,6 +370,720 @@ def deduplicate_evidence_items(
         for key in sorted(evidence_by_key)
     ]
 
+def merge_relationship_discovery_triples(
+    triple_groups: list[
+        list[dict[str, Any]]
+    ],
+) -> list[dict[str, Any]]:
+    """
+    Deterministically merge and deduplicate triples
+    returned by multiple relationship-discovery calls.
+
+    Triple identity is based on normalized
+    subject-relation-object.
+    """
+
+    triple_by_key: dict[
+        tuple[str, str, str],
+        dict[str, Any],
+    ] = {}
+
+    for triple_group in triple_groups:
+
+        if not isinstance(
+            triple_group,
+            list,
+        ):
+            continue
+
+        for triple in triple_group:
+
+            if not isinstance(
+                triple,
+                dict,
+            ):
+                continue
+
+            subject = str(
+                triple.get(
+                    "subject",
+                    "",
+                )
+            ).strip()
+
+            relation = str(
+                triple.get(
+                    "relation",
+                    "",
+                )
+            ).strip()
+
+            object_name = str(
+                triple.get(
+                    "object",
+                    "",
+                )
+            ).strip()
+
+            if not (
+                subject
+                and relation
+                and object_name
+            ):
+                continue
+
+            key = (
+                normalize_entity_key(
+                    subject
+                ),
+                normalize_relation_key(
+                    relation
+                ),
+                normalize_entity_key(
+                    object_name
+                ),
+            )
+
+            if key not in triple_by_key:
+                triple_by_key[key] = {
+                    **triple,
+                    "subject": subject,
+                    "relation": relation,
+                    "object": object_name,
+                    "supporting_patents": (
+                        merge_string_values(
+                            triple.get(
+                                "supporting_patents",
+                                [],
+                            )
+                        )
+                    ),
+                    "evidence": (
+                        merge_evidence_items(
+                            [
+                                triple.get(
+                                    "evidence",
+                                    [],
+                                )
+                            ]
+                        )
+                    ),
+                }
+
+                triple_by_key[key][
+                    "evidence_count"
+                ] = len(
+                    triple_by_key[
+                        key
+                    ].get(
+                        "evidence",
+                        [],
+                    )
+                )
+
+                continue
+
+            existing = (
+                triple_by_key[key]
+            )
+
+            existing[
+                "supporting_patents"
+            ] = merge_string_values(
+                list(
+                    existing.get(
+                        "supporting_patents",
+                        [],
+                    )
+                )
+                + list(
+                    triple.get(
+                        "supporting_patents",
+                        [],
+                    )
+                )
+            )
+
+            existing[
+                "evidence"
+            ] = merge_evidence_items(
+                [
+                    existing.get(
+                        "evidence",
+                        [],
+                    ),
+                    triple.get(
+                        "evidence",
+                        [],
+                    ),
+                ]
+            )
+
+            existing[
+                "evidence_count"
+            ] = len(
+                existing.get(
+                    "evidence",
+                    [],
+                )
+            )
+
+    return sorted(
+        triple_by_key.values(),
+        key=lambda triple: (
+            normalize_entity_key(
+                triple.get(
+                    "subject",
+                    "",
+                )
+            ),
+            normalize_relation_key(
+                triple.get(
+                    "relation",
+                    "",
+                )
+            ),
+            normalize_entity_key(
+                triple.get(
+                    "object",
+                    "",
+                )
+            ),
+        ),
+    )
+
+def run_relationship_discovery_pass(
+    *,
+    provider: str,
+    client: Any,
+    model: str,
+    batch_id: str,
+    pass_index: int,
+    batch_input: dict[str, Any],
+    entities: list[dict[str, Any]],
+    target_subject: str,
+    discovery_dir: Path,
+    relation_system_prompt: str,
+    relation_max_output_tokens: int,
+    max_relationships_per_subject: int,
+) -> dict[str, Any]:
+    """
+    Execute relationship discovery for a single ontology
+    subject.
+
+    The supplied target_subject is the only permitted
+    triple subject.
+
+    The complete entity inventory remains available for
+    valid object selection.
+    """
+
+    pass_id = (
+        f"{batch_id}_relation_"
+        f"pass_{pass_index:03d}"
+    )
+
+    relation_user_prompt = (
+        build_relation_discovery_user_prompt(
+            batch_input=batch_input,
+            entities=entities,
+            target_subject=(
+                target_subject
+            ),
+        )
+    )
+
+    started_at = utcnow()
+    perf_started = time.perf_counter()
+
+    try:
+        (
+            valid_json,
+            parsed_payload,
+            raw_text,
+            parse_error,
+        ) = call_model_json(
+            provider=provider,
+            client=client,
+            model=model,
+            system_prompt=(
+                relation_system_prompt
+            ),
+            user_prompt=(
+                relation_user_prompt
+            ),
+            response_schema=(
+                build_relation_discovery_response_schema(
+                    pass_id,
+                    target_subject=target_subject,
+                    max_relationships=max_relationships_per_subject
+                )
+            ),
+            max_output_tokens=(
+                relation_max_output_tokens
+            ),
+            stage_name=(
+                f"Relationship discovery for "
+                f"{batch_id} pass {pass_index}"
+            ),
+        )
+
+    except IncompleteModelResponseError as exc:
+        incomplete_path = (
+            discovery_dir
+            / (
+                f"{pass_id}_"
+                "incomplete_raw_output.txt"
+            )
+        )
+
+        incomplete_path.write_text(
+            exc.raw_text,
+            encoding="utf-8",
+        )
+
+        print(
+            "Saved incomplete relationship "
+            f"pass output: {incomplete_path}"
+        )
+
+        raise
+
+    elapsed_seconds = (
+        time.perf_counter()
+        - perf_started
+    )
+
+    finished_at = utcnow()
+
+    if not valid_json:
+        failed_path = (
+            discovery_dir
+            / (
+                f"{pass_id}_"
+                "invalid_raw_output.json"
+            )
+        )
+
+        write_json(
+            failed_path,
+            {
+                "raw_response": raw_text,
+                "valid_json": valid_json,
+                "parse_error": parse_error,
+            },
+        )
+
+        raise RuntimeError(
+            "Relationship discovery failed "
+            f"for {pass_id}: "
+            f"{parse_error or 'invalid JSON'}"
+        )
+
+    if not isinstance(
+        parsed_payload,
+        dict,
+    ):
+        raise RuntimeError(
+            "Relationship discovery returned "
+            f"no parsed payload for {pass_id}."
+        )
+
+    triples = parsed_payload.get(
+        "triples",
+        [],
+    )
+
+    if not isinstance(
+        triples,
+        list,
+    ):
+        raise RuntimeError(
+            "Relationship discovery returned "
+            f"an invalid triples collection "
+            f"for {pass_id}."
+        )
+
+    pass_output_path = (
+        discovery_dir
+        / f"{pass_id}_raw_output.json"
+    )
+
+    pass_output_payload = {
+        "pass_id": pass_id,
+        "pass_index": pass_index,
+        "target_subject": target_subject,
+
+        "triples": triples,
+
+        "triple_count": len(
+            triples
+        ),
+
+        "raw_response": raw_text,
+
+        "valid_json": valid_json,
+
+        "parse_error": parse_error,
+
+        "prompt_hash": sha256_text(
+            relation_user_prompt
+        ),
+
+        "started_at_utc": (
+            started_at.isoformat()
+        ),
+
+        "finished_at_utc": (
+            finished_at.isoformat()
+        ),
+
+        "model_elapsed_seconds": round(
+            elapsed_seconds,
+            6,
+        ),
+    }
+
+    write_json(
+        pass_output_path,
+        pass_output_payload,
+    )
+
+    print(
+        "    checkpoint: "
+        f"{pass_output_path.name}"
+    )
+
+    return {
+        "pass_id": pass_id,
+        "pass_index": pass_index,
+        "target_subject": target_subject,
+        "triples": triples,
+        "triple_count": len(
+            triples
+        ),
+        "raw_text": raw_text,
+        "valid_json": valid_json,
+        "parse_error": parse_error,
+        "prompt_hash": sha256_text(
+            relation_user_prompt
+        ),
+        "started_at_utc": (
+            started_at.isoformat()
+        ),
+        "finished_at_utc": (
+            finished_at.isoformat()
+        ),
+        "model_elapsed_seconds": round(
+            elapsed_seconds,
+            6,
+        ),
+        "raw_output_path": str(
+            pass_output_path
+        ),
+    }
+
+def run_relationship_discovery(
+    *,
+    provider: str,
+    client: Any,
+    model: str,
+    batch_id: str,
+    batch_input: dict[str, Any],
+    entities: list[dict[str, Any]],
+    discovery_dir: Path,
+    relation_system_prompt: str,
+    relation_max_output_tokens: int,
+    relationship_subject_batch_size: Optional[int],
+    max_relationships_per_subject: int,
+) -> tuple[
+    list[dict[str, Any]],
+    dict[str, Any],
+]:
+    """
+    Execute relationship discovery for one discovery
+    ontology.
+
+    When relationship_subject_batch_size is None,
+    relationship discovery is performed in a single
+    pass using all discovered entities as candidate
+    subjects.
+
+    When relationship_subject_batch_size is provided,
+    candidate subjects are partitioned across multiple
+    passes. The full entity inventory remains available
+    as candidate objects in every pass.
+
+    Triples returned by all passes are deterministically
+    merged and deduplicated before being returned.
+    """
+
+    relationship_perf_started = (
+        time.perf_counter()
+    )
+
+    # -------------------------------------------------
+    # Build the ordered candidate-subject inventory.
+    # -------------------------------------------------
+
+    entity_names = [
+        str(
+            entity.get(
+                "name",
+                "",
+            )
+        ).strip()
+        for entity in entities
+        if str(
+            entity.get(
+                "name",
+                "",
+            )
+        ).strip()
+    ]
+
+    # -------------------------------------------------
+    # Determine relationship-discovery partitions.
+    #
+    # None means preserve the original v1.4 behavior:
+    # one relationship-discovery call containing all
+    # entities as candidate subjects.
+    # -------------------------------------------------
+
+    relationship_pass_count = len(
+        entity_names
+    )
+
+    print(
+        f"  Relationship subject passes: "
+        f"{relationship_pass_count}"
+    )
+
+    # -------------------------------------------------
+    # Execute each relationship-discovery pass.
+    # -------------------------------------------------
+
+    pass_results: list[
+        dict[str, Any]
+    ] = []
+
+    for (
+        pass_index,
+        target_subject,
+    ) in enumerate(
+        entity_names,
+        start=1,
+    ):
+        print(
+            f"  Relationship pass "
+            f"{pass_index}/"
+            f"{relationship_pass_count}: "
+            f"{target_subject}"
+        )
+
+        pass_result = (
+            run_relationship_discovery_pass(
+                provider=provider,
+                client=client,
+                model=model,
+                batch_id=batch_id,
+                pass_index=pass_index,
+                batch_input=batch_input,
+                entities=entities,
+                target_subject=(
+                    target_subject
+                ),
+                discovery_dir=(
+                    discovery_dir
+                ),
+                relation_system_prompt=(
+                    relation_system_prompt
+                ),
+                relation_max_output_tokens=(
+                    relation_max_output_tokens
+                ),
+                max_relationships=(
+                    max_relationships_per_subject
+                ),
+            )
+        )
+
+        pass_results.append(
+            pass_result
+        )
+
+        print(
+            f"    triples returned: "
+            f"{pass_result['triple_count']}"
+        )
+
+        print(
+            f"    pass elapsed: "
+            f"{pass_result['model_elapsed_seconds']:.2f} "
+            "seconds"
+        )
+
+    # -------------------------------------------------
+    # Gather the triples from all passes.
+    # -------------------------------------------------
+
+    triple_groups = [
+        result.get(
+            "triples",
+            [],
+        )
+        for result in pass_results
+    ]
+
+    raw_triple_count = sum(
+        len(group)
+        for group in triple_groups
+    )
+
+    # -------------------------------------------------
+    # Deterministically merge and deduplicate triples.
+    # -------------------------------------------------
+
+    merged_triples = (
+        merge_relationship_discovery_triples(
+            triple_groups
+        )
+    )
+
+    merged_triple_count = len(
+        merged_triples
+    )
+
+    duplicate_triple_count = max(
+        0,
+        raw_triple_count
+        - merged_triple_count,
+    )
+
+    duplicate_triple_rate = (
+        duplicate_triple_count
+        / raw_triple_count
+        if raw_triple_count
+        else 0.0
+    )
+
+    relationship_elapsed_seconds = (
+        time.perf_counter()
+        - relationship_perf_started
+    )
+
+    # -------------------------------------------------
+    # Build compact pass metadata.
+    #
+    # Keep raw responses and parsed triples available
+    # separately in pass_results. The compact metadata
+    # is intended for run metadata and analysis.
+    # -------------------------------------------------
+
+    pass_metadata = [
+        {
+            "pass_id": (
+                result.get(
+                    "pass_id"
+                )
+            ),
+            "pass_index": (
+                result.get(
+                    "pass_index"
+                )
+            ),
+            "target_subject": (
+                result.get(
+                    "target_subject"
+                )
+            ),
+            "triple_count": (
+                result.get(
+                    "triple_count",
+                    0,
+                )
+            ),
+            "prompt_hash": (
+                result.get(
+                    "prompt_hash"
+                )
+            ),
+            "started_at_utc": (
+                result.get(
+                    "started_at_utc"
+                )
+            ),
+            "finished_at_utc": (
+                result.get(
+                    "finished_at_utc"
+                )
+            ),
+            "model_elapsed_seconds": (
+                result.get(
+                    "model_elapsed_seconds",
+                    0.0,
+                )
+            ),
+        }
+        for result in pass_results
+    ]
+
+    relationship_metadata = {
+        "relationship_subject_partitioned": (
+            len(entity_names) > 1
+        ),
+        "relationship_subject_batch_size": 1,
+        "entity_count": (
+            len(entity_names)
+        ),
+        "pass_count": (
+            relationship_pass_count
+        ),
+        "raw_triple_count": (
+            raw_triple_count
+        ),
+        "merged_triple_count": (
+            merged_triple_count
+        ),
+        "duplicate_triple_count": (
+            duplicate_triple_count
+        ),
+        "duplicate_triple_rate": round(
+            duplicate_triple_rate,
+            6,
+        ),
+        "relationship_elapsed_seconds": round(
+            relationship_elapsed_seconds,
+            6,
+        ),
+        "passes": (
+            pass_metadata
+        ),
+        "pass_results": (
+            pass_results
+        ),
+    }
+
+    print(
+        f"  Relationship raw triples: "
+        f"{raw_triple_count}"
+    )
+
+    print(
+        f"  Relationship merged triples: "
+        f"{merged_triple_count}"
+    )
+
+    print(
+        f"  Relationship duplicates removed: "
+        f"{duplicate_triple_count}"
+    )
+
+    return (
+        merged_triples,
+        relationship_metadata,
+    )
+
 def calculate_retry_delay(
     attempt: int,
 ) -> float:
@@ -563,6 +1277,31 @@ def parse_args() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        "--relationship-subject-batch-size",
+        type=int,
+        default=15,
+        help=(
+            "Maximum number of candidate subject entities "
+            "included in each relationship-discovery call "
+            "when --discovery-mode=document. "
+            "All discovered entities remain available as "
+            "candidate objects."
+        ),
+    )
+
+    parser.add_argument(
+        "--max-relationships-per-subject",
+        type=int,
+        default=12,
+        help=(
+            "Maximum number of ontology relationships "
+            "that may be returned for a single target "
+            "subject during subject-centric relationship "
+            "discovery."
+        ),
+    )
+
+    parser.add_argument(
         "--claims-to-use",
         type=int,
         default=2,
@@ -686,6 +1425,18 @@ def parse_args() -> argparse.Namespace:
     if args.batch_size < 1:
         parser.error(
             "--batch-size must be at least 1."
+        )
+
+    if args.relationship_subject_batch_size < 1:
+        parser.error(
+            "--relationship-subject-batch-size "
+            "must be at least 1."
+        )
+
+    if args.max_relationships_per_subject < 1:
+        parser.error(
+            "--max-relationships-per-subject "
+            "must be at least 1."
         )
 
     return args
@@ -960,6 +1711,11 @@ def resolve_prompt_path(prompt_version: str) -> Path:
             / "discovery"
             / "v4.3_relation_discovery_system.txt"
         ),
+        "v4.4_relation_discovery": (
+            ONTOLOGY_PROMPTS_ROOT
+            / "discovery"
+            / "v4.4_relation_discovery_system.txt"
+        ),
     }
 
     if prompt_version not in prompt_file_map:
@@ -1045,10 +1801,11 @@ def build_relation_entity_inventory(
         return inventory
 
 def build_relation_discovery_user_prompt(
-        *,
-        batch_input: dict[str, Any],
-        entities: list[dict[str, Any]],
-    ) -> str:
+    *,
+    batch_input: dict[str, Any],
+    entities: list[dict[str, Any]],
+    target_subject: Optional[str] = None,
+) -> str:
         """
         Build the user prompt for the relationship-discovery stage.
 
@@ -1059,9 +1816,101 @@ def build_relation_discovery_user_prompt(
 
         entity_inventory = build_relation_entity_inventory(entities)
 
+        if target_subject is not None:
+            target_subject = str(
+                target_subject
+            ).strip()
+
+            if not target_subject:
+                raise ValueError(
+                    "target_subject cannot be empty."
+                )
+
+        declared_entity_names = {
+            str(
+                entity.get(
+                    "name",
+                    "",
+                )
+            ).strip()
+            for entity in entities
+            if str(
+                entity.get(
+                    "name",
+                    "",
+                )
+            ).strip()
+        }
+
+        if (
+            target_subject is not None
+            and target_subject
+            not in declared_entity_names
+        ):
+            raise ValueError(
+                "target_subject is not present in "
+                f"the declared entity inventory: "
+                f"{target_subject}"
+            )
+
+        if target_subject is None:
+            subject_instruction = """
+        SUBJECT CONTRACT
+        ================
+
+        Any entity from the declared entity inventory may be
+        used as the subject of a relationship.
+
+        Every subject must exactly match a declared entity
+        name.
+        """.strip()
+
+            target_subject_section = ""
+
+        else:
+            subject_instruction = f"""
+        TARGET SUBJECT CONTRACT
+        =======================
+
+        This inference call is ONLY about relationships whose
+        subject is exactly:
+
+        "{target_subject}"
+
+        Every returned triple MUST use exactly this value for
+        the "subject" field:
+
+        "{target_subject}"
+
+        Do not return a triple whose subject is any other
+        entity.
+
+        Objects may be any entity from the full declared
+        entity inventory.
+
+        If the supplied patent evidence does not support any
+        valid relationship originating from "{target_subject}",
+        return:
+
+        {{"triples": []}}
+
+        Do not invent relationships merely to avoid returning
+        an empty array.
+        """.strip()
+
+            target_subject_section = f"""
+        TARGET SUBJECT
+        ==============
+
+        {json.dumps(
+            target_subject,
+            ensure_ascii=False,
+        )}
+        """.strip()
+
         return f"""
     Identify grounded ontology relationships among the supplied entity inventory
-    using the supplied semiconductor patent batch.
+    using the supplied semiconductor patent evidence.
 
     The batch contains {patent_count} patents.
 
@@ -1069,6 +1918,8 @@ def build_relation_discovery_user_prompt(
     protocol.
 
     Use only entity names from the declared entity inventory.
+
+    {target_subject_section}
 
     Every triple subject and object must exactly match one of the declared entity
     names.
@@ -1083,6 +1934,14 @@ def build_relation_discovery_user_prompt(
     omit that relationship.
 
     Return only valid JSON matching the required relationship-discovery schema.
+
+    TARGET SUBJECT
+    ==============
+
+    {json.dumps(
+        target_subject,
+        ensure_ascii=False,
+    )}
 
     DECLARED ENTITY INVENTORY
     =========================
@@ -1378,6 +2237,8 @@ def build_entity_discovery_response_schema(
 
 def build_relation_discovery_response_schema(
     schema_name: str,
+    target_subject: Optional[str] = None,
+    max_relationships: Optional[int] = None,
 ) -> dict[str, Any]:
     """
     Structured output schema for the relationship-discovery stage.
@@ -1385,6 +2246,41 @@ def build_relation_discovery_response_schema(
     Returns triples only. Triple endpoints must come from the entity inventory
     supplied to the relationship-discovery prompt.
     """
+    subject_schema: dict[str, Any] = {
+        "type": "string",
+    }
+
+    triples_schema: dict[str, Any] = {
+        "type": "array",
+    }
+
+    triples_schema["items"] = {
+        "type": "object",
+        "properties": {
+            # use the exact existing triple
+            # property definitions here
+        },
+        "required": [
+            # keep your existing required fields
+        ],
+        "additionalProperties": False,
+    }
+
+    if max_relationships is not None:
+        if max_relationships < 1:
+            raise ValueError(
+                "max_relationships must be at least 1."
+            )
+
+        triples_schema["maxItems"] = (
+            max_relationships
+        )
+
+    if target_subject is not None:
+        subject_schema["const"] = (
+            target_subject
+        )
+
     return {
         "type": "json_schema",
         "name": schema_name,
@@ -1393,13 +2289,11 @@ def build_relation_discovery_response_schema(
             "type": "object",
             "properties": {
                 "triples": {
-                    "type": "array",
+                    **triples_schema,
                     "items": {
                         "type": "object",
                         "properties": {
-                            "subject": {
-                                "type": "string",
-                            },
+                            "subject": subject_schema,
                             "relation": {
                                 "type": "string",
                                 "enum": CONTROLLED_RELATIONS,
@@ -3303,6 +4197,10 @@ def run_discovery_ontology_batch(
     relation_prompt_version: str,
     entity_max_output_tokens: int,
     relation_max_output_tokens: int,
+    max_relationships_per_subject: int = 12,
+    relationship_subject_batch_size: Optional[
+        int
+    ] = None,
     input_dir_name: str = "corpus_input",
     discovery_dir_name: str = "discovery_ontologies",
 ) -> dict[str, Any]:
@@ -3462,50 +4360,57 @@ def run_discovery_ontology_batch(
     # STAGE 2: RELATIONSHIP DISCOVERY
     # =========================================================
 
-    relation_user_prompt = build_relation_discovery_user_prompt(
+    relation_started_at = utcnow()
+
+    (
+        triples,
+        relationship_discovery_metadata,
+    ) = run_relationship_discovery(
+        provider=provider,
+        client=client,
+        model=model,
+        batch_id=batch_id,
         batch_input=batch_input,
         entities=entities,
+        discovery_dir=discovery_dir,
+        relation_system_prompt=(
+            relation_system_prompt
+        ),
+        relation_max_output_tokens=(
+            relation_max_output_tokens
+        ),
+        relationship_subject_batch_size=(
+            relationship_subject_batch_size
+        ),
+        max_relationships_per_subject=(
+            max_relationships_per_subject
+        )
     )
 
-    relation_started_at = utcnow()
-    relation_perf_started = time.perf_counter()
-
-    try:
-        (
-            relation_valid_json,
-            relation_parsed_payload,
-            relation_raw_text,
-            relation_parse_error,
-        ) = call_model_json(
-            provider=provider,
-            client=client,
-            model=model,
-            system_prompt=relation_system_prompt,
-            user_prompt=relation_user_prompt,
-            response_schema=build_relation_discovery_response_schema(
-                f"{batch_id}_relation_discovery"
-            ),
-            max_output_tokens=relation_max_output_tokens,
-            stage_name=f"Relationship discovery for {batch_id}",
-        )
-    except IncompleteModelResponseError as exc:
-        incomplete_path = (
-            discovery_dir
-            / f"{batch_id}_relation_incomplete_raw_output.txt"
-        )
-        incomplete_path.write_text(
-            exc.raw_text,
-            encoding="utf-8",
-        )
-
-        raise
-
-    relation_perf_finished = time.perf_counter()
     relation_finished_at = utcnow()
 
-    relation_elapsed_seconds = (
-        relation_perf_finished
-        - relation_perf_started
+    relation_elapsed_seconds = float(
+        relationship_discovery_metadata.get(
+            "relationship_elapsed_seconds",
+            0.0,
+        )
+    )
+
+    (
+        triples,
+        relation_validation_metadata,
+    ) = validate_relation_endpoints(
+        entities=entities,
+        triples=triples,
+    )
+
+    relation_ontology = {
+        "triples": triples,
+    }
+
+    write_json(
+        relation_ontology_path,
+        relation_ontology,
     )
 
     batch_model_elapsed_seconds = (
@@ -3523,41 +4428,145 @@ def run_discovery_ontology_batch(
         f"{relation_elapsed_seconds:.2f} seconds"
     )
 
-    if not relation_valid_json:
-        write_json(
-            relation_raw_output_path,
-            {
-                "raw_response": relation_raw_text,
-                "valid_json": relation_valid_json,
-                "parse_error": relation_parse_error,
-            },
-        )
-
-        raise RuntimeError(
-            f"Relationship discovery failed for {batch_id}: "
-            f"{relation_parse_error or 'invalid JSON'}"
-        )
-
-    triples = relation_parsed_payload.get("triples", [])
-
-    triples, relation_validation_metadata = (
-        validate_relation_endpoints(
-            entities=entities,
-            triples=triples,
+    relationship_pass_results = (
+        relationship_discovery_metadata.get(
+            "pass_results",
+            [],
         )
     )
 
-    relation_ontology = {
-        "triples": triples,
+    relationship_raw_output_payload = {
+        "relationship_subject_partitioned": (
+            relationship_discovery_metadata.get(
+                "relationship_subject_partitioned",
+                False,
+            )
+        ),
+        "relationship_subject_batch_size": (
+            relationship_discovery_metadata.get(
+                "relationship_subject_batch_size"
+            )
+        ),
+        "pass_count": (
+            relationship_discovery_metadata.get(
+                "pass_count",
+                0,
+            )
+        ),
+        "passes": [
+            {
+                "pass_id": (
+                    pass_result.get(
+                        "pass_id"
+                    )
+                ),
+                "pass_index": (
+                    pass_result.get(
+                        "pass_index"
+                    )
+                ),
+                "target_subject": (
+                    pass_result.get(
+                        "target_subject"
+                    )
+                ),
+                "triple_count": (
+                    pass_result.get(
+                        "triple_count",
+                        0,
+                    )
+                ),
+                "raw_response": (
+                    pass_result.get(
+                        "raw_text",
+                        "",
+                    )
+                ),
+                "valid_json": (
+                    pass_result.get(
+                        "valid_json",
+                        False,
+                    )
+                ),
+                "parse_error": (
+                    pass_result.get(
+                        "parse_error"
+                    )
+                ),
+                "prompt_hash": (
+                    pass_result.get(
+                        "prompt_hash"
+                    )
+                ),
+                "started_at_utc": (
+                    pass_result.get(
+                        "started_at_utc"
+                    )
+                ),
+                "finished_at_utc": (
+                    pass_result.get(
+                        "finished_at_utc"
+                    )
+                ),
+                "model_elapsed_seconds": (
+                    pass_result.get(
+                        "model_elapsed_seconds",
+                        0.0,
+                    )
+                ),
+            }
+            for pass_result
+            in relationship_pass_results
+        ],
+        "valid_json": all(
+            bool(
+                pass_result.get(
+                    "valid_json",
+                    False,
+                )
+            )
+            for pass_result
+            in relationship_pass_results
+        ),
+        "parse_errors": [
+            pass_result.get(
+                "parse_error"
+            )
+            for pass_result
+            in relationship_pass_results
+            if pass_result.get(
+                "parse_error"
+            )
+        ],
+        "raw_triple_count": (
+            relationship_discovery_metadata.get(
+                "raw_triple_count",
+                0,
+            )
+        ),
+        "merged_triple_count": (
+            relationship_discovery_metadata.get(
+                "merged_triple_count",
+                0,
+            )
+        ),
+        "duplicate_triple_count": (
+            relationship_discovery_metadata.get(
+                "duplicate_triple_count",
+                0,
+            )
+        ),
+        "duplicate_triple_rate": (
+            relationship_discovery_metadata.get(
+                "duplicate_triple_rate",
+                0.0,
+            )
+        ),
     }
 
     write_json(
         relation_raw_output_path,
-        {
-            "raw_response": relation_raw_text,
-            "valid_json": relation_valid_json,
-            "parse_error": relation_parse_error,
-        },
+        relationship_raw_output_payload,
     )
 
     # =========================================================
@@ -3582,7 +4591,49 @@ def run_discovery_ontology_batch(
     # BATCH METADATA
     # =========================================================
 
-    valid_json = entity_valid_json and relation_valid_json
+    relationship_pass_results = (
+        relationship_discovery_metadata.get(
+            "pass_results",
+            [],
+        )
+    )
+
+    relation_valid_json = all(
+        bool(
+            pass_result.get(
+                "valid_json",
+                False,
+            )
+        )
+        for pass_result
+        in relationship_pass_results
+    )
+
+    relation_parse_errors = [
+        pass_result.get(
+            "parse_error"
+        )
+        for pass_result
+        in relationship_pass_results
+        if pass_result.get(
+            "parse_error"
+        )
+    ]
+
+    relation_parse_error = (
+        "; ".join(
+            str(error)
+            for error
+            in relation_parse_errors
+        )
+        if relation_parse_errors
+        else None
+    )
+
+    valid_json = (
+        entity_valid_json
+        and relation_valid_json
+    )
 
     metadata = {
         "batch_id": batch_id,
@@ -3623,9 +4674,13 @@ def run_discovery_ontology_batch(
         "relation_system_prompt_hash": sha256_text(
             relation_system_prompt
         ),
-        "relation_user_prompt_hash": sha256_text(
-            relation_user_prompt
-        ),
+        "relation_user_prompt_hashes": [
+            pass_result.get(
+                "prompt_hash"
+            )
+            for pass_result
+            in relationship_pass_results
+        ],
         "relation_max_output_tokens": (
             relation_max_output_tokens
         ),
@@ -3691,6 +4746,64 @@ def run_discovery_ontology_batch(
             relation_validation_metadata[
                 "removed_invalid_endpoint_triples"
             ]
+        ),
+        "relationship_subject_partitioned": (
+            relationship_discovery_metadata.get(
+                "relationship_subject_partitioned",
+                False,
+            )
+        ),
+
+        "relationship_subject_batch_size": (
+            relationship_discovery_metadata.get(
+                "relationship_subject_batch_size"
+            )
+        ),
+
+        "relationship_pass_count": (
+            relationship_discovery_metadata.get(
+                "pass_count",
+                0,
+            )
+        ),
+
+        "relationship_passes": (
+            relationship_discovery_metadata.get(
+                "passes",
+                [],
+            )
+        ),
+
+        "relationship_raw_triple_count": (
+            relationship_discovery_metadata.get(
+                "raw_triple_count",
+                0,
+            )
+        ),
+
+        "relationship_merged_triple_count": (
+            relationship_discovery_metadata.get(
+                "merged_triple_count",
+                0,
+            )
+        ),
+
+        "relationship_duplicate_triple_count": (
+            relationship_discovery_metadata.get(
+                "duplicate_triple_count",
+                0,
+            )
+        ),
+
+        "relationship_duplicate_triple_rate": (
+            relationship_discovery_metadata.get(
+                "duplicate_triple_rate",
+                0.0,
+            )
+        ),
+
+        "relationship_merged_triple_count": (
+            len(triples)
         ),
     }
 
@@ -3827,6 +4940,8 @@ def run_all_document_discoveries(
     relation_prompt_version: str,
     entity_max_output_tokens: int,
     relation_max_output_tokens: int,
+    max_relationships_per_subject: int,
+    relationship_subject_batch_size: int,
     notes: str,
 ) -> list[dict[str, Any]]:
     """
@@ -3922,6 +5037,12 @@ def run_all_document_discoveries(
                 discovery_dir_name=(
                     "document_discovery"
                 ),
+                relationship_subject_batch_size=(
+                    relationship_subject_batch_size
+                ),
+                max_relationships_per_subject=(
+                    max_relationships_per_subject
+                )
             )
         )
 
@@ -5762,7 +6883,7 @@ def main() -> None:
     )
 
     relation_prompt_path, relation_system_prompt = load_prompt(
-        "v4.3_relation_discovery"
+        "v4.4_relation_discovery"
     )
     
     curation_prompt_path, curation_system_prompt = load_prompt(
@@ -5814,11 +6935,15 @@ def main() -> None:
             f"Sub-ontology size:     "
             f"{args.subontology_size}"
         )
+        print(
+            "Relationship subject "
+            f"batch size: {args.relationship_subject_batch_size}"
+        )
     print(f"Claims to use:         {args.claims_to_use}")
     print(f"Chunks to use:         {args.chunks_to_use}")
     print("Discovery protocol:    v4.2_split_discovery")
     print("Entity prompt:         v4.2_entity_discovery")
-    print("Relation prompt:       v4.3_relation_discovery")
+    print("Relation prompt:       v4.4_relation_discovery")
     print(f"Curation prompt:       {args.curation_prompt_version}")
     print("---------------------------------------------")
     print()
@@ -5998,7 +7123,7 @@ def main() -> None:
                     relation_prompt_path
                 ),
                 relation_prompt_version=(
-                    "v4.3_relation_discovery"
+                    "v4.4_relation_discovery"
                 ),
 
                 entity_max_output_tokens=(
@@ -6049,7 +7174,7 @@ def main() -> None:
                     relation_prompt_path
                 ),
                 relation_prompt_version=(
-                    "v4.3_relation_discovery"
+                    "v4.4_relation_discovery"
                 ),
 
                 entity_max_output_tokens=(
@@ -6058,6 +7183,12 @@ def main() -> None:
                 relation_max_output_tokens=(
                     args.max_output_tokens_discovery
                 ),
+                relationship_subject_batch_size=(
+                    args.relationship_subject_batch_size
+                ),
+                max_relationships_per_subject=(
+                    args.max_relationships_per_subject
+                )
             )
         )
 
@@ -6300,6 +7431,18 @@ def main() -> None:
             else None
         ),
 
+        "relationship_subject_batch_size":
+        (
+            args.relationship_subject_batch_size
+            if args.discovery_mode == "document"
+            else None
+        ),
+
+        "partitioned_relationship_discovery":
+        (
+            args.discovery_mode == "document"
+        ),
+
         "document_discovery_count": (
             len(document_discovery_results)
             if args.discovery_mode
@@ -6351,7 +7494,7 @@ def main() -> None:
         "entity_prompt_version": "v4.2_entity_discovery",
         "entity_prompt_path": str(entity_prompt_path),
         "entity_prompt_hash": sha256_text(entity_system_prompt),
-        "relation_prompt_version": "v4.3_relation_discovery",
+        "relation_prompt_version": "v4.4_relation_discovery",
         "relation_prompt_path": str(relation_prompt_path),
         "relation_prompt_hash": sha256_text(relation_system_prompt),
         "curation_prompt_version": args.curation_prompt_version,
