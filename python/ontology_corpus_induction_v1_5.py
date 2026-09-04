@@ -902,7 +902,7 @@ def run_relationship_discovery(
                 relation_max_output_tokens=(
                     relation_max_output_tokens
                 ),
-                max_relationships=(
+                max_relationships_per_subject=(
                     max_relationships_per_subject
                 ),
             )
