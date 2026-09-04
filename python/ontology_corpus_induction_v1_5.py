@@ -1029,10 +1029,10 @@ def run_relationship_discovery(
     ]
 
     relationship_metadata = {
-        "relationship_subject_partitioned": (
+        "relationship_decomposition": (
             len(entity_names) > 1
         ),
-        "relationship_subject_batch_size": 1,
+        "max_relationships_per_subject": 1,
         "entity_count": (
             len(entity_names)
         ),
@@ -6936,8 +6936,14 @@ def main() -> None:
             f"{args.subontology_size}"
         )
         print(
-            "Relationship subject "
-            f"batch size: {args.relationship_subject_batch_size}"
+            "Relationship decomposition: "
+            "per_subject"
+        )
+
+        print(
+            "Maximum relationships "
+            f"per subject:       "
+            f"{args.max_relationships_per_subject}"
         )
     print(f"Claims to use:         {args.claims_to_use}")
     print(f"Chunks to use:         {args.chunks_to_use}")
