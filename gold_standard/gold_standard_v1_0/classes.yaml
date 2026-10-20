@@ -1,0 +1,323 @@
+version: 2
+classes:
+- class_id: CLS_EQUIPMENT
+  name: Equipment
+  parent_id: null
+  description: Physical manufacturing, inspection, metrology, handling, and control
+    hardware.
+- class_id: CLS_PROCESS
+  name: Process
+  parent_id: null
+  description: Manufacturing operations and process steps.
+- class_id: CLS_MATERIAL
+  name: Material
+  parent_id: null
+  description: Substrates, films, gases, chemicals, and consumables.
+- class_id: CLS_PRODUCT_STRUCTURE
+  name: ProductStructure
+  parent_id: null
+  description: Physical structures being manufactured, modified, measured, or assembled.
+- class_id: CLS_DEFECT
+  name: Defect
+  parent_id: null
+  description: Physical, structural, electrical, contamination, or pattern-related
+    defects.
+- class_id: CLS_MEASUREMENT
+  name: Measurement
+  parent_id: null
+  description: Observation or quantified result produced by evaluating a characteristic.
+- class_id: CLS_PARAMETER
+  name: Parameter
+  parent_id: null
+  description: Process or equipment settings and controllable variables.
+- class_id: CLS_CAUSE
+  name: Cause
+  parent_id: null
+  description: Root causes or contributing mechanisms.
+- class_id: CLS_CORRECTIVE_ACTION
+  name: CorrectiveAction
+  parent_id: null
+  description: Mitigations, fixes, and corrective interventions.
+- class_id: CLS_CONTROL_INFORMATION
+  name: ControlInformation
+  parent_id: null
+  description: Automation, messaging, recipe, event, alarm, and state semantics.
+- class_id: CLS_UNIT
+  name: Unit
+  parent_id: null
+  description: Unit of measure used by parameters and measurements.
+- class_id: CLS_CHARACTERISTIC
+  name: Characteristic
+  parent_id: null
+  description: Quantifiable property of a material, structure, product, process, equipment
+    state, or manufacturing outcome.
+- class_id: CLS_PROCESS_TOOL
+  name: ProcessTool
+  parent_id: CLS_EQUIPMENT
+  description: Equipment primarily used to execute fabrication processes.
+- class_id: CLS_INSPECTION_TOOL
+  name: InspectionTool
+  parent_id: CLS_EQUIPMENT
+  description: Equipment used to inspect structures, surfaces, or defects.
+- class_id: CLS_METROLOGY_TOOL
+  name: MetrologyTool
+  parent_id: CLS_EQUIPMENT
+  description: Equipment used to measure dimensional, electrical, optical, or physical
+    properties.
+- class_id: CLS_HANDLING_SYSTEM
+  name: HandlingSystem
+  parent_id: CLS_EQUIPMENT
+  description: Equipment used to move, load, unload, or position wafers, carriers,
+    or materials.
+- class_id: CLS_CHAMBER
+  name: Chamber
+  parent_id: CLS_EQUIPMENT
+  description: Enclosed equipment region in which a process or measurement occurs.
+- class_id: CLS_SENSOR
+  name: Sensor
+  parent_id: CLS_EQUIPMENT
+  description: Device used to detect or monitor a physical, chemical, or process condition.
+- class_id: CLS_SUBSYSTEM
+  name: Subsystem
+  parent_id: CLS_EQUIPMENT
+  description: Named component within a larger equipment architecture.
+- class_id: CLS_LITHOGRAPHY
+  name: Lithography
+  parent_id: CLS_PROCESS
+  description: Pattern transfer process using exposure and resist.
+- class_id: CLS_DEPOSITION
+  name: Deposition
+  parent_id: CLS_PROCESS
+  description: Process that adds a film or material layer to a substrate.
+- class_id: CLS_ETCHING
+  name: Etching
+  parent_id: CLS_PROCESS
+  description: Process that removes material selectively from a substrate or film.
+- class_id: CLS_IMPLANTATION
+  name: Implantation
+  parent_id: CLS_PROCESS
+  description: Doping process in which energetic ions are introduced into a material.
+- class_id: CLS_THERMAL_PROCESS
+  name: ThermalProcess
+  parent_id: CLS_PROCESS
+  description: Temperature-driven process such as anneal or oxidation.
+- class_id: CLS_CLEANING
+  name: Cleaning
+  parent_id: CLS_PROCESS
+  description: Process intended to remove contamination, residues, or unwanted films.
+- class_id: CLS_PLANARIZATION
+  name: Planarization
+  parent_id: CLS_PROCESS
+  description: Process used to flatten or smooth surface topography.
+- class_id: CLS_BONDING
+  name: Bonding
+  parent_id: CLS_PROCESS
+  description: Process used to permanently join wafers, dies, layers, or packages.
+- class_id: CLS_INSPECTION_PROCESS
+  name: InspectionProcess
+  parent_id: CLS_PROCESS
+  description: Process used to detect, classify, or review structures and defects.
+- class_id: CLS_SUBSTRATE
+  name: Substrate
+  parent_id: CLS_MATERIAL
+  description: Base material on which structures are fabricated.
+- class_id: CLS_FILM
+  name: Film
+  parent_id: CLS_MATERIAL
+  description: Deposited or grown thin material layer.
+- class_id: CLS_METAL
+  name: Metal
+  parent_id: CLS_MATERIAL
+  description: Conductive metallic material used in fabrication.
+- class_id: CLS_DIELECTRIC
+  name: Dielectric
+  parent_id: CLS_MATERIAL
+  description: Electrically insulating material used in fabrication.
+- class_id: CLS_PHOTORESIST
+  name: Photoresist
+  parent_id: CLS_MATERIAL
+  description: Light-sensitive material used for lithographic patterning.
+- class_id: CLS_GAS
+  name: Gas
+  parent_id: CLS_MATERIAL
+  description: Process or carrier gas used in fabrication or measurement.
+- class_id: CLS_CHEMICAL
+  name: Chemical
+  parent_id: CLS_MATERIAL
+  description: Liquid or chemical reagent used in cleaning, etching, deposition, or
+    treatment.
+- class_id: CLS_WAFER
+  name: Wafer
+  parent_id: CLS_PRODUCT_STRUCTURE
+  description: Substrate unit on which semiconductor or microfabricated structures
+    are built.
+- class_id: CLS_DIE
+  name: Die
+  parent_id: CLS_PRODUCT_STRUCTURE
+  description: Individual chip or device region separated from a processed wafer.
+- class_id: CLS_LAYER
+  name: Layer
+  parent_id: CLS_PRODUCT_STRUCTURE
+  description: Functional or structural material layer within a fabricated device.
+- class_id: CLS_PATTERN
+  name: Pattern
+  parent_id: CLS_PRODUCT_STRUCTURE
+  description: Intended geometric layout or transferred feature arrangement.
+- class_id: CLS_INTERCONNECT
+  name: Interconnect
+  parent_id: CLS_PRODUCT_STRUCTURE
+  description: Conductive structure used to connect circuit elements.
+- class_id: CLS_PACKAGE
+  name: Package
+  parent_id: CLS_PRODUCT_STRUCTURE
+  description: Final protective and connection structure enclosing a die or device.
+- class_id: CLS_PARTICLE_DEFECT
+  name: ParticleDefect
+  parent_id: CLS_DEFECT
+  description: Defect involving unwanted particulate matter.
+- class_id: CLS_PATTERN_DEFECT
+  name: PatternDefect
+  parent_id: CLS_DEFECT
+  description: Defect affecting geometric pattern fidelity.
+- class_id: CLS_SURFACE_DEFECT
+  name: SurfaceDefect
+  parent_id: CLS_DEFECT
+  description: Defect affecting surface condition, texture, or appearance.
+- class_id: CLS_STRUCTURAL_DEFECT
+  name: StructuralDefect
+  parent_id: CLS_DEFECT
+  description: Defect affecting structural integrity or geometry.
+- class_id: CLS_ELECTRICAL_DEFECT
+  name: ElectricalDefect
+  parent_id: CLS_DEFECT
+  description: Defect affecting electrical behavior or continuity.
+- class_id: CLS_CONTAMINATION_DEFECT
+  name: ContaminationDefect
+  parent_id: CLS_DEFECT
+  description: Defect caused by unwanted chemical or material contamination.
+- class_id: CLS_MEASUREMENT_ERROR
+  name: MeasurementError
+  parent_id: CLS_DEFECT
+  description: Defect or issue arising from inaccurate, uncertain, or misleading measurement.
+- class_id: CLS_DIMENSION
+  name: Dimension
+  parent_id: CLS_CHARACTERISTIC
+  description: Dimensional characteristic such as width, height, spacing, or critical
+    dimension.
+- class_id: CLS_OVERLAY
+  name: Overlay
+  parent_id: CLS_CHARACTERISTIC
+  description: Relative alignment characteristic between intended or actual patterned
+    features.
+- class_id: CLS_THICKNESS
+  name: Thickness
+  parent_id: CLS_CHARACTERISTIC
+  description: Thickness characteristic of a layer, film, or structure.
+- class_id: CLS_ROUGHNESS
+  name: Roughness
+  parent_id: CLS_CHARACTERISTIC
+  description: Surface texture or roughness characteristic.
+- class_id: CLS_UNIFORMITY
+  name: Uniformity
+  parent_id: CLS_CHARACTERISTIC
+  description: Variation characteristic describing consistency across a wafer, lot,
+    or structure.
+- class_id: CLS_YIELD_METRIC
+  name: YieldMetric
+  parent_id: CLS_CHARACTERISTIC
+  description: Quantitative characteristic related to yield, defect density, or manufacturing
+    performance.
+- class_id: CLS_TEMPERATURE
+  name: Temperature
+  parent_id: CLS_PARAMETER
+  description: Controlled or configured temperature setting or operating condition.
+- class_id: CLS_PRESSURE
+  name: Pressure
+  parent_id: CLS_PARAMETER
+  description: Controlled or configured pressure setting or operating condition.
+- class_id: CLS_FLOW_RATE
+  name: FlowRate
+  parent_id: CLS_PARAMETER
+  description: Material or gas flow parameter.
+- class_id: CLS_RF_POWER
+  name: RFPower
+  parent_id: CLS_PARAMETER
+  description: Radio-frequency power parameter used in plasma-based tools.
+- class_id: CLS_TIME
+  name: Time
+  parent_id: CLS_PARAMETER
+  description: Duration, dwell, or process time parameter.
+- class_id: CLS_DOSE
+  name: Dose
+  parent_id: CLS_PARAMETER
+  description: Exposure or implantation dose parameter.
+- class_id: CLS_PROCESS_VARIATION
+  name: ProcessVariation
+  parent_id: CLS_CAUSE
+  description: Root or contributing cause due to variation in process execution.
+- class_id: CLS_CONTAMINATION_CAUSE
+  name: Contamination
+  parent_id: CLS_CAUSE
+  description: Root or contributing cause due to unwanted material presence.
+- class_id: CLS_TOOL_FAULT
+  name: ToolFault
+  parent_id: CLS_CAUSE
+  description: Root or contributing cause due to equipment malfunction or degradation.
+- class_id: CLS_MATERIAL_ISSUE
+  name: MaterialIssue
+  parent_id: CLS_CAUSE
+  description: Root or contributing cause due to material property, purity, or compatibility
+    problems.
+- class_id: CLS_MEASUREMENT_ISSUE
+  name: MeasurementIssue
+  parent_id: CLS_CAUSE
+  description: Root or contributing cause due to metrology limitations or uncertainty.
+- class_id: CLS_CLEAN_ACTION
+  name: Clean
+  parent_id: CLS_CORRECTIVE_ACTION
+  description: Corrective action involving cleaning or contamination removal.
+- class_id: CLS_REWORK
+  name: Rework
+  parent_id: CLS_CORRECTIVE_ACTION
+  description: Corrective action involving reprocessing or repair.
+- class_id: CLS_ADJUST_PARAMETER
+  name: AdjustParameter
+  parent_id: CLS_CORRECTIVE_ACTION
+  description: Corrective action involving modification of process or equipment parameters.
+- class_id: CLS_RECALIBRATE
+  name: Recalibrate
+  parent_id: CLS_CORRECTIVE_ACTION
+  description: Corrective action involving metrology or equipment recalibration.
+- class_id: CLS_PREVENTIVE_MAINTENANCE
+  name: PreventiveMaintenance
+  parent_id: CLS_CORRECTIVE_ACTION
+  description: Planned intervention intended to prevent defects or tool faults.
+- class_id: CLS_RECIPE
+  name: Recipe
+  parent_id: CLS_CONTROL_INFORMATION
+  description: Structured set of instructions or configuration values used to execute
+    a process.
+- class_id: CLS_ALARM
+  name: Alarm
+  parent_id: CLS_CONTROL_INFORMATION
+  description: Notification of an abnormal or noteworthy condition.
+- class_id: CLS_EVENT
+  name: Event
+  parent_id: CLS_CONTROL_INFORMATION
+  description: Reportable occurrence used for monitoring, automation, or data collection.
+- class_id: CLS_STATE
+  name: State
+  parent_id: CLS_CONTROL_INFORMATION
+  description: Equipment, process, or communication status condition.
+- class_id: CLS_MESSAGE
+  name: Message
+  parent_id: CLS_CONTROL_INFORMATION
+  description: Structured communication unit exchanged between systems.
+- class_id: CLS_SESSION
+  name: Session
+  parent_id: CLS_CONTROL_INFORMATION
+  description: Established communication or authentication context between systems.
+- class_id: CLS_STATUS_VARIABLE
+  name: StatusVariable
+  parent_id: CLS_CONTROL_INFORMATION
+  description: Named reported variable used to indicate equipment or process status.

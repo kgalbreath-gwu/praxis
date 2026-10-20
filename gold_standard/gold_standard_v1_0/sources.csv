@@ -1,0 +1,21 @@
+source_id,group_name,title,file_name,source_type,author_or_org,year,notes
+SRC_0001,A,Generic Equipment Model (GEM) Specification Manual,Generic_Equipment_Model_GEM_Specificatio(1).pdf,manual,SEMATECH,1997,Core Group A source
+SRC_0002,A,A Guide to Understanding GEM - SECS - HSMS,Guide_to_understanding_SECS(1).pdf,guide,Edge Integration,2004,Core Group A source
+SRC_0003,A,Introduction to the SEMI Standards: Implementing GEM and PV2,Intro-SEMI-Standards-GEM-and-PV2(1).pdf,whitepaper,Cimetrix,2020,Core Group A source
+SRC_0004,A,Introduction to the SEMI Standards: EDA - Interface A,Introduction-to-EDA-WhitePaper(1).pdf,whitepaper,Cimetrix,2020,Core Group A source
+SRC_0005,A,Semiconductor Manufacturing Equipment,pub3868(1).pdf,report,USITC,2006,Supplemental Group A source
+SRC_0006,A,Fundamentals of Semiconductor Manufacturing and Process Control,Fundamentals of Semiconductor Manufacturing and Process Control G. May C. Spanos(1).pdf,book,May and Spanos,2006,Potential bridge source between Group A and Group B
+SRC_0007,B,Microfabrication for MEMS: Part I,ea072f8f990d2358adb06e6c6b3ddae4_07lecture01_p2(1).pdf,lecture,MIT,2007,Supporting Group B source
+SRC_0008,B,Microfabrication for MEMS: Part II,e03a5e3af5263290a34c692ff87468a6_07lecture02(1).pdf,lecture,MIT,2007,Core Group B source
+SRC_0009,B,Microfabrication for MEMS: Part III,6f533cbf3074f26dad3b2e819442dfc5_07lecture03(1).pdf,lecture,MIT,2007,Core Group B source
+SRC_0010,B,Metrology and Process Control: Dealing with Measurement Uncertainty,76381U(1).pdf,paper,NIST/SPIE,2010,Core Group B source
+SRC_0011,B,Introduction to the course,4edf8c7168c8ef8d6dbde54cc08aec2d_07lecture01(1).pdf,lecture,MIT,2007,Contextual course framing source only
+SRC_0012,Patent Evidence,Metal-oxide-metal (MOM) capacitors for integrated circuit monitoring,US12205885B2,US patent,Microchip Technology Inc.,2025,Gold-standard evidence source; excluded from final experimental corpus under evidence-corpus exclusion protocol
+SRC_0013,Patent Evidence,Method for adjusting a target feature in a model of a patterning process based on local electric fields,US12189308B2,US patent,ASML Netherlands B.V.,2025,Gold-standard lithography/metrology evidence source; excluded from final experimental corpus under evidence-corpus exclusion protocol
+SRC_0014,Patent Evidence,Method to selectively correct critical dimension errors in the semiconductor industry,US7294440B2,US patent,International Business Machines Corporation,2007,Gold-standard critical-dimension-correction evidence source; excluded from final experimental corpus under evidence-corpus exclusion protocol
+SRC_0015,C,Process Window Qualification Modulation Layouts,US12235224B2,patent,KLA Corporation,2025,Primary patent evidence used for HotSpot and ProcessWindow; excluded from final experimental corpus.
+SRC_0016,C,Automated Metrology Recipe Generation,US7631286B2,patent,WaferTech LLC,2009,Primary patent evidence used for MetrologyRecipe; excluded from final experimental corpus.
+SRC_0017,Independent Audit Evidence,Optical Flatness Metrology for 300 mm Silicon Wafers,NIST_Optical_Flatness_Metrology_300mm,conference publication,National Institute of Standards and Technology (NIST),2005,Independent saturation-audit evidence for wafer flatness.
+SRC_0018,Independent Audit Evidence,SEMI E78 - Guide to Assess and Control Electrostatic Discharge (ESD) and Electrostatic Attraction (ESA) for Equipment,SEMI_E78-0222,industry standard,SEMI,2022,Independent saturation-audit evidence for ESD damage and defects.
+SRC_0019,Independent Audit Evidence,Measuring accuracy - Lithography principles,ASML_Measuring_Accuracy,industry technical reference,ASML,2026,Independent saturation-audit evidence for overlay monitoring and metrology feedback/control of lithography.
+SRC_0020,Independent Audit Evidence,"Modeling, Measurement, and Standards for Wafer Inspection",NIST_Wafer_Inspection,technical publication,National Institute of Standards and Technology (NIST),2017,Independent saturation-audit evidence for particle/defect inspection on wafer surfaces.

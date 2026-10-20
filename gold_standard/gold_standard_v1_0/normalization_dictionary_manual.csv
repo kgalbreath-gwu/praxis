@@ -1,0 +1,394 @@
+raw_term,canonical_entity_id,canonical_name,canonical_class_id,rule_type,confidence,notes
+Adhesion Failure,ENT_0094,AdhesionFailure,CLS_MATERIAL_ISSUE,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+adhesion-failure,ENT_0094,AdhesionFailure,CLS_MATERIAL_ISSUE,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+AdhesionFailure,ENT_0094,AdhesionFailure,CLS_MATERIAL_ISSUE,preferred_label,high,Canonical preferred label from entities.csv
+Adjust Parameter,ENT_0075,AdjustParameter,CLS_ADJUST_PARAMETER,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+adjust-parameter,ENT_0075,AdjustParameter,CLS_ADJUST_PARAMETER,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+AdjustParameter,ENT_0075,AdjustParameter,CLS_ADJUST_PARAMETER,preferred_label,high,Canonical preferred label from entities.csv
+al interconnect,ENT_0138,AluminumInterconnect,CLS_INTERCONNECT,manual,medium,abbreviation variant
+al interconnects,ENT_0138,AluminumInterconnect,CLS_INTERCONNECT,manual,medium,plural abbreviation variant
+Alarm,ENT_0003,Alarm,CLS_ALARM,preferred_label,high,Canonical preferred label from entities.csv
+alarm notification,ENT_0003,Alarm,CLS_ALARM,synonym,high,Common wording for Alarm
+alignment mark,ENT_0142,AlignmentMark,CLS_PATTERN,v1_adjudicated,high,Gold Standard v1.0 adjudication
+alignment marks,ENT_0142,AlignmentMark,CLS_PATTERN,v1_adjudicated,high,Gold Standard v1.0 adjudication
+aluminium interconnect,ENT_0138,AluminumInterconnect,CLS_INTERCONNECT,manual,medium,British spelling variant
+aluminum interconnect,ENT_0138,AluminumInterconnect,CLS_INTERCONNECT,manual,high,spacing variant
+aluminum interconnects,ENT_0138,AluminumInterconnect,CLS_INTERCONNECT,manual,high,plural variant
+bonding,ENT_0024,WaferBonding,CLS_BONDING,lemma,medium,Process family shorthand
+Bridge,ENT_0086,Bridge,CLS_ELECTRICAL_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+bridging,ENT_0086,Bridge,CLS_ELECTRICAL_DEFECT,synonym,high,Common defect wording
+capacitance,ENT_0155,Capacitance,CLS_CHARACTERISTIC,v1_adjudicated,high,Gold Standard v1.0 adjudication/remap
+cd,ENT_0055,CriticalDimension,CLS_DIMENSION,acronym,high,Common abbreviation for critical dimension
+cd sem,ENT_0082,CDSEM,CLS_METROLOGY_TOOL,spacing_variant,high,Spaced CDSEM
+CD Variation,ENT_0091,CDVariation,CLS_PATTERN_DEFECT,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+cd-sem,ENT_0082,CDSEM,CLS_METROLOGY_TOOL,hyphen_variant,high,Hyphenated CDSEM
+cd-variation,ENT_0091,CDVariation,CLS_PATTERN_DEFECT,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+CDSEM,ENT_0082,CDSEM,CLS_METROLOGY_TOOL,preferred_label,high,Canonical preferred label from entities.csv
+CDVariation,ENT_0091,CDVariation,CLS_PATTERN_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+Celsius,ENT_0080,Celsius,CLS_UNIT,preferred_label,high,Canonical preferred label from entities.csv
+Chamber,ENT_0016,Chamber,CLS_CHAMBER,preferred_label,high,Canonical preferred label from entities.csv
+characteristic dimension,ENT_0055,CriticalDimension,CLS_DIMENSION,v1_adjudicated,high,Gold Standard v1.0 adjudication
+chemical mechanical planarization,ENT_0023,CMP,CLS_PLANARIZATION,expansion,high,Common CMP expansion
+chemical mechanical polishing,ENT_0023,CMP,CLS_PLANARIZATION,expansion,high,Common CMP expansion
+Chemical Mechanical Polishing (CMP),ENT_0023,CMP,CLS_PLANARIZATION,expansion,high,expanded abbreviation
+chemical-mechanical planarization,ENT_0023,CMP,CLS_PLANARIZATION,hyphen_variant,high,Hyphenated CMP expansion
+chemical-mechanical polishing,ENT_0023,CMP,CLS_PLANARIZATION,hyphen_variant,high,Hyphenated CMP expansion
+chemical-mechanical polishing (CMP),ENT_0023,CMP,CLS_PLANARIZATION,expansion,high,expanded abbreviation
+chips,ENT_0035,Die,CLS_DIE,synonym,high,Common synonym for die in context
+circuit pattern,ENT_0037,Pattern,CLS_PATTERN,synonym,high,Common variation phrase
+clean,ENT_0022,Cleaning,CLS_CLEANING,lemma,medium,Verb/noun lemma for Cleaning process
+Clean Action,ENT_0073,CleanAction,CLS_CLEAN_ACTION,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+clean-action,ENT_0073,CleanAction,CLS_CLEAN_ACTION,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+CleanAction,ENT_0073,CleanAction,CLS_CLEAN_ACTION,preferred_label,high,Canonical preferred label from entities.csv
+Cleaning,ENT_0022,Cleaning,CLS_CLEANING,preferred_label,high,Canonical preferred label from entities.csv
+cleaning action,ENT_0073,CleanAction,CLS_CLEAN_ACTION,synonym,high,Common action wording
+cleaning tool,ENT_0013,ProcessTool,CLS_PROCESS_TOOL,specific_variant,high,specific type of tool
+CMP,ENT_0023,CMP,CLS_PLANARIZATION,preferred_label,high,Canonical preferred label from entities.csv
+cmp slurry,ENT_0032,Slurry,CLS_CHEMICAL,specific_variant,medium,Common process consumable phrase
+communication message,ENT_0006,Message,CLS_MESSAGE,synonym,high,Generic message phrasing
+communication state,ENT_0005,State,CLS_STATE,synonym,high,Common state phrasing
+contamination,ENT_0045,ContaminationDefect,CLS_CONTAMINATION_DEFECT,synonym,high,general pharsing
+contamination,ENT_0069,ParticleContamination,CLS_CONTAMINATION_CAUSE,synonym,medium,normalize generic contamination term
+Contamination Defect,ENT_0045,ContaminationDefect,CLS_CONTAMINATION_DEFECT,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+contamination-defect,ENT_0045,ContaminationDefect,CLS_CONTAMINATION_DEFECT,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+ContaminationDefect,ENT_0045,ContaminationDefect,CLS_CONTAMINATION_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+contour,ENT_0037,Pattern,CLS_PATTERN,v1_adjudicated,high,Gold Standard v1.0 adjudication
+Copper,ENT_0031,Copper,CLS_METAL,preferred_label,high,Canonical preferred label from entities.csv
+copper interconnect,ENT_0139,CopperInterconnect,CLS_INTERCONNECT,manual,high,spacing variant
+copper interconnects,ENT_0139,CopperInterconnect,CLS_INTERCONNECT,manual,high,plural variant
+crack,ENT_0052,Cracking,CLS_STRUCTURAL_DEFECT,lemma,medium,Singular variant of Cracking
+Cracking,ENT_0052,Cracking,CLS_STRUCTURAL_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+cracks,ENT_0052,Cracking,CLS_STRUCTURAL_DEFECT,plural,high,Plural/variant of Cracking
+Critical Dimension,ENT_0055,CriticalDimension,CLS_DIMENSION,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+critical dimension (CD),ENT_0055,CriticalDimension,CLS_DIMENSION,abbreviation,high,abbreviation variant
+critical dimension sem,ENT_0082,CDSEM,CLS_METROLOGY_TOOL,expansion,high,Expanded CDSEM
+critical dimension variation,ENT_0091,CDVariation,CLS_PATTERN_DEFECT,expansion,high,Expanded CD variation
+critical dimensions,ENT_0055,CriticalDimension,CLS_DIMENSION,spacing_variant,high,Spaced CriticalDimension
+critical-dimension,ENT_0055,CriticalDimension,CLS_DIMENSION,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+CriticalDimension,ENT_0055,CriticalDimension,CLS_DIMENSION,preferred_label,high,Canonical preferred label from entities.csv
+cu,ENT_0031,Copper,CLS_METAL,symbol,high,Chemical symbol for copper
+cu interconnect,ENT_0139,CopperInterconnect,CLS_INTERCONNECT,manual,medium,abbreviation variant
+cu interconnects,ENT_0139,CopperInterconnect,CLS_INTERCONNECT,manual,medium,plural abbreviation variant
+defect density,ENT_0060,Yield,CLS_YIELD_METRIC,specific_variant,medium,Common yield-related metric
+defect measurement,ENT_0025,InspectionProcess,CLS_INSPECTION_PROCESS,synonym,medium,variant
+defect metric,ENT_0060,Yield,CLS_YIELD_METRIC,v1_adjudicated,high,Gold Standard v1.0 adjudication
+deg c,ENT_0080,Celsius,CLS_UNIT,unit_symbol,high,Common Celsius notation
+delam,ENT_0053,Delamination,CLS_STRUCTURAL_DEFECT,abbreviation,high,Common shorthand for delamination
+Delamination,ENT_0053,Delamination,CLS_STRUCTURAL_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+Deposition,ENT_0019,Deposition,CLS_DEPOSITION,preferred_label,high,Canonical preferred label from entities.csv
+Die,ENT_0035,Die,CLS_DIE,preferred_label,high,Canonical preferred label from entities.csv
+dielectrics,ENT_0103,LowKDielectricMaterial,CLS_DIELECTRIC,plural,high,Common variation phrase
+dies,ENT_0035,Die,CLS_DIE,plural,high,Plural of Die
+Dishing,ENT_0088,Dishing,CLS_SURFACE_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+dishing defect,ENT_0088,Dishing,CLS_SURFACE_DEFECT,specific_variant,medium,Common CMP defect phrase
+Dose,ENT_0067,Dose,CLS_DOSE,preferred_label,high,Canonical preferred label from entities.csv
+Drift,ENT_0092,Drift,CLS_MEASUREMENT_ISSUE,preferred_label,high,Canonical preferred label from entities.csv
+dry etch,ENT_0018,Etching,CLS_ETCHING,specific_variant,medium,Common etching subtype
+Electrical Defect,ENT_0044,ElectricalDefect,CLS_ELECTRICAL_DEFECT,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+electrical defects,ENT_0044,ElectricalDefect,CLS_ELECTRICAL_DEFECT,plural_variant,high,Plural spaced variant
+electrical-defect,ENT_0044,ElectricalDefect,CLS_ELECTRICAL_DEFECT,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+ElectricalDefect,ENT_0044,ElectricalDefect,CLS_ELECTRICAL_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+electron beam inspection tool,ENT_0014,InspectionTool,CLS_INSPECTION_TOOL,synonym,medium,variant
+electrostatic clamp,ENT_0001,Equipment,CLS_EQUIPMENT,v1_adjudicated,high,Gold Standard v1.0 adjudication
+Ellipsometer,ENT_0083,Ellipsometer,CLS_METROLOGY_TOOL,preferred_label,high,Canonical preferred label from entities.csv
+Equipment,ENT_0001,Equipment,CLS_EQUIPMENT,preferred_label,high,Canonical preferred label from entities.csv
+equipment fault,ENT_0070,ToolFault,CLS_TOOL_FAULT,synonym,high,Common fault wording
+equipment host,ENT_0002,Host,CLS_CONTROL_INFORMATION,synonym,high,Common GEM/automation phrasing
+equipment module,ENT_0010,Module,CLS_SUBSYSTEM,synonym,high,Equipment architecture term
+equipment state,ENT_0005,State,CLS_STATE,synonym,high,Common state phrasing
+equipment subsystem,ENT_0011,Subsystem,CLS_SUBSYSTEM,synonym,high,Equipment architecture term
+Erosion,ENT_0089,Erosion,CLS_SURFACE_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+erosion defect,ENT_0089,Erosion,CLS_SURFACE_DEFECT,specific_variant,medium,Common CMP defect phrase
+etch,ENT_0018,Etching,CLS_ETCHING,lemma,medium,Verb/noun lemma for Etching
+etch,ENT_0018,Etching,CLS_ETCHING,synonym,high,Common variation phrase
+etch process,ENT_0018,Etching,CLS_ETCHING,synonym,high,Common process phrase
+etch process,ENT_0018,Etching,CLS_ETCHING,synonym,high,Common variation phrase
+Etching,ENT_0018,Etching,CLS_ETCHING,preferred_label,high,Canonical preferred label from entities.csv
+etching process,ENT_0018,Etching,CLS_ETCHING,synonym,high,Common variation phrase
+Event,ENT_0004,Event,CLS_EVENT,preferred_label,high,Canonical preferred label from entities.csv
+event report,ENT_0004,Event,CLS_EVENT,synonym,high,Common GEM/EDA wording for Event
+exposure dose,ENT_0067,Dose,CLS_DOSE,specific_variant,medium,Lithography dose phrase
+factory host,ENT_0002,Host,CLS_CONTROL_INFORMATION,synonym,high,Factory automation synonym for Host
+film deposition,ENT_0019,Deposition,CLS_DEPOSITION,synonym,high,Common process phrase
+film layer,ENT_0036,Layer,CLS_LAYER,synonym,high,Common layer phrase
+film thickness,ENT_0057,Thickness,CLS_THICKNESS,specific_variant,medium,Common measurement phrase
+Flow Rate,ENT_0064,FlowRate,CLS_FLOW_RATE,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+flow-rate,ENT_0064,FlowRate,CLS_FLOW_RATE,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+FlowRate,ENT_0064,FlowRate,CLS_FLOW_RATE,preferred_label,high,Canonical preferred label from entities.csv
+Gas,ENT_0033,Gas,CLS_GAS,preferred_label,high,Canonical preferred label from entities.csv
+gas flow,ENT_0064,FlowRate,CLS_FLOW_RATE,specific_variant,medium,Common flow-rate parameter
+heating unit,ENT_0011,Subsystem,CLS_SUBSYSTEM,v1_adjudicated,high,Gold Standard v1.0 adjudication
+Host,ENT_0002,Host,CLS_CONTROL_INFORMATION,preferred_label,high,Canonical preferred label from entities.csv
+host system,ENT_0002,Host,CLS_CONTROL_INFORMATION,synonym,high,Common host-system phrasing
+ic,ENT_0127,IntegratedCircuit,CLS_PRODUCT_STRUCTURE,synonym,high,Common variation phrase
+IC (integrated circuit),ENT_0127,IntegratedCircuit,CLS_PRODUCT_STRUCTURE,abbreviation,high,expanded abbreviation
+ic package,ENT_0039,Package,CLS_PACKAGE,specific_variant,medium,Common package phrase
+ics,ENT_0127,IntegratedCircuit,CLS_PRODUCT_STRUCTURE,synonym,high,Common variation phrase
+implant,ENT_0021,Implantation,CLS_IMPLANTATION,lemma,medium,Common shorthand
+implant dose,ENT_0067,Dose,CLS_DOSE,specific_variant,medium,Implantation dose phrase
+Implantation,ENT_0021,Implantation,CLS_IMPLANTATION,preferred_label,high,Canonical preferred label from entities.csv
+inspecting equipment,ENT_0014,InspectionTool,CLS_INSPECTION_TOOL,synonym,high,Common variation phrase
+inspection equipment,ENT_0014,InspectionTool,CLS_INSPECTION_TOOL,v1_adjudicated,high,Gold Standard v1.0 adjudication/remap
+Inspection Process,ENT_0025,InspectionProcess,CLS_INSPECTION_PROCESS,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+Inspection Tool,ENT_0014,InspectionTool,CLS_INSPECTION_TOOL,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+inspection-process,ENT_0025,InspectionProcess,CLS_INSPECTION_PROCESS,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+inspection-tool,ENT_0014,InspectionTool,CLS_INSPECTION_TOOL,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+InspectionProcess,ENT_0025,InspectionProcess,CLS_INSPECTION_PROCESS,preferred_label,high,Canonical preferred label from entities.csv
+InspectionTool,ENT_0014,InspectionTool,CLS_INSPECTION_TOOL,preferred_label,high,Canonical preferred label from entities.csv
+integrated circuit,ENT_0127,IntegratedCircuit,CLS_PRODUCT_STRUCTURE,spacing_variant,high,Spaced CriticalDimension
+integrated circuit (ic),ENT_0127,IntegratedCircuit,CLS_PRODUCT_STRUCTURE,abbreviation,high,parenthesized abbreviation
+integrated circuit ic,ENT_0127,IntegratedCircuit,CLS_PRODUCT_STRUCTURE,abbreviation,high,abbreviation variant
+integrated circuits,ENT_0127,IntegratedCircuit,CLS_PRODUCT_STRUCTURE,plural,high,Common variation phrase
+integrated circuits ICs,ENT_0127,IntegratedCircuit,CLS_PRODUCT_STRUCTURE,plural,high,Common variation phrase
+integrated circuits ics,ENT_0127,IntegratedCircuit,CLS_PRODUCT_STRUCTURE,plural,high,Common variation phrase
+Interconnect,ENT_0038,Interconnect,CLS_INTERCONNECT,preferred_label,high,Canonical preferred label from entities.csv
+interconnect process quality,ENT_0124,InterconnectQuality,CLS_CHARACTERISTIC,synonym,high,Common variation phrase
+Interconnect structure,ENT_0038,Interconnect,CLS_INTERCONNECT,synonym,high,Common variation phrase
+interconnect structures,ENT_0038,Interconnect,CLS_INTERCONNECT,synonym,high,Common variation phrase
+ion implantation,ENT_0021,Implantation,CLS_IMPLANTATION,synonym,high,Common full process name
+ion implantation,ENT_0021,Implantation,CLS_IMPLANTATION,synonym,high,Common variation phrase
+Keyhole,ENT_0051,Keyhole,CLS_STRUCTURAL_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+keyhole formation,ENT_0051,Keyhole,CLS_STRUCTURAL_DEFECT,synonym,high,Common keyhole phrase
+keyholes,ENT_0051,Keyhole,CLS_STRUCTURAL_DEFECT,plural,high,Plural of Keyhole
+laser,ENT_0001,Equipment,CLS_EQUIPMENT,v1_adjudicated,high,Gold Standard v1.0 adjudication
+laser irradiation unit,ENT_0011,Subsystem,CLS_SUBSYSTEM,v1_adjudicated,high,Gold Standard v1.0 adjudication
+Layer,ENT_0036,Layer,CLS_LAYER,preferred_label,high,Canonical preferred label from entities.csv
+layers,ENT_0036,Layer,CLS_LAYER,plural,high,Plural of Layer
+line pattern,ENT_0037,Pattern,CLS_PATTERN,specific_variant,medium,Common pattern phrase
+line width,ENT_0055,CriticalDimension,CLS_DIMENSION,spacing_variant,high,Common critical dimension measurement
+linewidth,ENT_0055,CriticalDimension,CLS_DIMENSION,synonym,high,Common critical dimension measurement
+liquid supply unit,ENT_0011,Subsystem,CLS_SUBSYSTEM,v1_adjudicated,high,Gold Standard v1.0 adjudication
+litho,ENT_0017,Lithography,CLS_LITHOGRAPHY,abbreviation,high,Common fab shorthand
+lithographic apparatus,ENT_0105,LithographicProjectionApparatus,CLS_PROCESS_TOOL,synonym,high,semantic variant
+lithographic apparatus,ENT_0105,LithographicProjectionApparatus,CLS_PROCESS_TOOL,synonym,medium,normalize generic apparatus term
+Lithography,ENT_0017,Lithography,CLS_LITHOGRAPHY,preferred_label,high,Canonical preferred label from entities.csv
+low k dielectric,ENT_0103,LowKDielectricMaterial,CLS_DIELECTRIC,v1_adjudicated,high,Gold Standard v1.0 adjudication
+low k dielectric material,ENT_0103,LowKDielectricMaterial,CLS_DIELECTRIC,synonym,high,Common variation phrase
+low-k dielectric,ENT_0103,LowKDielectricMaterial,CLS_DIELECTRIC,v1_adjudicated,high,Gold Standard v1.0 adjudication
+low-k dielectric material,ENT_0103,LowKDielectricMaterial,CLS_DIELECTRIC,synonym,high,Common variation phrase
+low-k dielectric materials,ENT_0103,LowKDielectricMaterial,CLS_DIELECTRIC,synonym,high,Common variation phrase
+LowKDielectric,ENT_0103,LowKDielectricMaterial,CLS_DIELECTRIC,v1_adjudicated,high,Gold Standard v1.0 adjudication
+LowKDielectricMaterial,ENT_0103,LowKDielectricMaterial,CLS_DIELECTRIC,v1_adjudicated,high,Gold Standard v1.0 adjudication
+machine learning model,ENT_0153,ProcessModel,CLS_CONTROL_INFORMATION,v1_adjudicated,high,Gold Standard v1.0 adjudication/remap
+machine learning module,ENT_0153,ProcessModel,CLS_CONTROL_INFORMATION,v1_adjudicated,high,Gold Standard v1.0 adjudication/remap
+mask misalignment,ENT_0050,Misalignment,CLS_PATTERN_DEFECT,specific_variant,medium,Common lithography defect wording
+mask pattern,ENT_0037,Pattern,CLS_PATTERN,synonym,high,Common variation phrase
+Material Issue,ENT_0071,MaterialIssue,CLS_MATERIAL_ISSUE,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+material problem,ENT_0071,MaterialIssue,CLS_MATERIAL_ISSUE,synonym,high,Common issue wording
+material-issue,ENT_0071,MaterialIssue,CLS_MATERIAL_ISSUE,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+MaterialIssue,ENT_0071,MaterialIssue,CLS_MATERIAL_ISSUE,preferred_label,high,Canonical preferred label from entities.csv
+Measurement Error,ENT_0046,MeasurementError,CLS_MEASUREMENT_ERROR,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+measurement errors,ENT_0046,MeasurementError,CLS_MEASUREMENT_ERROR,plural_variant,high,Plural spaced variant
+measurement feedback,ENT_0131,ProcessControl,CLS_PROCESS,v1_adjudicated,high,Gold Standard v1.0 adjudication
+Measurement Issue,ENT_0072,MeasurementIssue,CLS_MEASUREMENT_ISSUE,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+Measurement Uncertainty,ENT_0061,MeasurementUncertainty,CLS_MEASUREMENT,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+measurement-error,ENT_0046,MeasurementError,CLS_MEASUREMENT_ERROR,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+measurement-issue,ENT_0072,MeasurementIssue,CLS_MEASUREMENT_ISSUE,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+measurement-uncertainty,ENT_0061,MeasurementUncertainty,CLS_MEASUREMENT,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+MeasurementError,ENT_0046,MeasurementError,CLS_MEASUREMENT_ERROR,preferred_label,high,Canonical preferred label from entities.csv
+MeasurementIssue,ENT_0072,MeasurementIssue,CLS_MEASUREMENT_ISSUE,preferred_label,high,Canonical preferred label from entities.csv
+MeasurementUncertainty,ENT_0061,MeasurementUncertainty,CLS_MEASUREMENT,preferred_label,high,Canonical preferred label from entities.csv
+Message,ENT_0006,Message,CLS_MESSAGE,preferred_label,high,Canonical preferred label from entities.csv
+metal interconnect,ENT_0038,Interconnect,CLS_INTERCONNECT,specific_variant,medium,Common interconnect phrase
+metal oxide metal mom capacitor,ENT_0107,MOMCapacitor,CLS_PRODUCT_STRUCTURE,synonym,high,Common variation phrase
+metal-oxide-metal (MOM) capacitor,ENT_0107,MOMCapacitor,CLS_PRODUCT_STRUCTURE,synonym,high,Common variation phrase
+Metal-oxide-metal (MOM) capacitors,ENT_0107,MOMCapacitor,CLS_PRODUCT_STRUCTURE,synonym,high,Common variation phrase
+metrology processes,ENT_0025,InspectionProcess,CLS_INSPECTION_PROCESS,synonym,medium,semantic variant
+metrology target,ENT_0126,MetrologyTarget,CLS_PATTERN,v1_adjudicated,high,Gold Standard v1.0 adjudication
+metrology target design,ENT_0126,MetrologyTarget,CLS_PATTERN,v1_adjudicated,high,Gold Standard v1.0 adjudication
+Metrology Tool,ENT_0015,MetrologyTool,CLS_METROLOGY_TOOL,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+metrology-tool,ENT_0015,MetrologyTool,CLS_METROLOGY_TOOL,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+MetrologyTool,ENT_0015,MetrologyTool,CLS_METROLOGY_TOOL,preferred_label,high,Canonical preferred label from entities.csv
+mis-calibration,ENT_0093,Miscalibration,CLS_MEASUREMENT_ISSUE,hyphen_variant,high,Hyphenated miscalibration
+Misalignment,ENT_0050,Misalignment,CLS_PATTERN_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+Miscalibration,ENT_0093,Miscalibration,CLS_MEASUREMENT_ISSUE,preferred_label,high,Canonical preferred label from entities.csv
+modular polishing system,ENT_0013,ProcessTool,CLS_PROCESS_TOOL,v1_adjudicated,high,Gold Standard v1.0 adjudication
+Module,ENT_0010,Module,CLS_SUBSYSTEM,preferred_label,high,Canonical preferred label from entities.csv
+MOM capacitor,ENT_0107,MOMCapacitor,CLS_PRODUCT_STRUCTURE,synonym,high,Common variation phrase
+MOM capacitor array,ENT_0107,MOMCapacitor,CLS_PRODUCT_STRUCTURE,v1_adjudicated,high,Gold Standard v1.0 adjudication
+MOM capacitors,ENT_0107,MOMCapacitor,CLS_PRODUCT_STRUCTURE,synonym,high,Common variation phrase
+MOMCapcitor,ENT_0107,MOMCapacitor,CLS_PRODUCT_STRUCTURE,v1_adjudicated,high,Gold Standard v1.0 adjudication
+monitoring interconnect process quality,ENT_0124,InterconnectQuality,CLS_CHARACTERISTIC,synonym,high,Common variation phrase
+Nanometer,ENT_0078,Nanometer,CLS_UNIT,preferred_label,high,Canonical preferred label from entities.csv
+nanometers,ENT_0078,Nanometer,CLS_UNIT,plural,high,Plural of Nanometer
+Nitride,ENT_0028,Nitride,CLS_DIELECTRIC,preferred_label,high,Canonical preferred label from entities.csv
+nm,ENT_0078,Nanometer,CLS_UNIT,unit_symbol,high,Unit symbol for nanometer
+Open Circuit,ENT_0087,OpenCircuit,CLS_ELECTRICAL_DEFECT,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+open-circuit,ENT_0087,OpenCircuit,CLS_ELECTRICAL_DEFECT,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+OpenCircuit,ENT_0087,OpenCircuit,CLS_ELECTRICAL_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+opens,ENT_0087,OpenCircuit,CLS_ELECTRICAL_DEFECT,synonym,high,Common defect shorthand
+optical inspection tool,ENT_0084,OpticalInspector,CLS_INSPECTION_TOOL,synonym,high,Common tool phrase
+Optical Inspector,ENT_0084,OpticalInspector,CLS_INSPECTION_TOOL,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+optical position sensor,ENT_0012,Sensor,CLS_SENSOR,synonym,medium,semantic variant
+optical-inspector,ENT_0084,OpticalInspector,CLS_INSPECTION_TOOL,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+OpticalInspector,ENT_0084,OpticalInspector,CLS_INSPECTION_TOOL,preferred_label,high,Canonical preferred label from entities.csv
+over etch,ENT_0095,Overetch,CLS_PROCESS_VARIATION,spacing_variant,high,Variant spelling
+over-etch,ENT_0095,Overetch,CLS_PROCESS_VARIATION,hyphen_variant,high,Variant spelling
+Overetch,ENT_0095,Overetch,CLS_PROCESS_VARIATION,preferred_label,high,Canonical preferred label from entities.csv
+Overlay,ENT_0056,Overlay,CLS_OVERLAY,preferred_label,high,Canonical preferred label from entities.csv
+Overlay Error,ENT_0090,OverlayError,CLS_PATTERN_DEFECT,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+overlay misalignment,ENT_0050,Misalignment,CLS_PATTERN_DEFECT,synonym,high,Common lithography defect wording
+overlay-error,ENT_0090,OverlayError,CLS_PATTERN_DEFECT,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+OverlayError,ENT_0090,OverlayError,CLS_PATTERN_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+Oxidation,ENT_0020,Oxidation,CLS_THERMAL_PROCESS,preferred_label,high,Canonical preferred label from entities.csv
+Oxide,ENT_0027,Oxide,CLS_MATERIAL,preferred_label,high,Canonical preferred label from entities.csv
+Package,ENT_0039,Package,CLS_PACKAGE,preferred_label,high,Canonical preferred label from entities.csv
+parameter adjustment,ENT_0075,AdjustParameter,CLS_ADJUST_PARAMETER,synonym,high,Common action wording
+Particle Contamination,ENT_0069,ParticleContamination,CLS_CONTAMINATION_CAUSE,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+Particle Defect,ENT_0040,ParticleDefect,CLS_PARTICLE_DEFECT,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+particle defects,ENT_0040,ParticleDefect,CLS_PARTICLE_DEFECT,plural_variant,high,Plural spaced variant
+particle-contamination,ENT_0069,ParticleContamination,CLS_CONTAMINATION_CAUSE,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+particle-defect,ENT_0040,ParticleDefect,CLS_PARTICLE_DEFECT,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+ParticleContamination,ENT_0069,ParticleContamination,CLS_CONTAMINATION_CAUSE,preferred_label,high,Canonical preferred label from entities.csv
+ParticleDefect,ENT_0040,ParticleDefect,CLS_PARTICLE_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+particulate contamination,ENT_0069,ParticleContamination,CLS_CONTAMINATION_CAUSE,synonym,high,Common contamination wording
+particulate defect,ENT_0040,ParticleDefect,CLS_PARTICLE_DEFECT,synonym,high,Common defect phrasing
+Pattern,ENT_0037,Pattern,CLS_PATTERN,preferred_label,high,Canonical preferred label from entities.csv
+Pattern Defect,ENT_0041,PatternDefect,CLS_PATTERN_DEFECT,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+pattern defects,ENT_0041,PatternDefect,CLS_PATTERN_DEFECT,plural_variant,high,Plural spaced variant
+pattern-defect,ENT_0041,PatternDefect,CLS_PATTERN_DEFECT,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+PatternDefect,ENT_0041,PatternDefect,CLS_PATTERN_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+patterning process,ENT_0017,Lithography,CLS_LITHOGRAPHY,synonym,high,Common variation phrase
+patterning process,ENT_0119,PhotolithographyProcess,CLS_LITHOGRAPHY,synonym,medium,normalize generic patterning process term
+photo resist,ENT_0030,Photoresist,CLS_PHOTORESIST,spacing_variant,high,Variant spelling
+photo-resist,ENT_0030,Photoresist,CLS_PHOTORESIST,hyphen_variant,high,Variant spelling
+photolithography,ENT_0017,Lithography,CLS_LITHOGRAPHY,synonym,high,Common synonym for Lithography
+photolithography process,ENT_0119,PhotolithographyProcess,CLS_LITHOGRAPHY,synonym,high,Common variation phrase
+photomask,ENT_0097,Mask,CLS_PATTERN,synonym,high,semantic variant
+photomask,ENT_0097,Mask,CLS_PATTERN,synonym,medium,semantic variant
+Photoresist,ENT_0030,Photoresist,CLS_PHOTORESIST,preferred_label,high,Canonical preferred label from entities.csv
+photoresist thickness,ENT_0057,Thickness,CLS_THICKNESS,synonym,high,Common variation phrase
+planarization,ENT_0023,CMP,CLS_PLANARIZATION,synonym,high,Process family represented by CMP entity
+plasma etch processes,ENT_0134,PlasmaEtching,CLS_ETCHING,synonym,high,common variation phrase
+pm,ENT_0077,PreventiveMaintenance,CLS_PREVENTIVE_MAINTENANCE,abbreviation,high,Common preventive maintenance abbreviation
+polishing fluid,ENT_0032,Slurry,CLS_CHEMICAL,v1_adjudicated,high,Gold Standard v1.0 adjudication
+polishing process,ENT_0023,CMP,CLS_PLANARIZATION,expansion,high,expanded abbreviation
+poly silicon,ENT_0029,Polysilicon,CLS_FILM,spacing_variant,high,Variant spelling
+poly-si,ENT_0029,Polysilicon,CLS_FILM,abbreviation,high,Common polysilicon abbreviation
+Polysilicon,ENT_0029,Polysilicon,CLS_FILM,preferred_label,high,Canonical preferred label from entities.csv
+polysilicon film,ENT_0029,Polysilicon,CLS_FILM,specific_variant,medium,Common material phrase
+Pressure,ENT_0063,Pressure,CLS_PRESSURE,preferred_label,high,Canonical preferred label from entities.csv
+Preventive Maintenance,ENT_0077,PreventiveMaintenance,CLS_PREVENTIVE_MAINTENANCE,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+preventive-maintenance,ENT_0077,PreventiveMaintenance,CLS_PREVENTIVE_MAINTENANCE,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+PreventiveMaintenance,ENT_0077,PreventiveMaintenance,CLS_PREVENTIVE_MAINTENANCE,preferred_label,high,Canonical preferred label from entities.csv
+process chamber,ENT_0016,Chamber,CLS_CHAMBER,synonym,high,Common equipment component term
+process chamber,ENT_0016,Chamber,CLS_CHAMBER,synonym,high,Common variation phrase
+process drift,ENT_0092,Drift,CLS_MEASUREMENT_ISSUE,specific_variant,medium,Common drift phrase
+process gas,ENT_0033,Gas,CLS_GAS,specific_variant,medium,Common gas phrase
+process gases,ENT_0033,Gas,CLS_GAS,plural_variant,high,Plural process gas phrase
+process program,ENT_0008,Recipe,CLS_RECIPE,synonym,high,GEM/SECS equivalent phrasing
+process recipe,ENT_0008,Recipe,CLS_RECIPE,synonym,high,Common semiconductor process term
+process state,ENT_0005,State,CLS_STATE,synonym,high,Common state phrasing
+Process Tool,ENT_0013,ProcessTool,CLS_PROCESS_TOOL,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+process variability,ENT_0068,ProcessVariation,CLS_PROCESS_VARIATION,synonym,high,Common variation phrase
+Process Variation,ENT_0068,ProcessVariation,CLS_PROCESS_VARIATION,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+process window qualification,ENT_0131,ProcessControl,CLS_PROCESS,v1_adjudicated,high,Gold Standard v1.0 adjudication
+process-tool,ENT_0013,ProcessTool,CLS_PROCESS_TOOL,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+process-variation,ENT_0068,ProcessVariation,CLS_PROCESS_VARIATION,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+processing tool,ENT_0013,ProcessTool,CLS_PROCESS_TOOL,synonym,high,Common fab term
+ProcessTool,ENT_0013,ProcessTool,CLS_PROCESS_TOOL,preferred_label,high,Canonical preferred label from entities.csv
+ProcessVariation,ENT_0068,ProcessVariation,CLS_PROCESS_VARIATION,preferred_label,high,Canonical preferred label from entities.csv
+PWQ,ENT_0131,ProcessControl,CLS_PROCESS,v1_adjudicated,high,Gold Standard v1.0 adjudication
+r c delay,ENT_0140,RCDelay,CLS_CHARACTERISTIC,manual,medium,spaced abbreviation variant
+radio frequency power,ENT_0065,RFPower,CLS_RF_POWER,expansion,high,Expansion of RF power
+rc delay,ENT_0140,RCDelay,CLS_CHARACTERISTIC,manual,high,spacing variant
+rc delays,ENT_0140,RCDelay,CLS_CHARACTERISTIC,manual,high,plural variant
+reaction chamber,ENT_0016,Chamber,CLS_CHAMBER,synonym,high,Common equipment component term
+Recalibrate,ENT_0076,Recalibrate,CLS_RECALIBRATE,preferred_label,high,Canonical preferred label from entities.csv
+recalibration,ENT_0076,Recalibrate,CLS_RECALIBRATE,synonym,high,Nominalized form of Recalibrate
+Recipe,ENT_0008,Recipe,CLS_RECIPE,preferred_label,high,Canonical preferred label from entities.csv
+reportable event,ENT_0004,Event,CLS_EVENT,synonym,high,Common GEM/EDA wording for Event
+Residue,ENT_0054,Residue,CLS_CONTAMINATION_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+residues,ENT_0054,Residue,CLS_CONTAMINATION_DEFECT,plural,high,Plural of Residue
+resist,ENT_0030,Photoresist,CLS_PHOTORESIST,synonym,high,Common lithography shorthand
+resistance capacitance delay,ENT_0140,RCDelay,CLS_CHARACTERISTIC,manual,high,expanded term
+resistance-capacitance delay,ENT_0140,RCDelay,CLS_CHARACTERISTIC,manual,high,hyphenated expanded term
+resistive capacitive delay,ENT_0140,RCDelay,CLS_CHARACTERISTIC,manual,medium,semantic variant
+Rework,ENT_0074,Rework,CLS_REWORK,preferred_label,high,Canonical preferred label from entities.csv
+RF Power,ENT_0065,RFPower,CLS_RF_POWER,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+rf-power,ENT_0065,RFPower,CLS_RF_POWER,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+RFPower,ENT_0065,RFPower,CLS_RF_POWER,preferred_label,high,Canonical preferred label from entities.csv
+Roughness,ENT_0058,Roughness,CLS_ROUGHNESS,preferred_label,high,Canonical preferred label from entities.csv
+scanning electron microscope,ENT_0081,SEM,CLS_METROLOGY_TOOL,expansion,high,Expansion of SEM
+scanning electron microscopy,ENT_0081,SEM,CLS_METROLOGY_TOOL,expansion,high,Expansion of SEM
+scatterometer,ENT_0015,MetrologyTool,CLS_METROLOGY_TOOL,v1_adjudicated,high,Gold Standard v1.0 adjudication
+secs message,ENT_0006,Message,CLS_MESSAGE,synonym,high,SECS/GEM communication term
+secs-ii message,ENT_0006,Message,CLS_MESSAGE,synonym,high,SECS-II communication term
+SEI,ENT_0123,TargetFeature,CLS_PRODUCT_STRUCTURE,v1_adjudicated,high,Gold Standard v1.0 adjudication
+SEM,ENT_0081,SEM,CLS_METROLOGY_TOOL,preferred_label,high,Canonical preferred label from entities.csv
+semiconductor device,ENT_0127,IntegratedCircuit,CLS_PRODUCT_STRUCTURE,synonym,medium,semantic variant
+semiconductor inspection,ENT_0025,InspectionProcess,CLS_INSPECTION_PROCESS,synonym,medium,semantic variant
+semiconductor substrate,ENT_0130,Substrate,CLS_SUBSTRATE,synonym,high,Common variation phrase
+semiconductor wafer,ENT_0034,Wafer,CLS_WAFER,synonym,high,Common variation phrase
+semiconductor wafer,ENT_0034,Wafer,CLS_WAFER,synonym,high,semantic variant
+Sensor,ENT_0012,Sensor,CLS_SENSOR,preferred_label,high,Canonical preferred label from entities.csv
+Session,ENT_0007,Session,CLS_SESSION,preferred_label,high,Canonical preferred label from entities.csv
+Silicon,ENT_0026,Silicon,CLS_SUBSTRATE,preferred_label,high,Canonical preferred label from entities.csv
+silicon dioxide,ENT_0027,Oxide,CLS_MATERIAL,synonym,high,Common oxide material
+silicon nitride,ENT_0028,Nitride,CLS_DIELECTRIC,specific_variant,medium,Common nitride material
+silicon substrate,ENT_0026,Silicon,CLS_SUBSTRATE,specific_variant,medium,Common silicon material phrasing
+silicon substrate,ENT_0130,Substrate,CLS_SUBSTRATE,synonym,high,Common variation phrase
+silicon wafer,ENT_0034,Wafer,CLS_WAFER,specific_variant,medium,Common wafer material phrase maps to Wafer when used as object
+silicon wafer,ENT_0034,Wafer,CLS_WAFER,synonym,high,Common variation phrase
+silicon wafer,ENT_0034,Wafer,CLS_WAFER,synonym,high,semantic variant
+sio2,ENT_0027,Oxide,CLS_MATERIAL,formula,high,Chemical formula for silicon dioxide
+Slurry,ENT_0032,Slurry,CLS_CHEMICAL,preferred_label,high,Canonical preferred label from entities.csv
+State,ENT_0005,State,CLS_STATE,preferred_label,high,Canonical preferred label from entities.csv
+Status Variable,ENT_0009,StatusVariable,CLS_STATUS_VARIABLE,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+status-variable,ENT_0009,StatusVariable,CLS_STATUS_VARIABLE,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+StatusVariable,ENT_0009,StatusVariable,CLS_STATUS_VARIABLE,preferred_label,high,Canonical preferred label from entities.csv
+Stiction,ENT_0047,Stiction,CLS_STRUCTURAL_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+Stringer,ENT_0048,Stringer,CLS_PATTERN_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+stringers,ENT_0048,Stringer,CLS_PATTERN_DEFECT,plural,high,Plural of Stringer
+Structural Defect,ENT_0043,StructuralDefect,CLS_STRUCTURAL_DEFECT,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+structural defects,ENT_0043,StructuralDefect,CLS_STRUCTURAL_DEFECT,plural_variant,high,Plural spaced variant
+structural element of interest,ENT_0123,TargetFeature,CLS_PRODUCT_STRUCTURE,v1_adjudicated,high,Gold Standard v1.0 adjudication
+structural-defect,ENT_0043,StructuralDefect,CLS_STRUCTURAL_DEFECT,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+StructuralDefect,ENT_0043,StructuralDefect,CLS_STRUCTURAL_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+substrate,ENT_0034,Wafer,CLS_WAFER,synonym,high,semantic variant
+substrate handler,ENT_0001,Equipment,CLS_EQUIPMENT,synonym,medium,semantic variant
+Subsystem,ENT_0011,Subsystem,CLS_SUBSYSTEM,preferred_label,high,Canonical preferred label from entities.csv
+Surface Defect,ENT_0042,SurfaceDefect,CLS_SURFACE_DEFECT,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+surface defects,ENT_0042,SurfaceDefect,CLS_SURFACE_DEFECT,plural_variant,high,Plural spaced variant
+surface roughness,ENT_0058,Roughness,CLS_ROUGHNESS,specific_variant,medium,Common measurement phrase
+surface-defect,ENT_0042,SurfaceDefect,CLS_SURFACE_DEFECT,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+SurfaceDefect,ENT_0042,SurfaceDefect,CLS_SURFACE_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+svid,ENT_0009,StatusVariable,CLS_STATUS_VARIABLE,acronym,high,SECS/GEM status variable identifier
+swath,ENT_0037,Pattern,CLS_PATTERN,v1_adjudicated,high,Gold Standard v1.0 adjudication
+Temperature,ENT_0062,Temperature,CLS_TEMPERATURE,preferred_label,high,Canonical preferred label from entities.csv
+thermal oxidation,ENT_0020,Oxidation,CLS_THERMAL_PROCESS,specific_variant,medium,Common oxidation subtype
+Thickness,ENT_0057,Thickness,CLS_THICKNESS,preferred_label,high,Canonical preferred label from entities.csv
+Time,ENT_0066,Time,CLS_TIME,preferred_label,high,Canonical preferred label from entities.csv
+tool,ENT_0001,Equipment,CLS_EQUIPMENT,synonym,medium,semantic variant
+tool drift,ENT_0092,Drift,CLS_MEASUREMENT_ISSUE,specific_variant,medium,Common drift phrase
+tool failure,ENT_0070,ToolFault,CLS_TOOL_FAULT,synonym,high,Common fault wording
+Tool Fault,ENT_0070,ToolFault,CLS_TOOL_FAULT,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+tool-fault,ENT_0070,ToolFault,CLS_TOOL_FAULT,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+ToolFault,ENT_0070,ToolFault,CLS_TOOL_FAULT,preferred_label,high,Canonical preferred label from entities.csv
+Torr,ENT_0079,Torr,CLS_UNIT,preferred_label,high,Canonical preferred label from entities.csv
+under etch,ENT_0096,Underetch,CLS_PROCESS_VARIATION,spacing_variant,high,Variant spelling
+under-etch,ENT_0096,Underetch,CLS_PROCESS_VARIATION,hyphen_variant,high,Variant spelling
+Undercut,ENT_0049,Undercut,CLS_PATTERN_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+undercutting,ENT_0049,Undercut,CLS_PATTERN_DEFECT,synonym,high,Common etch defect wording
+Underetch,ENT_0096,Underetch,CLS_PROCESS_VARIATION,preferred_label,high,Canonical preferred label from entities.csv
+Uniformity,ENT_0059,Uniformity,CLS_UNIFORMITY,preferred_label,high,Canonical preferred label from entities.csv
+Void,ENT_0085,Void,CLS_STRUCTURAL_DEFECT,preferred_label,high,Canonical preferred label from entities.csv
+voids,ENT_0085,Void,CLS_STRUCTURAL_DEFECT,plural,high,Plural of Void
+Wafer,ENT_0034,Wafer,CLS_WAFER,preferred_label,high,Canonical preferred label from entities.csv
+Wafer Bonding,ENT_0024,WaferBonding,CLS_BONDING,spacing_variant,high,Human-readable spacing variant of CamelCase preferred label
+wafer cleaning,ENT_0022,Cleaning,CLS_CLEANING,synonym,high,Common process phrase
+wafer uniformity,ENT_0059,Uniformity,CLS_UNIFORMITY,specific_variant,medium,Common measurement phrase
+wafer-bonding,ENT_0024,WaferBonding,CLS_BONDING,hyphen_variant,medium,Hyphenated variant of spaced canonical label
+WaferBonding,ENT_0024,WaferBonding,CLS_BONDING,preferred_label,high,Canonical preferred label from entities.csv
+wafers,ENT_0034,Wafer,CLS_WAFER,plural,high,Plural of Wafer
+wet etch,ENT_0018,Etching,CLS_ETCHING,specific_variant,medium,Common etching subtype
+workpiece,ENT_0130,Substrate,CLS_SUBSTRATE,v1_adjudicated,high,Gold Standard v1.0 adjudication
+X-direction offsets,ENT_0056,Overlay,CLS_OVERLAY,v1_adjudicated,high,Gold Standard v1.0 adjudication
+Y-direction offsets,ENT_0056,Overlay,CLS_OVERLAY,v1_adjudicated,high,Gold Standard v1.0 adjudication
+Yield,ENT_0060,Yield,CLS_YIELD_METRIC,preferred_label,high,Canonical preferred label from entities.csv
+yield metric,ENT_0060,Yield,CLS_YIELD_METRIC,synonym,high,Common category wording
+°c,ENT_0080,Celsius,CLS_UNIT,unit_symbol,high,Celsius symbol
+flatness,ENT_0159,Flatness,CLS_CHARACTERISTIC,case_variant,high,Final saturation-audit amendment.
+wafer flatness,ENT_0159,Flatness,CLS_CHARACTERISTIC,synonym,high,Final saturation-audit amendment.
+ESD,ENT_0160,ElectrostaticDischarge,CLS_CAUSE,abbreviation,high,Final saturation-audit amendment.
+electrostatic discharge,ENT_0160,ElectrostaticDischarge,CLS_CAUSE,spacing_variant,high,Final saturation-audit amendment.

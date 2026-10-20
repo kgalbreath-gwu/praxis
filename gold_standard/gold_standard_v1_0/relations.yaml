@@ -1,0 +1,115 @@
+version: 2
+relations:
+- relation_id: REL_IS_A
+  name: is_a
+  domain_class: ANY
+  range_class: ANY
+  description: Taxonomic subtype relationship.
+- relation_id: REL_PART_OF
+  name: part_of
+  domain_class: ANY
+  range_class: ANY
+  description: Structural containment or composition.
+- relation_id: REL_OCCURS_DURING
+  name: occurs_during
+  domain_class: CLS_DEFECT
+  range_class: CLS_PROCESS
+  description: A defect occurs during a manufacturing process or process step.
+- relation_id: REL_USES
+  name: uses
+  domain_class: ANY
+  range_class: ANY
+  description: Entity uses another entity as input, tool, material, or configuration.
+- relation_id: REL_PRODUCES
+  name: produces
+  domain_class: CLS_PROCESS
+  range_class: ANY
+  description: Process creates a material, structure, or output.
+- relation_id: REL_REMOVES
+  name: removes
+  domain_class: CLS_PROCESS
+  range_class: ANY
+  description: Process removes material, contamination, or structure.
+- relation_id: REL_CAUSED_BY
+  name: caused_by
+  domain_class: ANY
+  range_class: ANY
+  description: Defect, cause, issue, or condition is caused by a factor.
+- relation_id: REL_CONTRIBUTES_TO
+  name: contributes_to
+  domain_class: ANY
+  range_class: ANY
+  description: Contributing but non-deterministic influence.
+- relation_id: REL_AFFECTS
+  name: affects
+  domain_class: ANY
+  range_class: ANY
+  description: Generic influence relationship.
+- relation_id: REL_RESULTS_IN
+  name: results_in
+  domain_class: ANY
+  range_class: ANY
+  description: Leads to a resulting state or outcome.
+- relation_id: REL_MITIGATED_BY
+  name: mitigated_by
+  domain_class: ANY
+  range_class: CLS_CORRECTIVE_ACTION
+  description: Defect, cause, or issue is reduced, prevented, or corrected by an action.
+- relation_id: REL_MEASURED_BY
+  name: measured_by
+  domain_class: CLS_CHARACTERISTIC
+  range_class: CLS_EQUIPMENT
+  description: Characteristic is quantified or evaluated by measurement or metrology
+    equipment.
+- relation_id: REL_HAS_MEASUREMENT
+  name: has_measurement
+  domain_class: ANY
+  range_class: CLS_MEASUREMENT
+  description: Entity has an associated measurable characteristic.
+- relation_id: REL_HAS_PARAMETER
+  name: has_parameter
+  domain_class: ANY
+  range_class: CLS_PARAMETER
+  description: Entity has a controllable or descriptive parameter.
+- relation_id: REL_HAS_UNIT
+  name: has_unit
+  domain_class: ANY
+  range_class: ANY
+  description: Measurement or parameter uses a unit.
+- relation_id: REL_CONTROLS
+  name: controls
+  domain_class: ANY
+  range_class: ANY
+  description: Entity, recipe, control information, equipment, or process governs
+    or adjusts equipment or process behavior.
+- relation_id: REL_REPORTS
+  name: reports
+  domain_class: CLS_EQUIPMENT
+  range_class: CLS_CONTROL_INFORMATION
+  description: Equipment reports alarms, events, states, or variables.
+- relation_id: REL_MONITORS
+  name: monitors
+  domain_class: ANY
+  range_class: ANY
+  description: Observes condition, status, or value.
+- relation_id: REL_TRIGGERS
+  name: triggers
+  domain_class: ANY
+  range_class: ANY
+  description: Causes activation of an event, defect, or action.
+- relation_id: REL_LOCATED_IN
+  name: located_in
+  domain_class: ANY
+  range_class: ANY
+  description: Physical or logical location relationship.
+- relation_id: REL_HAS_CHARACTERISTIC
+  name: has_characteristic
+  domain_class: ANY
+  range_class: CLS_CHARACTERISTIC
+  description: Entity has an associated quantifiable characteristic.
+- relation_id: REL_MEASURED_USING
+  name: measured_using
+  domain_class: CLS_CHARACTERISTIC
+  range_class: CLS_PROCESS
+  description: Characteristic is quantified or evaluated using a measurement, metrology,
+    or inspection method or process.

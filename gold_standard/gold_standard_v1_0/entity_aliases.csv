@@ -1,0 +1,14 @@
+alias_id,entity_id,alias_text,alias_type
+ALIAS_0001,ENT_0081,Scanning Electron Microscope,synonym
+ALIAS_0002,ENT_0082,CD-SEM,alternate_spelling
+ALIAS_0003,ENT_0055,CD,abbreviation
+ALIAS_0004,ENT_0083,Spectroscopic Ellipsometer,synonym
+ALIAS_0005,ENT_0023,Chemical Mechanical Polishing,synonym
+ALIAS_0006,ENT_0103,LowKDielectric,legacy_name
+ALIAS_0007,ENT_0103,Low-k dielectric material,synonym
+ALIAS_0008,ENT_0107,MOMCapcitor,legacy_misspelling
+ALIAS_0009,ENT_0126,MetrologyTargetDesign,legacy_name
+ALIAS_0010,ENT_0142,AlignmentMarks,plural
+ALIAS_0011,ENT_0159,Wafer Flatness,synonym
+ALIAS_0012,ENT_0160,ESD,abbreviation
+ALIAS_0013,ENT_0160,Electrostatic Discharge,spacing_variant

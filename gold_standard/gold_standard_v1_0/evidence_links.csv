@@ -1,0 +1,265 @@
+evidence_id,artifact_type,artifact_id,source_id,location_ref,evidence_note
+EVID_0001,entity,ENT_0001,SRC_0001,Executive Summary / Section 5,Equipment is central to GEM host-equipment interaction and factory automation
+EVID_0002,entity,ENT_0002,SRC_0001,Executive Summary / Section 3,Host is the factory-side software perspective used throughout the GEM manual
+EVID_0003,entity,ENT_0003,SRC_0001,Section 8.4.3,Alarm management is listed as an additional GEM capability
+EVID_0004,entity,ENT_0004,SRC_0001,Section 8.3.5,Event reporting is described as a GEM capability
+EVID_0005,entity,ENT_0005,SRC_0001,Section 8.2.1 / 8.2.2,State model and equipment processing model are core GEM concepts
+EVID_0006,entity,ENT_0006,SRC_0002,SECS-II Message Protocol / Streams and Functions,Messages are modeled as structured SECS-II communications
+EVID_0007,entity,ENT_0007,SRC_0004,Section 3.3,Session establishment is part of EDA client authentication and authorization
+EVID_0008,entity,ENT_0008,SRC_0003,Technology Overview / Section 5.6,Process recipe management is a named GEM capability
+EVID_0009,entity,ENT_0009,SRC_0004,Terminology and Acronyms / E125,E134
+EVID_0010,entity,ENT_0010,SRC_0004,Section 3.1 E120,Module is defined in the common equipment model
+EVID_0011,entity,ENT_0011,SRC_0004,Section 3.1 E120,Subsystem is defined in the common equipment model
+EVID_0012,entity,ENT_0012,SRC_0004,Section 3.1 E120,IODevice and related sensing elements appear in the equipment model hierarchy
+EVID_0013,entity,ENT_0016,SRC_0004,Section 3.1 E120,Chambers are represented indirectly through equipment/module structure and processing context
+EVID_0014,entity,ENT_0017,SRC_0008,Optical Lithography / Methods of optical lithography,Lithography is explicitly covered as a core process
+EVID_0015,entity,ENT_0018,SRC_0009,Etching / Dry Etching / DRIE,Etching is a core microfabrication process in Part III
+EVID_0016,entity,ENT_0019,SRC_0008,Creating thin films / Taxonomy of deposition techniques,Deposition is a core process category
+EVID_0017,entity,ENT_0020,SRC_0008,Oxidation I / Oxidation II,Oxidation is explicitly defined as a thermal process
+EVID_0018,entity,ENT_0021,SRC_0008,Doping / Ion implantation,Implantation is explicitly described as a doping process
+EVID_0019,entity,ENT_0022,SRC_0008,Cleaning! / More cleaning!,Cleaning is explicitly included as a necessary process step
+EVID_0020,entity,ENT_0023,SRC_0009,Chemical Mechanical Polishing (CMP),CMP is explicitly named and described
+EVID_0021,entity,ENT_0024,SRC_0009,Fundamentals of Wafer Level Bonding / Direct Wafer Bonding,Wafer bonding is explicitly described as a process category
+EVID_0022,entity,ENT_0026,SRC_0008,Silicon Wafers,Silicon wafers are introduced as a core substrate concept
+EVID_0023,entity,ENT_0027,SRC_0008,Oxidation I / Some reasons to use CVD,Oxide appears as a central dielectric and film concept
+EVID_0024,entity,ENT_0028,SRC_0008,Some wet etches / CVD common films,Nitride is a recurring dielectric and masking material
+EVID_0025,entity,ENT_0029,SRC_0008,LPCVD Polysilicon,Polysilicon is explicitly discussed as a deposited film
+EVID_0026,entity,ENT_0030,SRC_0008,Optical Lithography / Positive thin resist,Photoresist is explicitly described as a lithographic material
+EVID_0027,entity,ENT_0032,SRC_0009,Chemical Mechanical Polishing (CMP),CMP uses abrasive slurry in alkaline solution
+EVID_0028,entity,ENT_0034,SRC_0008,Silicon Wafers / Wafer orientation,Wafer is a core product structure throughout the lecture
+EVID_0029,entity,ENT_0036,SRC_0008,Creating thin films / Oxidation / CVD,Layer and film concepts are explicit throughout the lecture
+EVID_0030,entity,ENT_0037,SRC_0008,Optical Lithography / Design Rules,Pattern and transferred features are central concepts
+EVID_0031,entity,ENT_0047,SRC_0009,Limitations of Surface MM,Stiction is explicitly defined as permanent adhesion
+EVID_0032,entity,ENT_0048,SRC_0009,Stringers / A Bad Stringer Location,Stringers are explicitly described as residual material after directional etch
+EVID_0033,entity,ENT_0049,SRC_0009,Isotropic etching / Selectivity / Undercut discussion,Undercut is implied and discussed in etch profile behavior
+EVID_0034,entity,ENT_0050,SRC_0008,Design Rules / Barely acceptable misalignment,Misalignment is explicitly discussed in lithographic design rules
+EVID_0035,entity,ENT_0051,SRC_0008,Conformality and keyholes,Keyholes are explicitly described as fill/deposition issues
+EVID_0036,entity,ENT_0052,SRC_0008,Thick Film Formation,Cracking is shown as a failure mode of thick oxide films
+EVID_0037,entity,ENT_0053,SRC_0009,Wafer bonding and yield / Direct bonding discussion,Delamination/adhesion issues are part of bonding and film integrity context
+EVID_0038,entity,ENT_0054,SRC_0008,Cleaning! / More cleaning!,Residues are part of the rationale for cleaning steps
+EVID_0039,entity,ENT_0055,SRC_0010,Introduction / Measurement process,Feature width and linewidth are used as dimensional metrology examples
+EVID_0040,entity,ENT_0056,SRC_0008,Design Rules / alignment discussion,Overlay/alignment relationship is implicit in lithography quality control
+EVID_0041,entity,ENT_0057,SRC_0008,Oxidation / CVD / thick films,Thickness is a central measured property of layers and films
+EVID_0042,entity,ENT_0058,SRC_0010,Measurement process / microscope image modeling,Roughness and related image-derived properties fit metrology context
+EVID_0043,entity,ENT_0059,SRC_0006,Process control framing,Uniformity is a standard process control and manufacturing metric in semiconductor manufacturing
+EVID_0044,entity,ENT_0060,SRC_0006,Process control framing,Yield is part of manufacturing and process control outcomes
+EVID_0045,entity,ENT_0061,SRC_0010,Introduction / Measurement uncertainty section,Measurement uncertainty is explicitly defined and analyzed
+EVID_0046,entity,ENT_0062,SRC_0008,Oxidation / CVD / deposition conditions,Temperature is a named process parameter throughout
+EVID_0047,entity,ENT_0063,SRC_0008,CVD / etching conditions,Pressure is a named process parameter throughout
+EVID_0048,entity,ENT_0064,SRC_0008,CVD results depend on pressures gas flows temperature,Flow rate is explicitly listed as affecting CVD results
+EVID_0049,entity,ENT_0065,SRC_0008,Specialized plasma process conditions,RF power is a standard plasma process parameter in this fabrication context
+EVID_0050,entity,ENT_0066,SRC_0008,Process equations and flow design,Time is a standard process parameter throughout
+EVID_0051,entity,ENT_0067,SRC_0008,Doping / Ion implantation,Dose is explicitly discussed in implantation context
+EVID_0052,entity,ENT_0068,SRC_0010,Manufacturing process control / uncertainty and decision making,Process variation is implied through control adjustment and measurement feedback
+EVID_0053,entity,ENT_0069,SRC_0009,Wafer bonding and yield / cleanliness discussion,Particle contamination is explicitly treated as harmful to bonding yield
+EVID_0054,entity,ENT_0070,SRC_0001,Equipment diagnostics / implementing GEM,Tool/equipment faults are part of diagnostics and operational scenarios
+EVID_0055,entity,ENT_0071,SRC_0008,Materials compatibility / film stress / process integration,Material-related issues are repeatedly discussed as causes of failure
+EVID_0056,entity,ENT_0072,SRC_0010,Measurement process / image modeling / uncertainty,Measurement issues arise from uncertainty and model mismatch
+EVID_0057,entity,ENT_0073,SRC_0008,Cleaning! / More cleaning!,Cleaning action is an explicit intervention
+EVID_0058,entity,ENT_0075,SRC_0010,Manufacturing process control,Parameter adjustment is explicitly part of the control loop
+EVID_0059,entity,ENT_0076,SRC_0010,Measurement process and uncertainty control,Recalibration is grounded in metrology quality management context
+EVID_0060,entity,ENT_0077,SRC_0001,Equipment diagnostics / operating-time management / integration,Preventive maintenance is grounded in equipment management scenarios
+EVID_0061,triple,TRI_0001,SRC_0001,Executive Summary / Section 5,Host-equipment interaction is a core GEM control relationship
+EVID_0062,triple,TRI_0002,SRC_0001,Section 8.3.5,GEM event reporting establishes equipment reports event
+EVID_0063,triple,TRI_0003,SRC_0001,Section 8.4.3,GEM alarm management establishes equipment reports alarm
+EVID_0064,triple,TRI_0005,SRC_0003,Section 5.6,Recipe management governs tool behavior
+EVID_0065,triple,TRI_0006,SRC_0004,Section 3.1 E120,Module is structurally part of equipment
+EVID_0066,triple,TRI_0007,SRC_0004,Section 3.1 E120,Subsystem is structurally part of equipment
+EVID_0067,triple,TRI_0010,SRC_0008,Optical Lithography,Lithography uses photoresist
+EVID_0068,triple,TRI_0015,SRC_0009,Dry (Plasma) Etching / shape and conditions,Etching has pressure as a key process parameter
+EVID_0069,triple,TRI_0018,SRC_0008,Creating thin films / deposition taxonomy,Deposition produces films or layers
+EVID_0070,triple,TRI_0021,SRC_0008,Oxidation I,Oxidation produces oxide
+EVID_0071,triple,TRI_0025,SRC_0008,Cleaning!,Cleaning removes residue and contaminants
+EVID_0072,triple,TRI_0027,SRC_0009,Chemical Mechanical Polishing (CMP),CMP uses slurry
+EVID_0073,triple,TRI_0031,SRC_0009,Fundamentals of Wafer Level Bonding,Wafer bonding uses wafers
+EVID_0074,triple,TRI_0035,SRC_0009,Stringers,Stringer occurs during etching
+EVID_0075,triple,TRI_0039,SRC_0008,Design Rules,Misalignment occurs during lithography
+EVID_0076,triple,TRI_0046,SRC_0010,Measurement process,Critical dimension is measured by metrology tools
+EVID_0077,triple,TRI_0048,SRC_0010,Measurement process / placement and tolerance context,Overlay is measured by metrology tools
+EVID_0078,triple,TRI_0049,SRC_0010,Measurement process,Thickness-type properties are measured by metrology tools
+EVID_0079,triple,TRI_0052,SRC_0010,Introduction / cost-benefit model / decision quality,Measurement uncertainty affects manufacturing decision quality
+EVID_0080,triple,TRI_0053,SRC_0010,Measurement uncertainty section,Measurement uncertainty contributes to measurement error
+EVID_0081,triple,TRI_0055,SRC_0008,CVD and etching process conditions,Pressure affects etching
+EVID_0082,triple,TRI_0058,SRC_0008,Implantation / ion implantation,Dose affects implantation behavior
+EVID_0083,triple,TRI_0061,SRC_0009,Wafer bonding and yield / cleanliness,Particle contamination contributes to contamination defects
+EVID_0084,triple,TRI_0064,SRC_0010,Measurement uncertainty and process discussion,Measurement issues contribute to measurement error
+EVID_0085,triple,TRI_0068,SRC_0010,Measurement process control context,Recalibration mitigates measurement issues
+EVID_0086,triple,TRI_0070,SRC_0008,Silicon wafers / film growth and layers,Wafer has measurable thickness
+EVID_0087,triple,TRI_0072,SRC_0008,Thin films / oxidation / CVD,Layer has measurable thickness
+EVID_0088,triple,TRI_0073,SRC_0010,Feature width measurement examples,Pattern has critical dimension characteristic
+EVID_0089,entity,ENT_0013,SRC_0005,AUTO_PLACEHOLDER,Placeholder evidence link for ProcessTool; replace with exact section/page before final benchmark freeze.
+EVID_0090,entity,ENT_0014,SRC_0005,AUTO_PLACEHOLDER,Placeholder evidence link for InspectionTool; replace with exact section/page before final benchmark freeze.
+EVID_0091,entity,ENT_0015,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for MetrologyTool; replace with exact section/page before final benchmark freeze.
+EVID_0092,entity,ENT_0025,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for InspectionProcess; replace with exact section/page before final benchmark freeze.
+EVID_0093,entity,ENT_0031,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for Copper; replace with exact section/page before final benchmark freeze.
+EVID_0094,entity,ENT_0033,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for Gas; replace with exact section/page before final benchmark freeze.
+EVID_0095,entity,ENT_0035,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for Die; replace with exact section/page before final benchmark freeze.
+EVID_0096,entity,ENT_0038,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for Interconnect; replace with exact section/page before final benchmark freeze.
+EVID_0097,entity,ENT_0039,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for Package; replace with exact section/page before final benchmark freeze.
+EVID_0098,entity,ENT_0040,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for ParticleDefect; replace with exact section/page before final benchmark freeze.
+EVID_0099,entity,ENT_0041,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for PatternDefect; replace with exact section/page before final benchmark freeze.
+EVID_0100,entity,ENT_0042,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for SurfaceDefect; replace with exact section/page before final benchmark freeze.
+EVID_0101,entity,ENT_0043,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for StructuralDefect; replace with exact section/page before final benchmark freeze.
+EVID_0102,entity,ENT_0044,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for ElectricalDefect; replace with exact section/page before final benchmark freeze.
+EVID_0103,entity,ENT_0045,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for ContaminationDefect; replace with exact section/page before final benchmark freeze.
+EVID_0104,entity,ENT_0046,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for MeasurementError; replace with exact section/page before final benchmark freeze.
+EVID_0105,entity,ENT_0074,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for Rework; replace with exact section/page before final benchmark freeze.
+EVID_0106,entity,ENT_0078,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for Nanometer; replace with exact section/page before final benchmark freeze.
+EVID_0107,entity,ENT_0079,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for Torr; replace with exact section/page before final benchmark freeze.
+EVID_0108,entity,ENT_0080,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for Celsius; replace with exact section/page before final benchmark freeze.
+EVID_0109,entity,ENT_0081,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for SEM; replace with exact section/page before final benchmark freeze.
+EVID_0110,entity,ENT_0082,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for CDSEM; replace with exact section/page before final benchmark freeze.
+EVID_0111,entity,ENT_0083,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for Ellipsometer; replace with exact section/page before final benchmark freeze.
+EVID_0112,entity,ENT_0084,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for OpticalInspector; replace with exact section/page before final benchmark freeze.
+EVID_0113,entity,ENT_0085,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for Void; replace with exact section/page before final benchmark freeze.
+EVID_0114,entity,ENT_0086,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for Bridge; replace with exact section/page before final benchmark freeze.
+EVID_0115,entity,ENT_0087,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for OpenCircuit; replace with exact section/page before final benchmark freeze.
+EVID_0116,entity,ENT_0088,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for Dishing; replace with exact section/page before final benchmark freeze.
+EVID_0117,entity,ENT_0089,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for Erosion; replace with exact section/page before final benchmark freeze.
+EVID_0118,entity,ENT_0090,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for OverlayError; replace with exact section/page before final benchmark freeze.
+EVID_0119,entity,ENT_0091,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for CDVariation; replace with exact section/page before final benchmark freeze.
+EVID_0120,entity,ENT_0092,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for Drift; replace with exact section/page before final benchmark freeze.
+EVID_0121,entity,ENT_0093,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for Miscalibration; replace with exact section/page before final benchmark freeze.
+EVID_0122,entity,ENT_0094,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for AdhesionFailure; replace with exact section/page before final benchmark freeze.
+EVID_0123,entity,ENT_0095,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for Overetch; replace with exact section/page before final benchmark freeze.
+EVID_0124,entity,ENT_0096,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for Underetch; replace with exact section/page before final benchmark freeze.
+EVID_0125,triple,TRI_0004,SRC_0001,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0001 REL_REPORTS ENT_0009; replace with exact section/page before final benchmark freeze.
+EVID_0126,triple,TRI_0008,SRC_0004,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0012 REL_PART_OF ENT_0011; replace with exact section/page before final benchmark freeze.
+EVID_0127,triple,TRI_0009,SRC_0004,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0016 REL_PART_OF ENT_0013; replace with exact section/page before final benchmark freeze.
+EVID_0128,triple,TRI_0011,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0017 REL_USES ENT_0034; replace with exact section/page before final benchmark freeze.
+EVID_0129,triple,TRI_0012,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0017 REL_HAS_PARAMETER ENT_0067; replace with exact section/page before final benchmark freeze.
+EVID_0130,triple,TRI_0013,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0017 REL_HAS_characteristic ENT_0056; replace with exact section/page before final benchmark freeze.
+EVID_0131,triple,TRI_0014,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0018 REL_REMOVES ENT_0036; replace with exact section/page before final benchmark freeze.
+EVID_0132,triple,TRI_0016,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0018 REL_HAS_PARAMETER ENT_0065; replace with exact section/page before final benchmark freeze.
+EVID_0133,triple,TRI_0017,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0018 REL_USES ENT_0033; replace with exact section/page before final benchmark freeze.
+EVID_0134,triple,TRI_0019,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0019 REL_HAS_PARAMETER ENT_0062; replace with exact section/page before final benchmark freeze.
+EVID_0135,triple,TRI_0020,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0019 REL_USES ENT_0033; replace with exact section/page before final benchmark freeze.
+EVID_0136,triple,TRI_0022,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0020 REL_HAS_PARAMETER ENT_0062; replace with exact section/page before final benchmark freeze.
+EVID_0137,triple,TRI_0023,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0021 REL_HAS_PARAMETER ENT_0067; replace with exact section/page before final benchmark freeze.
+EVID_0138,triple,TRI_0024,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0021 REL_AFFECTS ENT_0026; replace with exact section/page before final benchmark freeze.
+EVID_0139,triple,TRI_0026,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0022 REL_REMOVES ENT_0069; replace with exact section/page before final benchmark freeze.
+EVID_0140,triple,TRI_0028,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0023 REL_HAS_PARAMETER ENT_0062; replace with exact section/page before final benchmark freeze.
+EVID_0141,triple,TRI_0029,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0023 REL_AFFECTS ENT_0057; replace with exact section/page before final benchmark freeze.
+EVID_0142,triple,TRI_0032,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0047 REL_OCCURS_DURING ENT_0024; replace with exact section/page before final benchmark freeze.
+EVID_0143,triple,TRI_0033,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0047 REL_CAUSED_BY ENT_0071; replace with exact section/page before final benchmark freeze.
+EVID_0144,triple,TRI_0034,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0047 REL_MITIGATED_BY ENT_0073; replace with exact section/page before final benchmark freeze.
+EVID_0145,triple,TRI_0036,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0048 REL_RESULTS_IN ENT_0041; replace with exact section/page before final benchmark freeze.
+EVID_0146,triple,TRI_0037,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0049 REL_OCCURS_DURING ENT_0018; replace with exact section/page before final benchmark freeze.
+EVID_0147,triple,TRI_0038,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0049 REL_CAUSED_BY ENT_0068; replace with exact section/page before final benchmark freeze.
+EVID_0148,triple,TRI_0040,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0050 REL_AFFECTS ENT_0056; replace with exact section/page before final benchmark freeze.
+EVID_0149,triple,TRI_0041,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0051 REL_OCCURS_DURING ENT_0019; replace with exact section/page before final benchmark freeze.
+EVID_0150,triple,TRI_0042,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0051 REL_CAUSED_BY ENT_0071; replace with exact section/page before final benchmark freeze.
+EVID_0151,triple,TRI_0043,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0052 REL_CAUSED_BY ENT_0071; replace with exact section/page before final benchmark freeze.
+EVID_0152,triple,TRI_0044,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0053 REL_CAUSED_BY ENT_0071; replace with exact section/page before final benchmark freeze.
+EVID_0153,triple,TRI_0045,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0054 REL_OCCURS_DURING ENT_0022; replace with exact section/page before final benchmark freeze.
+EVID_0154,triple,TRI_0050,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0058 REL_MEASURED_BY ENT_0015; replace with exact section/page before final benchmark freeze.
+EVID_0155,triple,TRI_0051,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0059 REL_AFFECTS ENT_0060; replace with exact section/page before final benchmark freeze.
+EVID_0156,triple,TRI_0054,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0062 REL_AFFECTS ENT_0019; replace with exact section/page before final benchmark freeze.
+EVID_0157,triple,TRI_0056,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0064 REL_AFFECTS ENT_0019; replace with exact section/page before final benchmark freeze.
+EVID_0158,triple,TRI_0057,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0065 REL_AFFECTS ENT_0018; replace with exact section/page before final benchmark freeze.
+EVID_0159,triple,TRI_0059,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0068 REL_CONTRIBUTES_TO ENT_0049; replace with exact section/page before final benchmark freeze.
+EVID_0160,triple,TRI_0060,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0068 REL_CONTRIBUTES_TO ENT_0050; replace with exact section/page before final benchmark freeze.
+EVID_0161,triple,TRI_0062,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0069 REL_CONTRIBUTES_TO ENT_0047; replace with exact section/page before final benchmark freeze.
+EVID_0162,triple,TRI_0063,SRC_0001,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0070 REL_CONTRIBUTES_TO ENT_0068; replace with exact section/page before final benchmark freeze.
+EVID_0163,triple,TRI_0065,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0073 REL_USES ENT_0022; replace with exact section/page before final benchmark freeze.
+EVID_0164,triple,TRI_0067,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0075 REL_AFFECTS ENT_0068; replace with exact section/page before final benchmark freeze.
+EVID_0165,triple,TRI_0069,SRC_0001,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0070 REL_MITIGATED_BY ENT_0077; replace with exact section/page before final benchmark freeze.
+EVID_0166,triple,TRI_0071,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0034 REL_HAS_characteristic ENT_0059; replace with exact section/page before final benchmark freeze.
+EVID_0167,triple,TRI_0074,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0038 REL_PART_OF ENT_0035; replace with exact section/page before final benchmark freeze.
+EVID_0168,triple,TRI_0075,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0035 REL_PART_OF ENT_0034; replace with exact section/page before final benchmark freeze.
+EVID_0169,triple,TRI_0076,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0055 REL_MEASURED_BY ENT_0082; replace with exact section/page before final benchmark freeze.
+EVID_0170,triple,TRI_0077,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0057 REL_MEASURED_BY ENT_0083; replace with exact section/page before final benchmark freeze.
+EVID_0171,triple,TRI_0078,SRC_0009,AUTO_PLACEHOLDER,Source supports optical inspection/detection of particle defects; relation normalized to monitors for v1.0.
+EVID_0172,triple,TRI_0079,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0085 REL_OCCURS_DURING ENT_0019; replace with exact section/page before final benchmark freeze.
+EVID_0173,triple,TRI_0080,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0086 REL_CAUSED_BY ENT_0095; replace with exact section/page before final benchmark freeze.
+EVID_0174,triple,TRI_0081,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0087 REL_CAUSED_BY ENT_0050; replace with exact section/page before final benchmark freeze.
+EVID_0175,triple,TRI_0082,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0088 REL_OCCURS_DURING ENT_0023; replace with exact section/page before final benchmark freeze.
+EVID_0176,triple,TRI_0083,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0089 REL_OCCURS_DURING ENT_0023; replace with exact section/page before final benchmark freeze.
+EVID_0177,triple,TRI_0084,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0090 REL_AFFECTS ENT_0060; replace with exact section/page before final benchmark freeze.
+EVID_0178,triple,TRI_0085,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0091 REL_AFFECTS ENT_0060; replace with exact section/page before final benchmark freeze.
+EVID_0179,triple,TRI_0086,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0092 REL_CONTRIBUTES_TO ENT_0068; replace with exact section/page before final benchmark freeze.
+EVID_0180,triple,TRI_0087,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0093 REL_CONTRIBUTES_TO ENT_0046; replace with exact section/page before final benchmark freeze.
+EVID_0181,triple,TRI_0088,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0094 REL_CAUSED_BY ENT_0069; replace with exact section/page before final benchmark freeze.
+EVID_0182,triple,TRI_0089,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0095 REL_RESULTS_IN ENT_0048; replace with exact section/page before final benchmark freeze.
+EVID_0183,triple,TRI_0090,SRC_0009,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0096 REL_RESULTS_IN ENT_0054; replace with exact section/page before final benchmark freeze.
+EVID_0184,triple,TRI_0091,SRC_0010,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0055 REL_HAS_UNIT ENT_0078; replace with exact section/page before final benchmark freeze.
+EVID_0185,triple,TRI_0092,SRC_0008,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0063 REL_HAS_UNIT ENT_0079; replace with exact section/page before final benchmark freeze.
+EVID_0186,triple,TRI_0093,SRC_0006,AUTO_PLACEHOLDER,Placeholder evidence link for triple ENT_0062 REL_HAS_UNIT ENT_0080; replace with exact section/page before final benchmark freeze.
+EVID_0187,entity,ENT_0103,SRC_0012,"Patent description, lines 209-219","Low-k dielectric material, organosilicate glass, dielectric constant, plasma-induced damage, and RC-delay context."
+EVID_0188,entity,ENT_0154,SRC_0012,"Patent description, lines 211-219; claims summary lines 236-238",Organosilicate glass is explicitly identified as a low-k dielectric material.
+EVID_0189,entity,ENT_0104,SRC_0012,"Patent description, lines 205-208; 231-243",Breakdown voltage is determined/measured for MOM capacitors and used for process monitoring.
+EVID_0190,entity,ENT_0155,SRC_0012,"Patent description, lines 212; 224; 239-244",Capacitance is explicitly measured as an electrical characteristic of MOM capacitors.
+EVID_0191,entity,ENT_0139,SRC_0012,"Patent description, lines 171-175; 245-248",Copper is explicitly identified as an interconnect material/structure.
+EVID_0192,entity,ENT_0138,SRC_0012,"Patent description, lines 171-175",Aluminum is explicitly identified as an interconnect.
+EVID_0193,entity,ENT_0107,SRC_0012,"Patent description, lines 171-192; 225-249",MOM capacitors are used to evaluate and monitor IC structures and manufacturing processes.
+EVID_0194,entity,ENT_0156,SRC_0012,"Patent description, lines 205-207; 225-239",Patent explicitly describes electrical testing of MOM capacitors.
+EVID_0195,entity,ENT_0157,SRC_0012,"Patent description, lines 189; 209-218; 236-238",Patent explicitly describes plasma-induced damage to low-k dielectric material.
+EVID_0196,entity,ENT_0158,SRC_0012,"Patent description, lines 224; 241-248",Patent explicitly describes monitoring and identifying metal corrosion.
+EVID_0197,entity,ENT_0120,SRC_0012,"Patent description, lines 178-187; 212",Electrical resistance is explicitly measured and forms the R component of RC delay.
+EVID_0198,entity,ENT_0133,SRC_0012,"Patent description, lines 211-218",Patent explicitly discusses lowering and monitoring dielectric constant of low-k materials.
+EVID_0199,entity,ENT_0140,SRC_0012,"Patent description, lines 211-218",Patent defines RC delay as signal delay due to resistance and capacitance.
+EVID_0200,entity,ENT_0124,SRC_0012,"Patent description, lines 176-192; 252-254",Patent explicitly discusses monitoring interconnect fabrication quality and interconnect quality parameters.
+EVID_0201,triple,TRI_0096,SRC_0012,"Patent description, lines 171-192",MOM capacitors are explicitly used to monitor interconnect structures/processes.
+EVID_0202,triple,TRI_0127,SRC_0012,"Patent description, lines 171-175",Patent defines interconnect as metal wiring and explicitly gives aluminum interconnect as an example.
+EVID_0203,triple,TRI_0128,SRC_0012,"Patent description, lines 171-175",Patent defines interconnect as metal wiring and explicitly gives copper interconnect as an example.
+EVID_0204,triple,TRI_0144,SRC_0012,"Patent description, lines 176-192; 252-254",MOM structures are used for monitoring interconnect fabrication quality and interconnect quality parameters.
+EVID_0205,triple,TRI_0168,SRC_0012,"Patent description, lines 211-219","Low-k dielectric materials are characterized by dielectric constant, which the patent discusses monitoring."
+EVID_0206,triple,TRI_0179,SRC_0012,"Patent description, lines 205-208; 231-243",Breakdown voltage is an electrical characteristic determined/measured for MOM capacitors.
+EVID_0207,entity,ENT_0097,SRC_0013,Patent description: patterning device/mask discussion,Patent describes a patterning device as a mask used to transfer an IC-layer pattern.
+EVID_0208,entity,ENT_0105,SRC_0013,Patent description: lithographic projection apparatus background,Patent directly describes lithographic projection apparatus used in integrated-circuit manufacture.
+EVID_0209,entity,ENT_0119,SRC_0013,Patent description: lithography/patterning process and optical lithography,Patent describes lithography/patterning processes and optical lithography steps in semiconductor device fabrication.
+EVID_0210,entity,ENT_0121,SRC_0013,"Patent description: patterning device (e.g., mask)",Patent directly defines the patterning-device concept in lithographic manufacture.
+EVID_0211,entity,ENT_0123,SRC_0013,Patent abstract and description: target feature in patterning-process model,Patent directly uses target feature as a feature within a model of a patterning process.
+EVID_0212,entity,ENT_0126,SRC_0013,Patent description: dedicated metrology targets and target design,Patent directly describes dedicated metrology targets used for overlay/CD and other measurements.
+EVID_0213,entity,ENT_0129,SRC_0013,Patent description: local electric fields and etch effects,Patent directly models local electric fields affecting target/wafer features during etch/patterning.
+EVID_0214,entity,ENT_0130,SRC_0013,"Patent background: substrate (e.g., silicon wafer)","Patent directly defines substrate in the lithography context, including silicon wafer."
+EVID_0215,entity,ENT_0142,SRC_0013,Patent description: wafer alignment marks / alignment marker,Patent directly identifies wafer alignment marks and alignment-marker measurement.
+EVID_0216,entity,ENT_0147,SRC_0013,Patent description: metrology system and measurement techniques,"Patent directly describes a metrology system measuring substrate properties including alignment, overlay, CD, and other parameters."
+EVID_0217,entity,ENT_0151,SRC_0014,Patent description and claims: correcting critical dimension errors,Patent directly describes determining and correcting critical-dimension errors during semiconductor manufacturing.
+EVID_0218,triple,TRI_0123,SRC_0013,"Patent background: patterning device (e.g., mask) used by lithographic projection apparatus",Patent establishes the mask/patterning device as a component used in the lithographic projection apparatus context.
+EVID_0219,triple,TRI_0125,SRC_0013,Patent abstract/description: estimated local electric field effect on target feature,Patent explicitly determines a target feature based on/effected by estimated local electric field.
+EVID_0220,triple,TRI_0148,SRC_0013,Patent background: lithographic projection apparatus transfers pattern to substrate/wafer,Patent directly describes lithographic apparatus operating on a substrate such as a silicon wafer.
+EVID_0221,triple,TRI_0155,SRC_0013,Patent description: measured parameters include critical dimension on patterned substrate,Patent directly states that critical dimension is measured on the patterned substrate/wafer.
+EVID_0222,triple,TRI_0158,SRC_0013,Patent background: lithographic apparatus uses patterning device/mask to transfer pattern,Patent directly describes lithographic apparatus using a patterning device.
+EVID_0223,triple,TRI_0159,SRC_0013,Patent description: patterning/lithography process and overlay measurement/control,Patent directly connects patterning/lithography processing with overlay as a process-control/metrology characteristic.
+EVID_0224,triple,TRI_0162,SRC_0013,Patent description: CD measurements on targets/features; mask/patterning context,Patent supports critical dimension as a measured lithographic feature characteristic in the mask/patterning workflow.
+EVID_0225,triple,TRI_0175,SRC_0013,Patent background: lithographic projection apparatus uses patterning device (mask),Patent directly states that the lithographic projection apparatus uses a mask/patterning device.
+EVID_0226,entity,ENT_0098,SRC_0013,Description: etch tools are equipped with a focus ring,Patent directly identifies the focus ring as an etch-tool component affecting wafer-edge electric-field homogeneity.
+EVID_0227,entity,ENT_0099,SRC_0013,Description: determining/modeling an etch profile,Patent directly discusses etch profile determination and modeling for wafer layers.
+EVID_0228,entity,ENT_0100,SRC_0012,Description: via layers and conductive vias between metal layers,Patent directly describes vias as conductive connections between adjacent metal/interconnect layers.
+EVID_0229,entity,ENT_0101,SRC_0012,Description: plasma-induced damage / plasma etching,Patent directly describes oxygen-containing plasma and plasma etching in semiconductor fabrication.
+EVID_0230,entity,ENT_0127,SRC_0012,Description: integrated circuit device structure,Patent directly describes IC device structures and patterned interconnect layers.
+EVID_0231,entity,ENT_0131,SRC_0006,Process control framing,Established semiconductor manufacturing source treats process control as a core manufacturing function.
+EVID_0232,entity,ENT_0132,SRC_0012,Description: dielectric material between metal structures,"Patent directly describes dielectric materials, including oxide and low-k materials, in IC structures."
+EVID_0233,entity,ENT_0134,SRC_0012,Description: plasma etching,Patent directly identifies plasma etching as a fabrication process that can damage low-k dielectric material.
+EVID_0234,entity,ENT_0137,SRC_0006,Defect and yield/process-control framing,Established semiconductor manufacturing source treats defects as manufacturing conditions affecting process performance and yield.
+EVID_0235,entity,ENT_0145,SRC_0015,Description: hot spot definition in PWQ,Patent defines a hot spot as a printed-design location at which a killer defect may be present.
+EVID_0236,entity,ENT_0150,SRC_0016,Description: metrology recipe definition and execution,Patent directly defines metrology recipes as instructions directing metrology tools to measurement locations and measurements.
+EVID_0237,entity,ENT_0152,SRC_0015,Description: process window qualification and process window conditions,Patent directly discusses process-window conditions and qualification for lithographic manufacturing.
+EVID_0238,entity,ENT_0153,SRC_0013,Description: model of a patterning process,Patent directly uses computational models to represent patterning/etch behavior and predict metrology outcomes.
+EVID_0239,triple,TRI_0094,SRC_0013,Description: substrate/wafer lithography context,Patent uses wafer as the semiconductor substrate in the patterning/metrology context.
+EVID_0240,triple,TRI_0095,SRC_0015,Description: optical inspection of printed patterns and hot spots,Patent describes inspection tools examining printed patterns and hot-spot locations.
+EVID_0241,triple,TRI_0098,SRC_0012,Description: vias connecting adjacent metal/interconnect layers,Patent describes vias as conductive elements connecting structures in interconnect layers.
+EVID_0242,triple,TRI_0099,SRC_0013,Lithographic apparatus description / substrate stage,Patent describes the substrate stage as a component of the lithographic apparatus.
+EVID_0243,triple,TRI_0110,SRC_0012,Description: plasma etching,Patent explicitly identifies plasma etching as an etching fabrication process.
+EVID_0244,triple,TRI_0117,SRC_0009,Defect taxonomy / particle-defect context,ParticleDefect is retained as a specialization of Defect in the independently curated defect taxonomy.
+EVID_0245,triple,TRI_0118,SRC_0008,Optical lithography / pattern-defect context,PatternDefect is retained as a specialization of Defect in the independently curated defect taxonomy.
+EVID_0246,triple,TRI_0119,SRC_0006,Electrical defect / process-control context,ElectricalDefect is retained as a specialization of Defect in the independently curated defect taxonomy.
+EVID_0247,triple,TRI_0120,SRC_0008,Contamination / lithography context,ContaminationDefect is retained as a specialization of Defect in the independently curated defect taxonomy.
+EVID_0248,triple,TRI_0121,SRC_0009,Microfabrication defect / structural context,StructuralDefect is retained as a specialization of Defect in the independently curated defect taxonomy.
+EVID_0249,triple,TRI_0129,SRC_0012,Description: aluminum/copper interconnect electrical properties,Patent supports electrical resistance as a characteristic of interconnect structures.
+EVID_0250,triple,TRI_0130,SRC_0012,Description: aluminum/copper interconnect electrical properties,Patent supports electrical resistance as a characteristic of interconnect structures.
+EVID_0251,triple,TRI_0131,SRC_0012,Description: RC delay due to resistance and capacitance in interconnect structures,Patent directly links interconnect structures to RC delay.
+EVID_0252,triple,TRI_0132,SRC_0012,Description: aluminum interconnect / RC-delay context,Patent supports aluminum interconnect as part of the interconnect structures whose electrical properties contribute to RC delay.
+EVID_0253,triple,TRI_0133,SRC_0012,Description: copper interconnect / RC-delay context,Patent supports copper interconnect as part of the interconnect structures whose electrical properties contribute to RC delay.
+EVID_0254,triple,TRI_0137,SRC_0013,Description: patterning device/mask in lithographic apparatus,Patent describes mask/patterning-device structures in the lithography system.
+EVID_0255,triple,TRI_0165,SRC_0006,Defect/yield process-control framing,Established semiconductor manufacturing source supports defects as adverse contributors to manufacturing yield.
+EVID_0256,triple,TRI_0170,SRC_0013,Description: lithography within patterning process,Patent explicitly discusses lithographic apparatus and lithography in the broader patterning-process context.
+EVID_0257,entity,ENT_0159,SRC_0017,Abstract,NIST explicitly treats flatness as a measured characteristic of 300 mm silicon wafers.
+EVID_0258,entity,ENT_0160,SRC_0018,Abstract / ESD effects,SEMI E78 states that ESD damages semiconductor products and reticles.
+EVID_0259,triple,TRI_0180,SRC_0019,Wafer metrology / overlay,ASML describes overlay as layer-alignment performance monitored in the lithography cell.
+EVID_0260,triple,TRI_0181,SRC_0017,Abstract,NIST describes measurement of silicon-wafer flatness.
+EVID_0262,triple,TRI_0183,SRC_0018,Abstract / ESD effects,SEMI E78 states ESD damages products and contributes to additional product defects.
+EVID_0263,triple,TRI_0184,SRC_0019,Integrated into production line,ASML describes metrology data fed back to lithography for real-time corrections/process control.
+EVID_0264,triple,TRI_0185,SRC_0020,Abstract / wafer inspection,NIST wafer-inspection work addresses particles and defects on wafer surfaces.
+EVID_0265,triple,TRI_0186,SRC_0019,"Fast, accurate wafer metrology",ASML describes overlay/focus monitoring using wafer metrology integrated into the lithography cell.

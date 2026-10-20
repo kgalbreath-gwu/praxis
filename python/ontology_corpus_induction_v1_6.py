@@ -31,6 +31,7 @@ import random
 import time
 import re
 import shutil
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from collections import Counter, defaultdict
@@ -50,6 +51,7 @@ from anthropic import (
 from google import genai
 from google.genai import types
 from google.genai.errors import (
+    ClientError as GoogleClientError,
     ServerError as GoogleServerError,
 )
 from psycopg import logger
@@ -79,6 +81,8 @@ PROMPT_CONDITIONS = {
         "curation_prompt_version": "v3-G_corpus_curation",
     },
 }
+
+GOOGLE_DAILY_QUOTA_EXIT_CODE = 75
 
 # =========================================================
 # Generic helpers
@@ -213,6 +217,120 @@ def load_frozen_patent_selection(selection_file: Path) -> dict:
     )
 
     return selection
+
+def validate_resume_configuration(
+    *,
+    corpus_selection: dict[str, Any],
+    args: argparse.Namespace,
+    entity_prompt_version: str,
+    relationship_prompt_version: str,
+    curation_prompt_version: str,
+) -> None:
+    """
+    Ensure a resumed run is using the same experimental
+    configuration as the original interrupted run.
+
+    Resume is allowed only when configuration values that
+    could change model behavior or corpus construction match
+    the values stored in corpus_selection.json.
+    """
+
+    expected_values = {
+        "model": args.model,
+        "prompt_condition": args.prompt_condition,
+        "entity_prompt_version": entity_prompt_version,
+        "relationship_prompt_version": (
+            relationship_prompt_version
+        ),
+        "curation_prompt_version": (
+            curation_prompt_version
+        ),
+        "batch_size": args.batch_size,
+        "claims_to_use": args.claims_to_use,
+        "chunks_to_use": args.chunks_to_use,
+        "extraction_version": EXTRACTION_VERSION,
+    }
+
+    mismatches = []
+
+    for field, current_value in expected_values.items():
+        stored_value = corpus_selection.get(field)
+
+        if stored_value != current_value:
+            mismatches.append(
+                (
+                    field,
+                    stored_value,
+                    current_value,
+                )
+            )
+
+    if mismatches:
+        lines = [
+            "Resume configuration does not match "
+            "the interrupted run:",
+        ]
+
+        for (
+            field,
+            stored_value,
+            current_value,
+        ) in mismatches:
+            lines.append(
+                f"  {field}: "
+                f"stored={stored_value!r}, "
+                f"current={current_value!r}"
+            )
+
+        raise RuntimeError(
+            "\n".join(lines)
+        )
+
+    print(
+        "Validated resume configuration: "
+        "current settings match interrupted run."
+    )
+
+def validate_resume_run_directory(
+    resume_run_dir: Path,
+) -> Path:
+    """
+    Validate an existing corpus-run directory for resume.
+
+    Returns the normalized absolute path when valid.
+    """
+
+    output_dir = (
+        resume_run_dir
+        .expanduser()
+        .resolve()
+    )
+
+    if not output_dir.exists():
+        raise FileNotFoundError(
+            "Resume run directory does not exist: "
+            f"{output_dir}"
+        )
+
+    if not output_dir.is_dir():
+        raise NotADirectoryError(
+            "Resume run path is not a directory: "
+            f"{output_dir}"
+        )
+
+    corpus_selection_path = (
+        output_dir
+        / "corpus_selection.json"
+    )
+
+    if not corpus_selection_path.exists():
+        raise FileNotFoundError(
+            "Resume run directory does not contain "
+            "corpus_selection.json: "
+            f"{output_dir}"
+        )
+
+    return output_dir
 
 def validate_frozen_patent_selection(
     patent_data_root: Path,
@@ -897,33 +1015,154 @@ def run_relationship_discovery(
             f"{target_subject}"
         )
 
-        pass_result = (
-            run_relationship_discovery_pass(
-                provider=provider,
-                client=client,
-                model=model,
-                batch_id=batch_id,
-                pass_index=pass_index,
-                batch_input=batch_input,
-                entities=entities,
-                prompt_condition=prompt_condition,
-                target_subject=(
-                    target_subject
-                ),
-                discovery_dir=(
-                    discovery_dir
-                ),
-                relation_system_prompt=(
-                    relation_system_prompt
-                ),
-                relation_max_output_tokens=(
-                    relation_max_output_tokens
-                ),
-                max_relationships_per_subject=(
-                    max_relationships_per_subject
-                ),
-            )
+        pass_id = (
+            f"{batch_id}_relation_"
+            f"pass_{pass_index:03d}"
         )
+
+        pass_output_path = (
+            discovery_dir
+            / f"{pass_id}_raw_output.json"
+        )
+
+        if pass_output_path.exists():
+            checkpoint_payload = load_json(
+                pass_output_path
+            )
+
+            checkpoint_subject = str(
+                checkpoint_payload.get(
+                    "target_subject",
+                    "",
+                )
+            ).strip()
+
+            if checkpoint_subject != target_subject:
+                raise RuntimeError(
+                    "Relationship checkpoint subject "
+                    "does not match the current "
+                    "relationship pass. "
+                    f"Expected {target_subject!r}, "
+                    f"found {checkpoint_subject!r} "
+                    f"in {pass_output_path}."
+                )
+
+            checkpoint_triples = (
+                checkpoint_payload.get(
+                    "triples",
+                    [],
+                )
+            )
+
+            if not isinstance(
+                checkpoint_triples,
+                list,
+            ):
+                raise RuntimeError(
+                    "Relationship checkpoint contains "
+                    "an invalid triples collection: "
+                    f"{pass_output_path}"
+                )
+
+            pass_result = {
+                "pass_id": (
+                    checkpoint_payload.get(
+                        "pass_id",
+                        pass_id,
+                    )
+                ),
+                "pass_index": (
+                    checkpoint_payload.get(
+                        "pass_index",
+                        pass_index,
+                    )
+                ),
+                "target_subject": (
+                    checkpoint_subject
+                ),
+                "triples": (
+                    checkpoint_triples
+                ),
+                "triple_count": len(
+                    checkpoint_triples
+                ),
+                "raw_text": (
+                    checkpoint_payload.get(
+                        "raw_response",
+                        "",
+                    )
+                ),
+                "valid_json": (
+                    checkpoint_payload.get(
+                        "valid_json",
+                        True,
+                    )
+                ),
+                "parse_error": (
+                    checkpoint_payload.get(
+                        "parse_error"
+                    )
+                ),
+                "prompt_hash": (
+                    checkpoint_payload.get(
+                        "prompt_hash"
+                    )
+                ),
+                "started_at_utc": (
+                    checkpoint_payload.get(
+                        "started_at_utc"
+                    )
+                ),
+                "finished_at_utc": (
+                    checkpoint_payload.get(
+                        "finished_at_utc"
+                    )
+                ),
+                "model_elapsed_seconds": (
+                    checkpoint_payload.get(
+                        "model_elapsed_seconds",
+                        0.0,
+                    )
+                ),
+                "raw_output_path": str(
+                    pass_output_path
+                ),
+            }
+
+            print(
+                "    resume: using completed "
+                f"checkpoint {pass_output_path.name}"
+            )
+
+        else:
+
+            pass_result = (
+                run_relationship_discovery_pass(
+                    provider=provider,
+                    client=client,
+                    model=model,
+                    batch_id=batch_id,
+                    pass_index=pass_index,
+                    batch_input=batch_input,
+                    entities=entities,
+                    prompt_condition=prompt_condition,
+                    target_subject=(
+                        target_subject
+                    ),
+                    discovery_dir=(
+                        discovery_dir
+                    ),
+                    relation_system_prompt=(
+                        relation_system_prompt
+                    ),
+                    relation_max_output_tokens=(
+                        relation_max_output_tokens
+                    ),
+                    max_relationships_per_subject=(
+                        max_relationships_per_subject
+                    ),
+                )
+            )
 
         pass_results.append(
             pass_result
@@ -1121,6 +1360,77 @@ def calculate_retry_delay(
 
     return delay
 
+def is_google_daily_quota_exhausted(
+    exception: Exception,
+) -> bool:
+    """
+    Returns True when Google Gemini reports that the
+    per-model daily request quota has been exhausted.
+
+    This is intentionally narrower than a generic HTTP 429
+    check because other 429 errors may be short-lived and
+    worth retrying normally.
+    """
+
+    if not isinstance(
+        exception,
+        GoogleClientError,
+    ):
+        return False
+
+    exception_text = str(exception)
+
+    return (
+        "429" in exception_text
+        and "RESOURCE_EXHAUSTED" in exception_text
+        and "generate_requests_per_model_per_day" in exception_text
+    )
+
+def get_google_retry_delay_seconds(
+    exception: Exception,
+) -> Optional[int]:
+    """
+    Extract Google's provider-supplied retry delay, in seconds,
+    from a Gemini API exception when available.
+
+    Returns None if no retry delay can be found.
+    """
+
+    if not isinstance(
+        exception,
+        GoogleClientError,
+    ):
+        return None
+
+    exception_text = str(exception)
+
+    match = re.search(
+        r"'retryDelay':\s*'(\d+)s'",
+        exception_text,
+    )
+
+    if match is None:
+        return None
+
+    return int(match.group(1))
+
+def format_retry_delay(
+    retry_delay_seconds: Optional[int],
+) -> str:
+    """
+    Format a retry delay for human-readable logging.
+    """
+
+    if retry_delay_seconds is None:
+        return "not provided"
+
+    retry_delay_minutes = retry_delay_seconds / 60
+
+    return (
+        f"{retry_delay_seconds} seconds "
+        f"(~{retry_delay_minutes:.1f} minutes)"
+    )
+
 def is_retryable_provider_error(
     exception: Exception,
 ) -> bool:
@@ -1190,6 +1500,27 @@ def resolve_prompt_condition(prompt_condition: str) -> dict[str, str]:
             f"Valid conditions: {valid_conditions}"
         ) from exc
 
+class GoogleDailyQuotaExhaustedError(
+    RuntimeError
+):
+    """
+    Raised when Gemini's per-model daily request quota
+    has been exhausted.
+
+    This condition should stop the current run cleanly
+    rather than being handled as a short-lived provider
+    retry.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        retry_delay_seconds: Optional[int] = None,
+    ) -> None:
+        super().__init__(message)
+        self.retry_delay_seconds = retry_delay_seconds
+
 def execute_with_retries(
     *,
     provider: str,
@@ -1206,6 +1537,19 @@ def execute_with_retries(
             return operation()
 
         except Exception as exc:
+
+            if is_google_daily_quota_exhausted(exc):
+                retry_delay_seconds = (
+                    get_google_retry_delay_seconds(exc)
+                )
+
+                raise GoogleDailyQuotaExhaustedError(
+                    (
+                        "Gemini daily request quota exhausted "
+                        f"during {stage_name}."
+                    ),
+                    retry_delay_seconds=retry_delay_seconds,
+                ) from exc
 
             if (
                 not is_retryable_provider_error(exc)
@@ -1438,6 +1782,18 @@ def parse_args() -> argparse.Namespace:
             "Optional existing corpus_selection.json to reuse. "
             "When provided, patent sampling is skipped and the exact stored "
             "patent IDs and batch assignments are used."
+        ),
+    )
+
+    parser.add_argument(
+        "--resume-run-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Optional existing corpus run directory to resume. "
+            "When provided, the pipeline reuses that exact "
+            "output directory and its existing checkpoints "
+            "instead of creating a new timestamped run directory."
         ),
     )
 
@@ -4347,98 +4703,201 @@ def run_discovery_ontology_batch(
         prompt_condition=prompt_condition,
     )
 
-    entity_started_at = utcnow()
-    entity_perf_started = time.perf_counter()
+    # =========================================================
+    # RESUME: REUSE COMPLETED ENTITY DISCOVERY
+    # =========================================================
 
-    try:
-        (
-            entity_valid_json,
-            entity_parsed_payload,
-            entity_raw_text,
-            entity_parse_error,
-        ) = call_model_json(
-            provider=provider,
-            client=client,
-            model=model,
-            system_prompt=entity_system_prompt,
-            user_prompt=entity_user_prompt,
-            response_schema=build_entity_discovery_response_schema(
-                f"{batch_id}_entity_discovery"
-            ),
-            max_output_tokens=entity_max_output_tokens,
-            stage_name=f"Entity discovery for {batch_id}",
+    entity_checkpoint_reused = False
+
+    if (
+        entity_ontology_path.exists()
+        and entity_raw_output_path.exists()
+    ):
+        entity_checkpoint_reused = True
+
+        print(
+            f"  Resume: reusing entity discovery "
+            f"checkpoint for {batch_id}"
         )
 
-    except IncompleteModelResponseError as exc:
-        incomplete_path = (
-            discovery_dir
-            / f"{batch_id}_entity_incomplete_raw_output.txt"
+        entity_ontology = load_json(
+            entity_ontology_path
         )
 
-        incomplete_path.write_text(
-            exc.raw_text,
-            encoding="utf-8",
+        entity_raw_payload = load_json(
+            entity_raw_output_path
+        )
+
+        entities = entity_ontology.get(
+            "entities",
+            [],
+        )
+
+        if not isinstance(
+            entities,
+            list,
+        ) or not entities:
+            raise RuntimeError(
+                "Existing entity checkpoint contains "
+                f"no valid entities: {entity_ontology_path}"
+            )
+
+        entity_valid_json = bool(
+            entity_raw_payload.get(
+                "valid_json",
+                False,
+            )
+        )
+
+        entity_parse_error = (
+            entity_raw_payload.get(
+                "parse_error"
+            )
+        )
+
+        entity_raw_text = (
+            entity_raw_payload.get(
+                "raw_response",
+                "",
+            )
+        )
+
+        if not entity_valid_json:
+            raise RuntimeError(
+                "Existing entity checkpoint is not "
+                f"marked valid: {entity_raw_output_path}"
+            )
+
+        # No new model call occurs during resume.
+        entity_started_at = utcnow()
+        entity_finished_at = entity_started_at
+        entity_elapsed_seconds = 0.0
+
+        print(
+            f"  Reused entities: "
+            f"{len(entities)}"
+        )
+
+    else:
+        entity_started_at = utcnow()
+        entity_perf_started = time.perf_counter()
+
+        try:
+            (
+                entity_valid_json,
+                entity_parsed_payload,
+                entity_raw_text,
+                entity_parse_error,
+            ) = call_model_json(
+                provider=provider,
+                client=client,
+                model=model,
+                system_prompt=entity_system_prompt,
+                user_prompt=entity_user_prompt,
+                response_schema=(
+                    build_entity_discovery_response_schema(
+                        f"{batch_id}_entity_discovery"
+                    )
+                ),
+                max_output_tokens=(
+                    entity_max_output_tokens
+                ),
+                stage_name=(
+                    f"Entity discovery for {batch_id}"
+                ),
+            )
+
+        except IncompleteModelResponseError as exc:
+            incomplete_path = (
+                discovery_dir
+                / f"{batch_id}_entity_incomplete_raw_output.txt"
+            )
+
+            incomplete_path.write_text(
+                exc.raw_text,
+                encoding="utf-8",
+            )
+
+            print(
+                f"Saved incomplete entity output: "
+                f"{incomplete_path}"
+            )
+
+            raise
+
+        entity_perf_finished = (
+            time.perf_counter()
+        )
+
+        entity_finished_at = utcnow()
+
+        entity_elapsed_seconds = (
+            entity_perf_finished
+            - entity_perf_started
         )
 
         print(
-            f"Saved incomplete entity output: "
-            f"{incomplete_path}"
+            f"  Entity discovery elapsed: "
+            f"{entity_elapsed_seconds:.2f} seconds"
         )
 
-        raise
+        if not entity_valid_json:
+            write_json(
+                entity_raw_output_path,
+                {
+                    "raw_response": (
+                        entity_raw_text
+                    ),
+                    "valid_json": (
+                        entity_valid_json
+                    ),
+                    "parse_error": (
+                        entity_parse_error
+                    ),
+                },
+            )
 
-    entity_perf_finished = time.perf_counter()
-    entity_finished_at = utcnow()
+            raise RuntimeError(
+                f"Entity discovery failed for {batch_id}: "
+                f"{entity_parse_error or 'invalid JSON'}"
+            )
 
-    entity_elapsed_seconds = (
-        entity_perf_finished
-        - entity_perf_started
-    )
+        entities = (
+            entity_parsed_payload.get(
+                "entities",
+                [],
+            )
+        )
 
-    print(
-        f"  Entity discovery elapsed: "
-        f"{entity_elapsed_seconds:.2f} seconds"
-    )
+        if not entities:
+            raise RuntimeError(
+                "Entity discovery returned no "
+                f"entities for {batch_id}."
+            )
 
-    if not entity_valid_json:
+        entity_ontology = {
+            "entities": entities,
+        }
+
         write_json(
             entity_raw_output_path,
             {
-                "raw_response": entity_raw_text,
-                "valid_json": entity_valid_json,
-                "parse_error": entity_parse_error,
+                "raw_response": (
+                    entity_raw_text
+                ),
+                "valid_json": (
+                    entity_valid_json
+                ),
+                "parse_error": (
+                    entity_parse_error
+                ),
             },
         )
 
-        raise RuntimeError(
-            f"Entity discovery failed for {batch_id}: "
-            f"{entity_parse_error or 'invalid JSON'}"
+        write_json(
+            entity_ontology_path,
+            entity_ontology,
         )
-
-    entities = entity_parsed_payload.get("entities", [])
-
-    if not entities:
-        raise RuntimeError(
-            f"Entity discovery returned no entities for {batch_id}."
-        )
-
-    entity_ontology = {
-        "entities": entities,
-    }
-
-    write_json(
-        entity_raw_output_path,
-        {
-            "raw_response": entity_raw_text,
-            "valid_json": entity_valid_json,
-            "parse_error": entity_parse_error,
-        },
-    )
-
-    write_json(
-        entity_ontology_path,
-        entity_ontology,
-    )
 
     # =========================================================
     # STAGE 2: RELATIONSHIP DISCOVERY
@@ -4740,6 +5199,9 @@ def run_discovery_ontology_batch(
         ),
         "entity_max_output_tokens": entity_max_output_tokens,
         "entity_valid_json": entity_valid_json,
+        "entity_checkpoint_reused": (
+            entity_checkpoint_reused
+        ),
         "entity_parse_error": entity_parse_error,
         "entity_started_at_utc": (
             entity_started_at.isoformat()
@@ -4940,6 +5402,102 @@ def run_discovery_ontology_batch(
         "metadata": metadata,
     }
 
+def load_completed_discovery_batch(
+    *,
+    output_dir: Path,
+    batch_id: str,
+    discovery_dir_name: str = "discovery_ontologies",
+    input_dir_name: str = "corpus_input",
+) -> Optional[dict[str, Any]]:
+    """
+    Load a fully completed discovery batch when its final
+    ontology and metadata artifacts already exist.
+
+    Returns None when the batch is incomplete.
+    """
+
+    discovery_dir = (
+        output_dir
+        / discovery_dir_name
+    )
+
+    input_dir = (
+        output_dir
+        / input_dir_name
+    )
+
+    discovery_ontology_path = (
+        discovery_dir
+        / f"{batch_id}_discovery_ontology.json"
+    )
+
+    metadata_path = (
+        discovery_dir
+        / f"{batch_id}_metadata.json"
+    )
+
+    batch_input_path = (
+        input_dir
+        / f"{batch_id}_input.json"
+    )
+
+    if not (
+        discovery_ontology_path.exists()
+        and metadata_path.exists()
+        and batch_input_path.exists()
+    ):
+        return None
+
+    discovery_ontology = load_json(
+        discovery_ontology_path
+    )
+
+    metadata = load_json(
+        metadata_path
+    )
+
+    if metadata.get("batch_id") != batch_id:
+        raise RuntimeError(
+            "Completed batch metadata does not match "
+            f"expected batch ID {batch_id!r}: "
+            f"{metadata_path}"
+        )
+
+    if not bool(
+        metadata.get(
+            "valid_json",
+            False,
+        )
+    ):
+        raise RuntimeError(
+            "Existing completed batch metadata is not "
+            f"marked valid: {metadata_path}"
+        )
+
+    return {
+        "discovery_id": batch_id,
+        "batch_id": batch_id,
+        "batch_input_path": str(
+            batch_input_path
+        ),
+        "entity_ontology_path": str(
+            discovery_dir
+            / f"{batch_id}_entity_ontology.json"
+        ),
+        "relation_ontology_path": str(
+            discovery_dir
+            / f"{batch_id}_relation_ontology.json"
+        ),
+        "discovery_ontology_path": str(
+            discovery_ontology_path
+        ),
+        "metadata_path": str(
+            metadata_path
+        ),
+        "ontology": discovery_ontology,
+        "metadata": metadata,
+    }
+
 def run_all_discovery_batches(
         *,
         provider: str,
@@ -4968,6 +5526,36 @@ def run_all_discovery_batches(
 
         for idx, patent_ids in enumerate(patent_batches, start=1):
             batch_id = f"batch_{idx:03d}"
+
+            completed_result = (
+                load_completed_discovery_batch(
+                    output_dir=output_dir,
+                    batch_id=batch_id,
+                )
+            )
+
+            if completed_result is not None:
+                print()
+                print(
+                    f"Resume: reusing completed "
+                    f"discovery batch {batch_id}"
+                )
+
+                print(
+                    f"  entities: "
+                    f"{completed_result['metadata'].get('entity_count', 0)}"
+                )
+
+                print(
+                    f"  triples:  "
+                    f"{completed_result['metadata'].get('triple_count', 0)}"
+                )
+
+                discovery_results.append(
+                    completed_result
+                )
+
+                continue
 
             print()
             print(
@@ -6979,16 +7567,36 @@ def main() -> None:
     
     curation_prompt_path, curation_system_prompt = load_prompt(curation_prompt_version)
 
-    run_label = (
-        f"corpus_run_{now_label()}_"
-        f"{safe_label(args.model)}"
-    )
-    output_dir = (
-        experiments_root
-        / args.experiment_name
-        / f"seed{args.sample_seed}"
-        / run_label
-    )
+    if args.resume_run_dir is not None:
+        output_dir = validate_resume_run_directory(
+            args.resume_run_dir
+        )
+
+        print(
+            "Resume mode:           enabled"
+        )
+
+    else:
+        run_label = (
+            f"corpus_run_{now_label()}_"
+            f"{safe_label(args.model)}"
+        )
+
+        output_dir = (
+            experiments_root
+            / args.experiment_name
+            / f"seed{args.sample_seed}"
+            / run_label
+        )
+
+        output_dir.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        print(
+            "Resume mode:           disabled"
+        )
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -7052,7 +7660,51 @@ def main() -> None:
         gold_dir=gold_dir,
     )
 
-    if args.patent_selection_file is not None:
+    corpus_selection_path = (
+        output_dir
+        / "corpus_selection.json"
+    )
+
+    if args.resume_run_dir is not None:
+        frozen_selection = load_frozen_patent_selection(
+            corpus_selection_path
+        )
+
+        validate_resume_configuration(
+            corpus_selection=frozen_selection,
+            args=args,
+            entity_prompt_version=entity_prompt_version,
+            relationship_prompt_version=(
+                relationship_prompt_version
+            ),
+            curation_prompt_version=(
+                curation_prompt_version
+            ),
+        )
+
+        selected_patents = list(
+            frozen_selection["selected_patents"]
+        )
+
+        patent_batches = [
+            list(batch["patent_ids"])
+            for batch in frozen_selection["patent_batches"]
+        ]
+
+        selection_mode = "resume"
+
+        print(
+            "Using corpus selection from resumed run: "
+            f"{corpus_selection_path}"
+        )
+
+        validate_frozen_patent_selection(
+            patent_data_root=patent_data_root,
+            selected_patents=selected_patents,
+            patent_batches=patent_batches,
+        )
+
+    elif args.patent_selection_file is not None:
         frozen_selection = load_frozen_patent_selection(
             args.patent_selection_file
         )
@@ -7061,10 +7713,10 @@ def main() -> None:
             frozen_selection["selected_patents"]
         )
 
-        patent_batches = chunk_list(
-            selected_patents,
-            batch_size=args.batch_size,
-        )
+        patent_batches = [
+            list(batch["patent_ids"])
+            for batch in frozen_selection["patent_batches"]
+        ]
 
         selection_mode = "frozen"
 
@@ -7099,29 +7751,42 @@ def main() -> None:
         print(f"  batch_{idx:03d}: {len(batch)} patents")
     print()
 
-    corpus_selection_path = output_dir / "corpus_selection.json"
+    if args.resume_run_dir is not None:
+        corpus_selection = load_json(
+            corpus_selection_path
+        )
 
-    corpus_selection = write_corpus_selection(
-        corpus_selection_path,
-        experiment_name=args.experiment_name,
-        notes=args.notes,
-        ontology_version=ONTOLOGY_VERSION,
-        prompt_condition=args.prompt_condition,
-        entity_prompt_version=entity_prompt_version,
-        relationship_prompt_version=relationship_prompt_version,
-        curation_prompt_version=curation_prompt_version,
-        extraction_version=EXTRACTION_VERSION,
-        model=args.model,
-        sample_seed=args.sample_seed,
-        sample_size=args.sample_size,
-        batch_size=args.batch_size,
-        claims_to_use=args.claims_to_use,
-        chunks_to_use=args.chunks_to_use,
-        selected_patents=selected_patents,
-        patent_batches=patent_batches,
-    )
+        print(
+            "Preserved existing corpus selection: "
+            f"{corpus_selection_path}"
+        )
 
-    print(f"Wrote corpus selection: {corpus_selection_path}")
+    else:
+        corpus_selection = write_corpus_selection(
+            corpus_selection_path,
+            experiment_name=args.experiment_name,
+            notes=args.notes,
+            ontology_version=ONTOLOGY_VERSION,
+            prompt_condition=args.prompt_condition,
+            entity_prompt_version=entity_prompt_version,
+            relationship_prompt_version=relationship_prompt_version,
+            curation_prompt_version=curation_prompt_version,
+            extraction_version=EXTRACTION_VERSION,
+            model=args.model,
+            sample_seed=args.sample_seed,
+            sample_size=args.sample_size,
+            batch_size=args.batch_size,
+            claims_to_use=args.claims_to_use,
+            chunks_to_use=args.chunks_to_use,
+            selected_patents=selected_patents,
+            patent_batches=patent_batches,
+        )
+
+        print(
+            f"Wrote corpus selection: "
+            f"{corpus_selection_path}"
+        )
+
     print()
 
     if args.dry_run:
@@ -7827,4 +8492,38 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+
+    except GoogleDailyQuotaExhaustedError as exc:
+        print()
+        print("=" * 72)
+        print("GEMINI DAILY QUOTA EXHAUSTED")
+        print("=" * 72)
+        print()
+        print(str(exc))
+
+        print(
+            "Provider retry delay: "
+            f"{format_retry_delay(exc.retry_delay_seconds)}"
+        )
+
+        print()
+        print(
+            "Completed work has been preserved by the existing "
+            "checkpoint/resume mechanism."
+        )
+        print(
+            "Re-run the same command after the Gemini quota "
+            "resets to resume the experiment."
+        )
+
+        print()
+        print(
+            "Controlled exit code: "
+            f"{GOOGLE_DAILY_QUOTA_EXIT_CODE}"
+        )
+
+        sys.exit(
+            GOOGLE_DAILY_QUOTA_EXIT_CODE
+        )
