@@ -1,4 +1,4 @@
-version: 1
+version: 2
 relations:
 - relation_id: REL_IS_A
   name: is_a
@@ -14,7 +14,7 @@ relations:
   name: occurs_during
   domain_class: CLS_DEFECT
   range_class: CLS_PROCESS
-  description: Defect or action occurs during a process step.
+  description: A defect occurs during a manufacturing process or process step.
 - relation_id: REL_USES
   name: uses
   domain_class: ANY
@@ -57,9 +57,10 @@ relations:
   description: Defect, cause, or issue is reduced, prevented, or corrected by an action.
 - relation_id: REL_MEASURED_BY
   name: measured_by
-  domain_class: ANY
+  domain_class: CLS_CHARACTERISTIC
   range_class: CLS_EQUIPMENT
-  description: Property or feature measured using equipment.
+  description: Characteristic is quantified or evaluated by measurement or metrology
+    equipment.
 - relation_id: REL_HAS_MEASUREMENT
   name: has_measurement
   domain_class: ANY
@@ -77,9 +78,10 @@ relations:
   description: Measurement or parameter uses a unit.
 - relation_id: REL_CONTROLS
   name: controls
-  domain_class: CLS_CONTROL_INFORMATION
+  domain_class: ANY
   range_class: ANY
-  description: Host, recipe, or control entity governs equipment or process behavior.
+  description: Entity, recipe, control information, equipment, or process governs
+    or adjusts equipment or process behavior.
 - relation_id: REL_REPORTS
   name: reports
   domain_class: CLS_EQUIPMENT
@@ -100,3 +102,14 @@ relations:
   domain_class: ANY
   range_class: ANY
   description: Physical or logical location relationship.
+- relation_id: REL_HAS_CHARACTERISTIC
+  name: has_characteristic
+  domain_class: ANY
+  range_class: CLS_CHARACTERISTIC
+  description: Entity has an associated quantifiable characteristic.
+- relation_id: REL_MEASURED_USING
+  name: measured_using
+  domain_class: CLS_CHARACTERISTIC
+  range_class: CLS_PROCESS
+  description: Characteristic is quantified or evaluated using a measurement, metrology,
+    or inspection method or process.

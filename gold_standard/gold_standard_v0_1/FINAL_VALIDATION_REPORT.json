@@ -1,0 +1,36 @@
+{
+  "version": "gold_standard_v1_0_FINAL",
+  "status": "PASS",
+  "counts": {
+    "classes": 77,
+    "relations": 22,
+    "entities": 136,
+    "triples": 128,
+    "sources": 20,
+    "evidence_links": 264,
+    "aliases": 13,
+    "normalization_rules": 631
+  },
+  "checks": {
+    "duplicate_entity_names": 0,
+    "duplicate_spo": 0,
+    "unsupported_entities": 0,
+    "unsupported_triples": 0,
+    "validation_errors": 0
+  },
+  "saturation_audit": {
+    "sample_size": 100,
+    "provisional_gap_candidates": 9,
+    "validated_omissions": 6,
+    "validated_gap_rate": 0.06,
+    "already_represented": [
+      "SAT_032"
+    ],
+    "rejected_candidates": [
+      "SAT_025",
+      "SAT_083"
+    ]
+  },
+  "schema_refinement": "REL_CONTROLS domain broadened from CLS_CONTROL_INFORMATION to ANY for independently validated process-control semantics.",
+  "errors": []
+}

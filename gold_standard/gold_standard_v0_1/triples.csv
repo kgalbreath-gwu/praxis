@@ -11,7 +11,7 @@ TRI_0009,ENT_0016,REL_PART_OF,ENT_0013,reviewed,Chamber is part of process tool
 TRI_0010,ENT_0017,REL_USES,ENT_0030,confirmed,Lithography uses photoresist
 TRI_0011,ENT_0017,REL_USES,ENT_0034,reviewed,Lithography operates on wafers
 TRI_0012,ENT_0017,REL_HAS_PARAMETER,ENT_0067,reviewed,Lithography has exposure dose parameter
-TRI_0013,ENT_0017,REL_HAS_MEASUREMENT,ENT_0056,reviewed,Lithography is associated with overlay measurement
+TRI_0013,ENT_0017,REL_HAS_CHARACTERISTIC,ENT_0056,reviewed,Lithography is associated with overlay measurement; v1.0 relation corrected from has_measurement after Characteristic architecture freeze
 TRI_0014,ENT_0018,REL_REMOVES,ENT_0036,reviewed,Etching removes material or layers selectively
 TRI_0015,ENT_0018,REL_HAS_PARAMETER,ENT_0063,confirmed,Etching has pressure parameter
 TRI_0016,ENT_0018,REL_HAS_PARAMETER,ENT_0065,reviewed,Etching may have RF power parameter
@@ -65,15 +65,15 @@ TRI_0065,ENT_0073,REL_USES,ENT_0022,reviewed,CleanAction is operationalized usin
 TRI_0067,ENT_0075,REL_AFFECTS,ENT_0068,reviewed,Adjusting parameters affects process variation
 TRI_0068,ENT_0072,REL_MITIGATED_BY,ENT_0076,reviewed,Measurement issues are mitigated by recalibration
 TRI_0069,ENT_0070,REL_MITIGATED_BY,ENT_0077,reviewed,Tool faults are mitigated by preventive maintenance
-TRI_0070,ENT_0034,REL_HAS_MEASUREMENT,ENT_0057,reviewed,Wafer has thickness measurement
-TRI_0071,ENT_0034,REL_HAS_MEASUREMENT,ENT_0059,reviewed,Wafer has uniformity measurement
-TRI_0072,ENT_0036,REL_HAS_MEASUREMENT,ENT_0057,reviewed,Layer has thickness measurement
-TRI_0073,ENT_0037,REL_HAS_MEASUREMENT,ENT_0055,reviewed,Pattern has critical dimension measurement
+TRI_0070,ENT_0034,REL_HAS_CHARACTERISTIC,ENT_0057,reviewed,Wafer has thickness measurement; v1.0 relation corrected from has_measurement after Characteristic architecture freeze
+TRI_0071,ENT_0034,REL_HAS_CHARACTERISTIC,ENT_0059,reviewed,Wafer has uniformity measurement; v1.0 relation corrected from has_measurement after Characteristic architecture freeze
+TRI_0072,ENT_0036,REL_HAS_CHARACTERISTIC,ENT_0057,reviewed,Layer has thickness measurement; v1.0 relation corrected from has_measurement after Characteristic architecture freeze
+TRI_0073,ENT_0037,REL_HAS_CHARACTERISTIC,ENT_0055,reviewed,Pattern has critical dimension measurement; v1.0 relation corrected from has_measurement after Characteristic architecture freeze
 TRI_0074,ENT_0038,REL_PART_OF,ENT_0035,reviewed,Interconnect is part of die-level structure
 TRI_0075,ENT_0035,REL_PART_OF,ENT_0034,reviewed,Die is part of wafer before singulation
 TRI_0076,ENT_0055,REL_MEASURED_BY,ENT_0082,confirmed,Critical dimension measured by CDSEM
 TRI_0077,ENT_0057,REL_MEASURED_BY,ENT_0083,confirmed,Thickness measured by ellipsometer
-TRI_0078,ENT_0040,REL_MEASURED_BY,ENT_0084,reviewed,Particle defects detected by optical inspector
+TRI_0078,ENT_0040,REL_MONITORS,ENT_0084,reviewed,Particle defects detected by optical inspector; v1.0 relation corrected from measured_by: inspection/detection semantics
 TRI_0079,ENT_0085,REL_OCCURS_DURING,ENT_0019,reviewed,Void occurs during deposition or fill
 TRI_0080,ENT_0086,REL_CAUSED_BY,ENT_0095,reviewed,Bridge may be caused by overetch profile distortion
 TRI_0081,ENT_0087,REL_CAUSED_BY,ENT_0050,reviewed,Open circuit may be caused by misalignment
@@ -92,51 +92,38 @@ TRI_0093,ENT_0062,REL_HAS_UNIT,ENT_0080,confirmed,Temperature uses Celsius units
 TRI_0094,ENT_0034,REL_IS_A,ENT_0130,confirmed,Wafer is a Substrate
 TRI_0095,ENT_0014,REL_MONITORS,ENT_0037,confirmed,InspectionTool/InspectionEquipment monitors Pattern
 TRI_0096,ENT_0107,REL_MONITORS,ENT_0038,confirmed,"Strong, evidence-supported"
-TRI_0097,ENT_0107,REL_HAS_MEASUREMENT,ENT_0104,confirmed,Strong
 TRI_0098,ENT_0100,REL_PART_OF,ENT_0038,confirmed,Strong general domain triple
 TRI_0099,ENT_0012,REL_LOCATED_IN,ENT_0016,confirmed,Strong equipment architecture triple
-TRI_0100,ENT_0019,REL_AFFECTS,ENT_0055,confirmed,Strong enough
-TRI_0101,ENT_0111,REL_USES,ENT_0016,confirmed,"Strong, if HeatingUnit/Laser remain in ontology"
-TRI_0102,ENT_0114,REL_USES,ENT_0057,confirmed,"Acceptable, though slightly specific"
-TRI_0103,ENT_0057,REL_HAS_PARAMETER,ENT_0067,confirmed,Maybe phrase as lithography-related; acceptable if evidence supports it
-TRI_0104,ENT_0117,REL_MONITORS,ENT_0037,confirmed,Strong
-TRI_0105,ENT_0126,REL_IS_A,ENT_0123,confirmed,MetrologyTargetDesign is a TargetFeature
-TRI_0106,ENT_0115,REL_IS_A,ENT_0037,confirmed,MonitoringPattern is a Pattern
-TRI_0107,ENT_0030,REL_AFFECTS,ENT_0060,confirmed,Photoresist affects Yield
-TRI_0108,ENT_0016,REL_HAS_PARAMETER,ENT_0059,confirmed,ProcessChamber has parameter Uniformity
-TRI_0109,ENT_0107,REL_USES,ENT_0038,confirmed,MOMCapacitor uses Interconnect
 TRI_0110,ENT_0134,REL_IS_A,ENT_0018,confirmed,PlasmaEtch is a Etching
-TRI_0111,ENT_0108,REL_MEASURED_BY,ENT_0125,confirmed,QCMSensor measures DepositionRate
-TRI_0112,ENT_0017,REL_IS_A,ENT_0135,confirmed,Lithography is_a SemiconductorProcess
-TRI_0113,ENT_0018,REL_IS_A,ENT_0135,confirmed,Etching is_a SemiconductorProcess
-TRI_0114,ENT_0019,REL_IS_A,ENT_0135,confirmed,Deposition is_a SemiconductorProcess
-TRI_0115,ENT_0030,REL_IS_A,ENT_0136,confirmed,Photoresist is_a ProcessMaterial
-TRI_0116,ENT_0027,REL_IS_A,ENT_0136,confirmed,Oxide is_a ProcessMaterial
 TRI_0117,ENT_0040,REL_IS_A,ENT_0137,confirmed,ParticleDefect is_a Defect
 TRI_0118,ENT_0041,REL_IS_A,ENT_0137,confirmed,PatternDefect is_a Defect
 TRI_0119,ENT_0044,REL_IS_A,ENT_0137,confirmed,ElectricalDefect is_a Defect
 TRI_0120,ENT_0045,REL_IS_A,ENT_0137,confirmed,ContaminationDefect is_a Defect
 TRI_0121,ENT_0043,REL_IS_A,ENT_0137,confirmed,StructuralDefect is_a Defect
-TRI_0122,ENT_0105,REL_PRODUCES,ENT_0127,confirmed,Lithographic projection apparatus produces integrated circuits
 TRI_0123,ENT_0097,REL_PART_OF,ENT_0105,confirmed,Mask is part of lithographic projection apparatus
-TRI_0124,ENT_0017,REL_OCCURS_DURING,ENT_0018,confirmed,Patterning process occurs during etch
 TRI_0125,ENT_0129,REL_AFFECTS,ENT_0123,confirmed,Local electric field affects target feature
-TRI_0126,ENT_0107,REL_MEASURED_BY,ENT_0104,confirmed,MOM capacitors are measured by breakdown voltage
 TRI_0127,ENT_0138,REL_IS_A,ENT_0038,confirmed,AluminumInterconnect is a type of Interconnect
 TRI_0128,ENT_0139,REL_IS_A,ENT_0038,confirmed,CopperInterconnect is a type of Interconnect
-TRI_0129,ENT_0138,REL_HAS_MEASUREMENT,ENT_0120,confirmed,AluminumInterconnect has electrical resistance measurement
-TRI_0130,ENT_0139,REL_HAS_MEASUREMENT,ENT_0120,confirmed,CopperInterconnect has electrical resistance measurement
+TRI_0129,ENT_0138,REL_HAS_CHARACTERISTIC,ENT_0120,confirmed,AluminumInterconnect has electrical resistance measurement; v1.0 relation updated to has_characteristic after characteristic reclassification
+TRI_0130,ENT_0139,REL_HAS_CHARACTERISTIC,ENT_0120,confirmed,CopperInterconnect has electrical resistance measurement; v1.0 relation updated to has_characteristic after characteristic reclassification
 TRI_0131,ENT_0038,REL_AFFECTS,ENT_0140,confirmed,Interconnect affects RC delay
 TRI_0132,ENT_0138,REL_AFFECTS,ENT_0140,confirmed,AluminumInterconnect affects RC delay
 TRI_0133,ENT_0139,REL_AFFECTS,ENT_0140,confirmed,CopperInterconnect affects RC delay
-TRI_0134,ENT_0140,REL_AFFECTS,ENT_0060,reviewed,RC delay may affect yield or device performance
-TRI_0135,ENT_0019,REL_IS_A,ENT_0135,confirmed,Deposition is a SemiconductorProcess
-TRI_0136,ENT_0018,REL_IS_A,ENT_0135,confirmed,Etching is a SemiconductorProcess
-TRI_0137,ENT_0097,REL_PART_OF,ENT_0121,reviewed,Observed repeatedly in lithography patents
-TRI_0138,ENT_0097,REL_PART_OF,ENT_0121,reviewed,Mask is part of a patterning device
-TRI_0139,ENT_0018,REL_OCCURS_DURING,ENT_0017,reviewed,Etch occurs during patterning process
-TRI_0140,ENT_0019,REL_OCCURS_DURING,ENT_0135,reviewed,Deposition occurs during semiconductor process
-TRI_0141,ENT_0018,REL_OCCURS_DURING,ENT_0135,reviewed,Etch occurs during semiconductor process
-TRI_0142,ENT_0141,REL_IS_A,ENT_0127,reviewed,Microcontroller is an Integrated Circuit
-TRI_0143,ENT_0038,REL_AFFECTS,ENT_0060,reviewed,Interconnect affects Yield
+TRI_0137,ENT_0097,REL_PART_OF,ENT_0121,reviewed,Observed repeatedly in lithography patents | Mask is part of a patterning device
 TRI_0144,ENT_0107,REL_MONITORS,ENT_0124,reviewed,MOMCapacitor monitors InterconnectProcessQuality
+TRI_0148,ENT_0105,REL_USES,ENT_0034,reviewed,Lithographic apparatus uses silicon wafer
+TRI_0155,ENT_0034,REL_HAS_CHARACTERISTIC,ENT_0055,reviewed,Wafer has measurement critical dimension; v1.0 relation corrected from has_measurement after Characteristic architecture freeze
+TRI_0158,ENT_0105,REL_USES,ENT_0121,reviewed,Lithographic projection apparatus uses patterning device
+TRI_0159,ENT_0119,REL_AFFECTS,ENT_0056,reviewed,Photolithography process affects overlay
+TRI_0162,ENT_0097,REL_HAS_CHARACTERISTIC,ENT_0055,reviewed,Mask has measurement critical dimension; v1.0 relation corrected from has_measurement after Characteristic architecture freeze
+TRI_0165,ENT_0137,REL_AFFECTS,ENT_0060,reviewed,Defect affects yield
+TRI_0168,ENT_0103,REL_HAS_CHARACTERISTIC,ENT_0133,reviewed,Low-k dielectric material has measurement dielectric constant; v1.0 relation updated to has_characteristic after characteristic reclassification
+TRI_0170,ENT_0017,REL_PART_OF,ENT_0119,reviewed,Lithography is part of patterning process
+TRI_0175,ENT_0105,REL_USES,ENT_0097,reviewed,Lithographic projection apparatus uses mask
+TRI_0179,ENT_0107,REL_HAS_CHARACTERISTIC,ENT_0104,reviewed,v1.0 approved characteristic assertion; evidence linkage must be verified before freeze
+TRI_0180,ENT_0090,REL_OCCURS_DURING,ENT_0017,confirmed,SAT_004 validated amendment: OverlayError occurs during Lithography.
+TRI_0181,ENT_0034,REL_HAS_CHARACTERISTIC,ENT_0159,confirmed,SAT_024 validated amendment: Wafer has characteristic Flatness.
+TRI_0183,ENT_0137,REL_CAUSED_BY,ENT_0160,confirmed,SAT_035 validated amendment: Defect caused by ElectrostaticDischarge.
+TRI_0184,ENT_0147,REL_CONTROLS,ENT_0017,confirmed,SAT_040 validated amendment: MetrologyProcess controls Lithography via feedback.
+TRI_0185,ENT_0040,REL_LOCATED_IN,ENT_0034,confirmed,SAT_068 validated amendment: ParticleDefect located in/on Wafer.
+TRI_0186,ENT_0147,REL_MONITORS,ENT_0017,confirmed,SAT_069 validated amendment: MetrologyProcess monitors Lithography.

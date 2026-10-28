@@ -1,0 +1,15 @@
+{
+  "entity_count": 134,
+  "triple_count": 122,
+  "evidence_link_count": 256,
+  "unsupported_entities": 0,
+  "unsupported_triples": 0,
+  "experimental_exclusions": [
+    "US-12205885-B2",
+    "US-12189308-B2",
+    "US-7294440-B2",
+    "US-12235224-B2",
+    "US-7631286-B2"
+  ],
+  "residual_pass_rule": "Every remaining candidate-era artifact must have independent evidence or be removed before v1.0 freeze."
+}

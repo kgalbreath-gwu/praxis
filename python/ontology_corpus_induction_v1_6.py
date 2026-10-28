@@ -8483,7 +8483,7 @@ def main() -> None:
     print("Next scoring command:")
     print(
         "python "
-        "/home/kevin/repos/praxis/python/score_ontology_output_v2.py "
+        "/home/kevin/repos/praxis/python/score_ontology_output_v3.py "
         f"--gold-dir {gold_dir} "
         f"--llm-output {curation_result['ontology_output_path']} "
         f"--out-dir {output_dir / 'scoring'} "

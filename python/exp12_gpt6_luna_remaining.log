@@ -1,0 +1,4525 @@
+============================================================
+Experiment 12 - GPT-6 Luna
+Remaining five production runs
+
+Pipeline:       ontology_corpus_induction_v1_8
+Model:          gpt-6-luna
+Reasoning:      medium
+Corpus:         /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/corpus_selection.json
+Sample size:    50
+Seed:           42
+Batch size:     10
+Discovery max:  10000
+Curation max:   40000
+
+Run sequence:
+  1. Domain-Adaptive Run 2
+  2. Domain-Adaptive Run 3
+  3. Generic Run 1
+  4. Generic Run 2
+  5. Generic Run 3
+============================================================
+
+
+============================================================
+Starting GPT-6 Luna
+Condition: domain_adaptive
+Run:       2
+Started:   Mon Oct 26 09:06:48 PM PDT 2026
+============================================================
+
+Resume mode:           disabled
+---------------------------------------------
+Experiment name:       exp12_domain_adaptive_v_generic
+Output directory:      /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_210649_gpt-6-luna
+Ontology version:      gold_standard_v1_0
+Extraction version:    ontology_corpus_induction_v1_8
+Provider:              openai
+Model:                 gpt-6-luna
+Reasoning effort:      medium
+Notes:                 Experiment 12 GPT-6 Luna domain_adaptive production run 2; frozen 50-patent corpus; reasoning effort medium
+Sample size:           50
+Sample seed:           42
+Batch size:            10
+Discovery mode:        batch
+Claims to use:         2
+Chunks to use:         2
+Discovery protocol:    v4.2_split_discovery
+Prompt condition:      domain_adaptive
+Entity prompt:         v4.2_entity_discovery
+Relation prompt:       v4.4_relation_discovery
+Curation prompt:       v3_corpus_curation
+---------------------------------------------
+
+Using frozen patent selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/corpus_selection.json
+Validated frozen corpus (50 patents, 5 batches).
+Selected patents: 50
+Patent batches:   5
+  batch_001: 10 patents
+  batch_002: 10 patents
+  batch_003: 10 patents
+  batch_004: 10 patents
+  batch_005: 10 patents
+
+Wrote corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_210649_gpt-6-luna/corpus_selection.json
+
+
+Running two-stage discovery ontology induction for batch_001
+  Entity discovery elapsed: 28.05 seconds
+  Relationship subject passes: 33
+  Relationship pass 1/33: Wafer
+    checkpoint: batch_001_relation_pass_001_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.99 seconds
+  Relationship pass 2/33: Inspection Tool
+    checkpoint: batch_001_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.04 seconds
+  Relationship pass 3/33: Metrology Tool
+    checkpoint: batch_001_relation_pass_003_raw_output.json
+    triples returned: 6
+    pass elapsed: 17.59 seconds
+  Relationship pass 4/33: Scanning Electron Microscope (SEM)
+    checkpoint: batch_001_relation_pass_004_raw_output.json
+    triples returned: 4
+    pass elapsed: 12.90 seconds
+  Relationship pass 5/33: Reference Substrate
+    checkpoint: batch_001_relation_pass_005_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.63 seconds
+  Relationship pass 6/33: Particle
+    checkpoint: batch_001_relation_pass_006_raw_output.json
+    triples returned: 3
+    pass elapsed: 28.23 seconds
+  Relationship pass 7/33: Defect
+    checkpoint: batch_001_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 19.96 seconds
+  Relationship pass 8/33: Stochastic Defect
+    checkpoint: batch_001_relation_pass_008_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.55 seconds
+  Relationship pass 9/33: Lithography
+    checkpoint: batch_001_relation_pass_009_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.06 seconds
+  Relationship pass 10/33: Chemical Mechanical Planarization (CMP)
+    checkpoint: batch_001_relation_pass_010_raw_output.json
+    triples returned: 4
+    pass elapsed: 25.60 seconds
+  Relationship pass 11/33: Post-CMP Cleaning
+    checkpoint: batch_001_relation_pass_011_raw_output.json
+    triples returned: 2
+    pass elapsed: 5.93 seconds
+  Relationship pass 12/33: Cleaning Liquid
+    checkpoint: batch_001_relation_pass_012_raw_output.json
+    triples returned: 3
+    pass elapsed: 16.39 seconds
+  Relationship pass 13/33: Copper Wiring
+    checkpoint: batch_001_relation_pass_013_raw_output.json
+    triples returned: 3
+    pass elapsed: 23.14 seconds
+  Relationship pass 14/33: Barrier Metal
+    checkpoint: batch_001_relation_pass_014_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.91 seconds
+  Relationship pass 15/33: Selective Deposition
+    checkpoint: batch_001_relation_pass_015_raw_output.json
+    triples returned: 3
+    pass elapsed: 8.19 seconds
+  Relationship pass 16/33: Atomic Layer Deposition (ALD)
+    checkpoint: batch_001_relation_pass_016_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.08 seconds
+  Relationship pass 17/33: Passivation Layer
+    checkpoint: batch_001_relation_pass_017_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.67 seconds
+  Relationship pass 18/33: X-ray Photoelectron Spectroscopy (XPS)
+    checkpoint: batch_001_relation_pass_018_raw_output.json
+    triples returned: 2
+    pass elapsed: 13.68 seconds
+  Relationship pass 19/33: Overlay
+    checkpoint: batch_001_relation_pass_019_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.93 seconds
+  Relationship pass 20/33: Critical Dimension
+    checkpoint: batch_001_relation_pass_020_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.80 seconds
+  Relationship pass 21/33: Programmed Defect
+    checkpoint: batch_001_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.97 seconds
+  Relationship pass 22/33: Wafer Geometry
+    checkpoint: batch_001_relation_pass_022_raw_output.json
+    triples returned: 4
+    pass elapsed: 10.34 seconds
+  Relationship pass 23/33: Wafer Flatness
+    checkpoint: batch_001_relation_pass_023_raw_output.json
+    triples returned: 3
+    pass elapsed: 8.50 seconds
+  Relationship pass 24/33: Wafer Shape
+    checkpoint: batch_001_relation_pass_024_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.65 seconds
+  Relationship pass 25/33: Polishing Pad
+    checkpoint: batch_001_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 13.12 seconds
+  Relationship pass 26/33: Polishing Slurry
+    checkpoint: batch_001_relation_pass_026_raw_output.json
+    triples returned: 3
+    pass elapsed: 16.16 seconds
+  Relationship pass 27/33: Colloidal Silica
+    checkpoint: batch_001_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.35 seconds
+  Relationship pass 28/33: Silicon Nitride
+    checkpoint: batch_001_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.37 seconds
+  Relationship pass 29/33: Silicon Dioxide
+    checkpoint: batch_001_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.68 seconds
+  Relationship pass 30/33: Electron Emitter
+    checkpoint: batch_001_relation_pass_030_raw_output.json
+    triples returned: 3
+    pass elapsed: 7.58 seconds
+  Relationship pass 31/33: Silicon Emitter Structure
+    checkpoint: batch_001_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.76 seconds
+  Relationship pass 32/33: Graphene
+    checkpoint: batch_001_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 17.51 seconds
+  Relationship pass 33/33: Plasma Process Chamber
+    checkpoint: batch_001_relation_pass_033_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.53 seconds
+  Relationship raw triples: 71
+  Relationship merged triples: 71
+  Relationship duplicates removed: 0
+  Batch model elapsed: 422.88 seconds
+  Relationship discovery elapsed: 394.83 seconds
+Completed batch_001
+  patents:         10
+  entities:        33
+  triples:         71
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_002
+  Entity discovery elapsed: 37.74 seconds
+  Relationship subject passes: 39
+  Relationship pass 1/39: Wafer
+    checkpoint: batch_002_relation_pass_001_raw_output.json
+    triples returned: 3
+    pass elapsed: 9.65 seconds
+  Relationship pass 2/39: Semiconductor Chip
+    checkpoint: batch_002_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.19 seconds
+  Relationship pass 3/39: Integrated Circuit
+    checkpoint: batch_002_relation_pass_003_raw_output.json
+    triples returned: 1
+    pass elapsed: 17.10 seconds
+  Relationship pass 4/39: Lithography
+    checkpoint: batch_002_relation_pass_004_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.37 seconds
+  Relationship pass 5/39: Deposition
+    checkpoint: batch_002_relation_pass_005_raw_output.json
+    triples returned: 2
+    pass elapsed: 15.56 seconds
+  Relationship pass 6/39: Etching
+    checkpoint: batch_002_relation_pass_006_raw_output.json
+    triples returned: 3
+    pass elapsed: 12.80 seconds
+  Relationship pass 7/39: Chemical Mechanical Polishing
+    checkpoint: batch_002_relation_pass_007_raw_output.json
+    triples returned: 2
+    pass elapsed: 5.93 seconds
+  Relationship pass 8/39: Ion Implantation
+    checkpoint: batch_002_relation_pass_008_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.63 seconds
+  Relationship pass 9/39: Photoresist
+    checkpoint: batch_002_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.77 seconds
+  Relationship pass 10/39: Resist Development
+    checkpoint: batch_002_relation_pass_010_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.63 seconds
+  Relationship pass 11/39: Wafer Cleaning
+    checkpoint: batch_002_relation_pass_011_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.71 seconds
+  Relationship pass 12/39: Wafer Bow
+    checkpoint: batch_002_relation_pass_012_raw_output.json
+    triples returned: 2
+    pass elapsed: 40.75 seconds
+  Relationship pass 13/39: Wafer Warp
+    checkpoint: batch_002_relation_pass_013_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.09 seconds
+  Relationship pass 14/39: Wafer Distortion
+    checkpoint: batch_002_relation_pass_014_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.52 seconds
+  Relationship pass 15/39: Overlay
+    checkpoint: batch_002_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 17.71 seconds
+  Relationship pass 16/39: Overlay Measurement
+    checkpoint: batch_002_relation_pass_016_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.35 seconds
+  Relationship pass 17/39: Metrology Target
+    checkpoint: batch_002_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.99 seconds
+  Relationship pass 18/39: Overlay Mark
+    checkpoint: batch_002_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.84 seconds
+  Relationship pass 19/39: Overlay Mold
+    checkpoint: batch_002_relation_pass_019_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.11 seconds
+  Relationship pass 20/39: Defect
+    checkpoint: batch_002_relation_pass_020_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.49 seconds
+  Relationship pass 21/39: Defect of Interest
+    checkpoint: batch_002_relation_pass_021_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.35 seconds
+  Relationship pass 22/39: Nuisance Event
+    checkpoint: batch_002_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.46 seconds
+  Relationship pass 23/39: Defect Inspection
+    checkpoint: batch_002_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.00 seconds
+  Relationship pass 24/39: Defect Review
+    checkpoint: batch_002_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.10 seconds
+  Relationship pass 25/39: Defect Sampling
+    checkpoint: batch_002_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.52 seconds
+  Relationship pass 26/39: Wafer Inspection Tool
+    checkpoint: batch_002_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.19 seconds
+  Relationship pass 27/39: Metrology Tool
+    checkpoint: batch_002_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.57 seconds
+  Relationship pass 28/39: Scanning Electron Microscope
+    checkpoint: batch_002_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.98 seconds
+  Relationship pass 29/39: Optical Sensor
+    checkpoint: batch_002_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.37 seconds
+  Relationship pass 30/39: Time-Delay Integration Sensor
+    checkpoint: batch_002_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.08 seconds
+  Relationship pass 31/39: Scatterometer
+    checkpoint: batch_002_relation_pass_031_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.81 seconds
+  Relationship pass 32/39: Ceria Particle
+    checkpoint: batch_002_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.27 seconds
+  Relationship pass 33/39: CMP Slurry
+    checkpoint: batch_002_relation_pass_033_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.58 seconds
+  Relationship pass 34/39: Silicon Nitride
+    checkpoint: batch_002_relation_pass_034_raw_output.json
+    triples returned: 0
+    pass elapsed: 11.57 seconds
+  Relationship pass 35/39: Low-k Dielectric
+    checkpoint: batch_002_relation_pass_035_raw_output.json
+    triples returned: 0
+    pass elapsed: 3.48 seconds
+  Relationship pass 36/39: Backside Layer
+    checkpoint: batch_002_relation_pass_036_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.04 seconds
+  Relationship pass 37/39: Array Region
+    checkpoint: batch_002_relation_pass_037_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.49 seconds
+  Relationship pass 38/39: Circuit Layout
+    checkpoint: batch_002_relation_pass_038_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.04 seconds
+  Relationship pass 39/39: Memory Cell
+    checkpoint: batch_002_relation_pass_039_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.69 seconds
+  Relationship raw triples: 56
+  Relationship merged triples: 56
+  Relationship duplicates removed: 0
+  Batch model elapsed: 456.59 seconds
+  Relationship discovery elapsed: 418.85 seconds
+Completed batch_002
+  patents:         10
+  entities:        39
+  triples:         56
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_003
+  Entity discovery elapsed: 29.58 seconds
+  Relationship subject passes: 34
+  Relationship pass 1/34: Wafer
+    checkpoint: batch_003_relation_pass_001_raw_output.json
+    triples returned: 2
+    pass elapsed: 13.09 seconds
+  Relationship pass 2/34: Reticle
+    checkpoint: batch_003_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.40 seconds
+  Relationship pass 3/34: Lithographic Apparatus
+    checkpoint: batch_003_relation_pass_003_raw_output.json
+    triples returned: 4
+    pass elapsed: 14.44 seconds
+  Relationship pass 4/34: Photolithography
+    checkpoint: batch_003_relation_pass_004_raw_output.json
+    triples returned: 4
+    pass elapsed: 10.14 seconds
+  Relationship pass 5/34: Photoresist
+    checkpoint: batch_003_relation_pass_005_raw_output.json
+    triples returned: 2
+    pass elapsed: 15.29 seconds
+  Relationship pass 6/34: Overlay
+    checkpoint: batch_003_relation_pass_006_raw_output.json
+    triples returned: 2
+    pass elapsed: 13.66 seconds
+  Relationship pass 7/34: Critical Dimension
+    checkpoint: batch_003_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.38 seconds
+  Relationship pass 8/34: Metrology Target
+    checkpoint: batch_003_relation_pass_008_raw_output.json
+    triples returned: 4
+    pass elapsed: 20.27 seconds
+  Relationship pass 9/34: Grating
+    checkpoint: batch_003_relation_pass_009_raw_output.json
+    triples returned: 2
+    pass elapsed: 14.23 seconds
+  Relationship pass 10/34: Inspection Apparatus
+    checkpoint: batch_003_relation_pass_010_raw_output.json
+    triples returned: 2
+    pass elapsed: 21.81 seconds
+  Relationship pass 11/34: Scanning Electron Microscope
+    checkpoint: batch_003_relation_pass_011_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.06 seconds
+  Relationship pass 12/34: Scatterometer
+    checkpoint: batch_003_relation_pass_012_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.77 seconds
+  Relationship pass 13/34: Optical Detector
+    checkpoint: batch_003_relation_pass_013_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.99 seconds
+  Relationship pass 14/34: Diffraction Grating
+    checkpoint: batch_003_relation_pass_014_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.59 seconds
+  Relationship pass 15/34: Aerial Image
+    checkpoint: batch_003_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.28 seconds
+  Relationship pass 16/34: Defect
+    checkpoint: batch_003_relation_pass_016_raw_output.json
+    triples returned: 3
+    pass elapsed: 21.60 seconds
+  Relationship pass 17/34: Defect Map
+    checkpoint: batch_003_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.15 seconds
+  Relationship pass 18/34: Chemical Mechanical Polishing
+    checkpoint: batch_003_relation_pass_018_raw_output.json
+    triples returned: 6
+    pass elapsed: 10.34 seconds
+  Relationship pass 19/34: CMP Slurry
+    checkpoint: batch_003_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.96 seconds
+  Relationship pass 20/34: Polishing Pad
+    checkpoint: batch_003_relation_pass_020_raw_output.json
+    triples returned: 3
+    pass elapsed: 9.83 seconds
+  Relationship pass 21/34: Post-CMP Cleaning Composition
+    checkpoint: batch_003_relation_pass_021_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.55 seconds
+  Relationship pass 22/34: Contaminant
+    checkpoint: batch_003_relation_pass_022_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.47 seconds
+  Relationship pass 23/34: Metal Particle
+    checkpoint: batch_003_relation_pass_023_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.99 seconds
+  Relationship pass 24/34: Tungsten Layer
+    checkpoint: batch_003_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.65 seconds
+  Relationship pass 25/34: Low-k Dielectric
+    checkpoint: batch_003_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 29.29 seconds
+  Relationship pass 26/34: EUV Mirror
+    checkpoint: batch_003_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.94 seconds
+  Relationship pass 27/34: EUV Absorber
+    checkpoint: batch_003_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.96 seconds
+  Relationship pass 28/34: EUV Reticle
+    checkpoint: batch_003_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.94 seconds
+  Relationship pass 29/34: Electron Beam
+    checkpoint: batch_003_relation_pass_029_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.08 seconds
+  Relationship pass 30/34: Aperture Array
+    checkpoint: batch_003_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.88 seconds
+  Relationship pass 31/34: Phase Retarder
+    checkpoint: batch_003_relation_pass_031_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.55 seconds
+  Relationship pass 32/34: Mueller Matrix
+    checkpoint: batch_003_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.48 seconds
+  Relationship pass 33/34: Cleavable Surfactant
+    checkpoint: batch_003_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.31 seconds
+  Relationship pass 34/34: Cleaning Process
+    checkpoint: batch_003_relation_pass_034_raw_output.json
+    triples returned: 3
+    pass elapsed: 9.21 seconds
+  Relationship raw triples: 64
+  Relationship merged triples: 64
+  Relationship duplicates removed: 0
+  Batch model elapsed: 420.24 seconds
+  Relationship discovery elapsed: 390.66 seconds
+Completed batch_003
+  patents:         10
+  entities:        34
+  triples:         64
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_004
+  Entity discovery elapsed: 49.14 seconds
+  Relationship subject passes: 38
+  Relationship pass 1/38: Wafer
+    checkpoint: batch_004_relation_pass_001_raw_output.json
+    triples returned: 2
+    pass elapsed: 19.35 seconds
+  Relationship pass 2/38: Semiconductor Device
+    checkpoint: batch_004_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.75 seconds
+  Relationship pass 3/38: Lithography
+    checkpoint: batch_004_relation_pass_003_raw_output.json
+    triples returned: 4
+    pass elapsed: 17.55 seconds
+  Relationship pass 4/38: Photoresist
+    checkpoint: batch_004_relation_pass_004_raw_output.json
+    triples returned: 2
+    pass elapsed: 18.63 seconds
+  Relationship pass 5/38: Patterning Device
+    checkpoint: batch_004_relation_pass_005_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.76 seconds
+  Relationship pass 6/38: Mask
+    checkpoint: batch_004_relation_pass_006_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.70 seconds
+  Relationship pass 7/38: Exposure Tool
+    checkpoint: batch_004_relation_pass_007_raw_output.json
+    triples returned: 3
+    pass elapsed: 12.90 seconds
+  Relationship pass 8/38: Inspection Tool
+    checkpoint: batch_004_relation_pass_008_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.21 seconds
+  Relationship pass 9/38: Metrology Tool
+    checkpoint: batch_004_relation_pass_009_raw_output.json
+    triples returned: 4
+    pass elapsed: 13.62 seconds
+  Relationship pass 10/38: Overlay
+    checkpoint: batch_004_relation_pass_010_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.39 seconds
+  Relationship pass 11/38: Critical Dimension
+    checkpoint: batch_004_relation_pass_011_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.35 seconds
+  Relationship pass 12/38: Defect
+    checkpoint: batch_004_relation_pass_012_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.83 seconds
+  Relationship pass 13/38: Overlay Mark
+    checkpoint: batch_004_relation_pass_013_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.53 seconds
+  Relationship pass 14/38: Alignment Mark
+    checkpoint: batch_004_relation_pass_014_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.15 seconds
+  Relationship pass 15/38: Exposure Field
+    checkpoint: batch_004_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.25 seconds
+  Relationship pass 16/38: Etching
+    checkpoint: batch_004_relation_pass_016_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.48 seconds
+  Relationship pass 17/38: Deposition
+    checkpoint: batch_004_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.93 seconds
+  Relationship pass 18/38: Chemical Mechanical Polishing
+    checkpoint: batch_004_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 27.65 seconds
+  Relationship pass 19/38: Ion Implantation
+    checkpoint: batch_004_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.55 seconds
+  Relationship pass 20/38: Scatterometry
+    checkpoint: batch_004_relation_pass_020_raw_output.json
+    triples returned: 3
+    pass elapsed: 10.75 seconds
+  Relationship pass 21/38: X-ray Scatterometry
+    checkpoint: batch_004_relation_pass_021_raw_output.json
+    triples returned: 2
+    pass elapsed: 15.18 seconds
+  Relationship pass 22/38: Soft X-ray Optic
+    checkpoint: batch_004_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.34 seconds
+  Relationship pass 23/38: Integrated Optical Filter
+    checkpoint: batch_004_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.24 seconds
+  Relationship pass 24/38: Wafer Inspection
+    checkpoint: batch_004_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 14.02 seconds
+  Relationship pass 25/38: E-beam Irradiator
+    checkpoint: batch_004_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.63 seconds
+  Relationship pass 26/38: Detector
+    checkpoint: batch_004_relation_pass_026_raw_output.json
+    triples returned: 3
+    pass elapsed: 12.39 seconds
+  Relationship pass 27/38: Stage
+    checkpoint: batch_004_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.89 seconds
+  Relationship pass 28/38: Radiation Source
+    checkpoint: batch_004_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 20.68 seconds
+  Relationship pass 29/38: Process Parameter
+    checkpoint: batch_004_relation_pass_029_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.89 seconds
+  Relationship pass 30/38: Measurement Recipe
+    checkpoint: batch_004_relation_pass_030_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.76 seconds
+  Relationship pass 31/38: Process Correction Parameter
+    checkpoint: batch_004_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.63 seconds
+  Relationship pass 32/38: Wafer Map
+    checkpoint: batch_004_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.77 seconds
+  Relationship pass 33/38: Virtual Inspection
+    checkpoint: batch_004_relation_pass_033_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.57 seconds
+  Relationship pass 34/38: Wafer Disposition
+    checkpoint: batch_004_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.60 seconds
+  Relationship pass 35/38: Film Thickness
+    checkpoint: batch_004_relation_pass_035_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.68 seconds
+  Relationship pass 36/38: Substrate Deformation
+    checkpoint: batch_004_relation_pass_036_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.85 seconds
+  Relationship pass 37/38: Process Monitoring
+    checkpoint: batch_004_relation_pass_037_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.51 seconds
+  Relationship pass 38/38: Line-Scan Camera
+    checkpoint: batch_004_relation_pass_038_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.59 seconds
+  Relationship raw triples: 61
+  Relationship merged triples: 61
+  Relationship duplicates removed: 0
+  Batch model elapsed: 459.77 seconds
+  Relationship discovery elapsed: 410.63 seconds
+Completed batch_004
+  patents:         10
+  entities:        38
+  triples:         61
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_005
+  Entity discovery elapsed: 38.18 seconds
+  Relationship subject passes: 37
+  Relationship pass 1/37: Wafer
+    checkpoint: batch_005_relation_pass_001_raw_output.json
+    triples returned: 1
+    pass elapsed: 19.56 seconds
+  Relationship pass 2/37: Mask
+    checkpoint: batch_005_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 13.61 seconds
+  Relationship pass 3/37: Photoresist
+    checkpoint: batch_005_relation_pass_003_raw_output.json
+    triples returned: 5
+    pass elapsed: 18.64 seconds
+  Relationship pass 4/37: Lithography
+    checkpoint: batch_005_relation_pass_004_raw_output.json
+    triples returned: 8
+    pass elapsed: 14.54 seconds
+  Relationship pass 5/37: Lithographic Apparatus
+    checkpoint: batch_005_relation_pass_005_raw_output.json
+    triples returned: 4
+    pass elapsed: 18.12 seconds
+  Relationship pass 6/37: Etching
+    checkpoint: batch_005_relation_pass_006_raw_output.json
+    triples returned: 2
+    pass elapsed: 5.63 seconds
+  Relationship pass 7/37: Deposition
+    checkpoint: batch_005_relation_pass_007_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.66 seconds
+  Relationship pass 8/37: Chemical Mechanical Polishing
+    checkpoint: batch_005_relation_pass_008_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.71 seconds
+  Relationship pass 9/37: Wafer Geometry Characterization
+    checkpoint: batch_005_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.26 seconds
+  Relationship pass 10/37: Film Deposition
+    checkpoint: batch_005_relation_pass_010_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.88 seconds
+  Relationship pass 11/37: Backside Film
+    checkpoint: batch_005_relation_pass_011_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.57 seconds
+  Relationship pass 12/37: Film Stress
+    checkpoint: batch_005_relation_pass_012_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.89 seconds
+  Relationship pass 13/37: In-Plane Displacement
+    checkpoint: batch_005_relation_pass_013_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.79 seconds
+  Relationship pass 14/37: Overlay
+    checkpoint: batch_005_relation_pass_014_raw_output.json
+    triples returned: 2
+    pass elapsed: 15.05 seconds
+  Relationship pass 15/37: Critical Dimension
+    checkpoint: batch_005_relation_pass_015_raw_output.json
+    triples returned: 3
+    pass elapsed: 10.96 seconds
+  Relationship pass 16/37: Focus
+    checkpoint: batch_005_relation_pass_016_raw_output.json
+    triples returned: 1
+    pass elapsed: 15.05 seconds
+  Relationship pass 17/37: Exposure Dose
+    checkpoint: batch_005_relation_pass_017_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.37 seconds
+  Relationship pass 18/37: Process Window
+    checkpoint: batch_005_relation_pass_018_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.26 seconds
+  Relationship pass 19/37: Lithographic Pattern
+    checkpoint: batch_005_relation_pass_019_raw_output.json
+    triples returned: 3
+    pass elapsed: 21.71 seconds
+  Relationship pass 20/37: Defect
+    checkpoint: batch_005_relation_pass_020_raw_output.json
+    triples returned: 3
+    pass elapsed: 28.46 seconds
+  Relationship pass 21/37: Stochastic Defect
+    checkpoint: batch_005_relation_pass_021_raw_output.json
+    triples returned: 4
+    pass elapsed: 11.05 seconds
+  Relationship pass 22/37: Photoresist Thickness
+    checkpoint: batch_005_relation_pass_022_raw_output.json
+    triples returned: 2
+    pass elapsed: 13.92 seconds
+  Relationship pass 23/37: Scanning Electron Microscope
+    checkpoint: batch_005_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 15.92 seconds
+  Relationship pass 24/37: Optical Inspection Tool
+    checkpoint: batch_005_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.30 seconds
+  Relationship pass 25/37: Metrology Tool
+    checkpoint: batch_005_relation_pass_025_raw_output.json
+    triples returned: 3
+    pass elapsed: 7.27 seconds
+  Relationship pass 26/37: Optical Scatterometry
+    checkpoint: batch_005_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.53 seconds
+  Relationship pass 27/37: Small-Angle X-Ray Scattering
+    checkpoint: batch_005_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.40 seconds
+  Relationship pass 28/37: Copper Interconnect
+    checkpoint: batch_005_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.70 seconds
+  Relationship pass 29/37: Inter-Layer Dielectric
+    checkpoint: batch_005_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.60 seconds
+  Relationship pass 30/37: Trench
+    checkpoint: batch_005_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.53 seconds
+  Relationship pass 31/37: Diffusion Barrier Liner
+    checkpoint: batch_005_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.65 seconds
+  Relationship pass 32/37: Void
+    checkpoint: batch_005_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.19 seconds
+  Relationship pass 33/37: Thermal Annealing
+    checkpoint: batch_005_relation_pass_033_raw_output.json
+    triples returned: 0
+    pass elapsed: 8.49 seconds
+  Relationship pass 34/37: Electron Beam
+    checkpoint: batch_005_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 15.78 seconds
+  Relationship pass 35/37: Photocathode
+    checkpoint: batch_005_relation_pass_035_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.94 seconds
+  Relationship pass 36/37: Diffractive Optical Element
+    checkpoint: batch_005_relation_pass_036_raw_output.json
+    triples returned: 0
+    pass elapsed: 3.22 seconds
+  Relationship pass 37/37: Microlens Array
+    checkpoint: batch_005_relation_pass_037_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.73 seconds
+  Relationship raw triples: 68
+  Relationship merged triples: 68
+  Relationship duplicates removed: 0
+  Batch model elapsed: 449.22 seconds
+  Relationship discovery elapsed: 411.04 seconds
+Completed batch_005
+  patents:         10
+  entities:        37
+  triples:         68
+  entity valid:    True
+  relation valid:  True
+Discovery stage elapsed: 2208.76 seconds
+
+
+Merge input summary
+-------------------
+  discovery ontologies:        5
+  total entities:            181
+  unique entities:           135
+  entities in 2+ batches:    24
+  entities in all batches:   3
+  entity duplicate rate:     0.254
+  total triples:             320
+  unique triples:            293
+  triples in 2+ batches:     20
+  triple duplicate rate:     0.084
+  unique relations:          18
+  summary file:              /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_210649_gpt-6-luna/analysis/discovery_stage_summary.json
+  Semantic refinement elapsed: 102.06 seconds
+
+Completed curation ontology
+  discovery ontologies:  5
+  discovery entities:    181
+  discovery triples:     320
+  consolidated entities: 135
+  consolidated triples:  293
+  refinement entities:   135
+  refinement triples:    293
+  semantic entities:     132
+  semantic triples:      287
+  final entities:        132
+  final triples:         287
+  entity evidence:       181
+  triple evidence:       319
+  supporting patents:    48
+  valid JSON:            True
+  invalid endpoint triples removed: 0
+Curation stage elapsed: 102.10 seconds
+
+
+Merge effect summary
+--------------------
+  entities:      181 raw / 135 unique -> 132 final
+  retained exact: 131
+  likely curationd:  2
+  removed:        2
+  added by curation: 1
+  triples:       320 raw / 293 unique -> 287 final
+  relations:     18 -> 18
+  summary file:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_210649_gpt-6-luna/analysis/curation_effect_summary.json
+
+exp12_domain_adaptive_v_generic complete
+-------------------------------------
+Run summary:          /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_210649_gpt-6-luna/run_summary.json
+Final ontology:       /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_210649_gpt-6-luna/final_ontology/ontology_output.json
+Final entities:       132
+Final triples:        287
+Discovery runtime:    2208.76s
+Curation runtime:     102.10s
+Pipeline runtime:     2310.86s
+Semantic refinement:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_210649_gpt-6-luna/final_ontology/semantic_refinement_output.json
+Rehydration metadata: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_210649_gpt-6-luna/final_ontology/rehydration_metadata.json
+
+Next scoring command:
+python /home/kevin/repos/praxis/python/score_ontology_output_v3.py --gold-dir /home/kevin/repos/praxis/gold_standard/gold_standard_v1_0 --llm-output /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_210649_gpt-6-luna/final_ontology/ontology_output.json --out-dir /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_210649_gpt-6-luna/scoring --ontology-version gold_standard_v1_0 
+
+============================================================
+COMPLETED GPT-6 Luna
+Condition: domain_adaptive
+Run:       2
+Finished:  Mon Oct 26 09:45:20 PM PDT 2026
+============================================================
+
+
+============================================================
+Starting GPT-6 Luna
+Condition: domain_adaptive
+Run:       3
+Started:   Mon Oct 26 09:45:20 PM PDT 2026
+============================================================
+
+Resume mode:           disabled
+---------------------------------------------
+Experiment name:       exp12_domain_adaptive_v_generic
+Output directory:      /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_214521_gpt-6-luna
+Ontology version:      gold_standard_v1_0
+Extraction version:    ontology_corpus_induction_v1_8
+Provider:              openai
+Model:                 gpt-6-luna
+Reasoning effort:      medium
+Notes:                 Experiment 12 GPT-6 Luna domain_adaptive production run 3; frozen 50-patent corpus; reasoning effort medium
+Sample size:           50
+Sample seed:           42
+Batch size:            10
+Discovery mode:        batch
+Claims to use:         2
+Chunks to use:         2
+Discovery protocol:    v4.2_split_discovery
+Prompt condition:      domain_adaptive
+Entity prompt:         v4.2_entity_discovery
+Relation prompt:       v4.4_relation_discovery
+Curation prompt:       v3_corpus_curation
+---------------------------------------------
+
+Using frozen patent selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/corpus_selection.json
+Validated frozen corpus (50 patents, 5 batches).
+Selected patents: 50
+Patent batches:   5
+  batch_001: 10 patents
+  batch_002: 10 patents
+  batch_003: 10 patents
+  batch_004: 10 patents
+  batch_005: 10 patents
+
+Wrote corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_214521_gpt-6-luna/corpus_selection.json
+
+
+Running two-stage discovery ontology induction for batch_001
+  Entity discovery elapsed: 29.09 seconds
+  Relationship subject passes: 34
+  Relationship pass 1/34: Wafer
+    checkpoint: batch_001_relation_pass_001_raw_output.json
+    triples returned: 4
+    pass elapsed: 16.05 seconds
+  Relationship pass 2/34: Reference Substrate
+    checkpoint: batch_001_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.04 seconds
+  Relationship pass 3/34: Semiconductor Inspection Tool
+    checkpoint: batch_001_relation_pass_003_raw_output.json
+    triples returned: 1
+    pass elapsed: 15.46 seconds
+  Relationship pass 4/34: Metrology Tool
+    checkpoint: batch_001_relation_pass_004_raw_output.json
+    triples returned: 4
+    pass elapsed: 14.13 seconds
+  Relationship pass 5/34: Scanning Electron Microscope
+    checkpoint: batch_001_relation_pass_005_raw_output.json
+    triples returned: 4
+    pass elapsed: 20.89 seconds
+  Relationship pass 6/34: X-ray Photoelectron Spectroscopy
+    checkpoint: batch_001_relation_pass_006_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.54 seconds
+  Relationship pass 7/34: Flatness Inspection Tool
+    checkpoint: batch_001_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.83 seconds
+  Relationship pass 8/34: Electron Emitter
+    checkpoint: batch_001_relation_pass_008_raw_output.json
+    triples returned: 3
+    pass elapsed: 13.41 seconds
+  Relationship pass 9/34: Silicon
+    checkpoint: batch_001_relation_pass_009_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.60 seconds
+  Relationship pass 10/34: Graphene
+    checkpoint: batch_001_relation_pass_010_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.58 seconds
+  Relationship pass 11/34: Polishing Pad
+    checkpoint: batch_001_relation_pass_011_raw_output.json
+    triples returned: 1
+    pass elapsed: 13.93 seconds
+  Relationship pass 12/34: Process Chamber
+    checkpoint: batch_001_relation_pass_012_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.16 seconds
+  Relationship pass 13/34: Substrate Support
+    checkpoint: batch_001_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.32 seconds
+  Relationship pass 14/34: Lithography
+    checkpoint: batch_001_relation_pass_014_raw_output.json
+    triples returned: 2
+    pass elapsed: 15.77 seconds
+  Relationship pass 15/34: Chemical Mechanical Polishing
+    checkpoint: batch_001_relation_pass_015_raw_output.json
+    triples returned: 3
+    pass elapsed: 15.67 seconds
+  Relationship pass 16/34: Selective Deposition
+    checkpoint: batch_001_relation_pass_016_raw_output.json
+    triples returned: 4
+    pass elapsed: 9.72 seconds
+  Relationship pass 17/34: Atomic Layer Deposition
+    checkpoint: batch_001_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.19 seconds
+  Relationship pass 18/34: Etching
+    checkpoint: batch_001_relation_pass_018_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.47 seconds
+  Relationship pass 19/34: Post-CMP Cleaning
+    checkpoint: batch_001_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 13.21 seconds
+  Relationship pass 20/34: Calibration
+    checkpoint: batch_001_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.71 seconds
+  Relationship pass 21/34: Overlay Measurement
+    checkpoint: batch_001_relation_pass_021_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.54 seconds
+  Relationship pass 22/34: Critical Dimension
+    checkpoint: batch_001_relation_pass_022_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.04 seconds
+  Relationship pass 23/34: Wafer Geometry
+    checkpoint: batch_001_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 13.93 seconds
+  Relationship pass 24/34: Surface Roughness
+    checkpoint: batch_001_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.92 seconds
+  Relationship pass 25/34: Stochastic Defect
+    checkpoint: batch_001_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 15.68 seconds
+  Relationship pass 26/34: Void Defect
+    checkpoint: batch_001_relation_pass_026_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.39 seconds
+  Relationship pass 27/34: Particle
+    checkpoint: batch_001_relation_pass_027_raw_output.json
+    triples returned: 2
+    pass elapsed: 18.94 seconds
+  Relationship pass 28/34: Programmed Defect
+    checkpoint: batch_001_relation_pass_028_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.65 seconds
+  Relationship pass 29/34: Copper Wiring
+    checkpoint: batch_001_relation_pass_029_raw_output.json
+    triples returned: 2
+    pass elapsed: 16.08 seconds
+  Relationship pass 30/34: Silicon Nitride
+    checkpoint: batch_001_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.35 seconds
+  Relationship pass 31/34: Silicon Dioxide
+    checkpoint: batch_001_relation_pass_031_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.70 seconds
+  Relationship pass 32/34: Silica Slurry
+    checkpoint: batch_001_relation_pass_032_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.77 seconds
+  Relationship pass 33/34: Passivation Layer
+    checkpoint: batch_001_relation_pass_033_raw_output.json
+    triples returned: 2
+    pass elapsed: 15.46 seconds
+  Relationship pass 34/34: Defect Review Tool
+    checkpoint: batch_001_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.55 seconds
+  Relationship raw triples: 64
+  Relationship merged triples: 64
+  Relationship duplicates removed: 0
+  Batch model elapsed: 431.81 seconds
+  Relationship discovery elapsed: 402.72 seconds
+Completed batch_001
+  patents:         10
+  entities:        34
+  triples:         64
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_002
+  Entity discovery elapsed: 24.57 seconds
+  Relationship subject passes: 36
+  Relationship pass 1/36: Wafer
+    checkpoint: batch_002_relation_pass_001_raw_output.json
+    triples returned: 2
+    pass elapsed: 13.71 seconds
+  Relationship pass 2/36: Semiconductor Substrate
+    checkpoint: batch_002_relation_pass_002_raw_output.json
+    triples returned: 4
+    pass elapsed: 16.38 seconds
+  Relationship pass 3/36: Semiconductor Device
+    checkpoint: batch_002_relation_pass_003_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.62 seconds
+  Relationship pass 4/36: Semiconductor Chip
+    checkpoint: batch_002_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.17 seconds
+  Relationship pass 5/36: Lithography
+    checkpoint: batch_002_relation_pass_005_raw_output.json
+    triples returned: 3
+    pass elapsed: 7.98 seconds
+  Relationship pass 6/36: Deposition
+    checkpoint: batch_002_relation_pass_006_raw_output.json
+    triples returned: 2
+    pass elapsed: 19.41 seconds
+  Relationship pass 7/36: Etching
+    checkpoint: batch_002_relation_pass_007_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.12 seconds
+  Relationship pass 8/36: Chemical Mechanical Polishing
+    checkpoint: batch_002_relation_pass_008_raw_output.json
+    triples returned: 4
+    pass elapsed: 11.77 seconds
+  Relationship pass 9/36: Photoresist
+    checkpoint: batch_002_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.96 seconds
+  Relationship pass 10/36: Overlay
+    checkpoint: batch_002_relation_pass_010_raw_output.json
+    triples returned: 2
+    pass elapsed: 15.25 seconds
+  Relationship pass 11/36: Overlay Measurement
+    checkpoint: batch_002_relation_pass_011_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.65 seconds
+  Relationship pass 12/36: Wafer Bow
+    checkpoint: batch_002_relation_pass_012_raw_output.json
+    triples returned: 3
+    pass elapsed: 14.85 seconds
+  Relationship pass 13/36: Wafer Warp
+    checkpoint: batch_002_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 13.71 seconds
+  Relationship pass 14/36: Wafer Stress
+    checkpoint: batch_002_relation_pass_014_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.34 seconds
+  Relationship pass 15/36: Backside Layer
+    checkpoint: batch_002_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.60 seconds
+  Relationship pass 16/36: Defect
+    checkpoint: batch_002_relation_pass_016_raw_output.json
+    triples returned: 3
+    pass elapsed: 14.13 seconds
+  Relationship pass 17/36: Particle
+    checkpoint: batch_002_relation_pass_017_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.87 seconds
+  Relationship pass 18/36: Defect Inspection
+    checkpoint: batch_002_relation_pass_018_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.18 seconds
+  Relationship pass 19/36: Defect Review
+    checkpoint: batch_002_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.19 seconds
+  Relationship pass 20/36: Inspection Tool
+    checkpoint: batch_002_relation_pass_020_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.60 seconds
+  Relationship pass 21/36: Metrology Tool
+    checkpoint: batch_002_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.06 seconds
+  Relationship pass 22/36: Optical Sensor
+    checkpoint: batch_002_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.53 seconds
+  Relationship pass 23/36: Time-Delay Integration Sensor
+    checkpoint: batch_002_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.46 seconds
+  Relationship pass 24/36: Metrology Target
+    checkpoint: batch_002_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.66 seconds
+  Relationship pass 25/36: Alignment Mark
+    checkpoint: batch_002_relation_pass_025_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.47 seconds
+  Relationship pass 26/36: Overlay Mark
+    checkpoint: batch_002_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.04 seconds
+  Relationship pass 27/36: Overlay Mold
+    checkpoint: batch_002_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.35 seconds
+  Relationship pass 28/36: Array Region
+    checkpoint: batch_002_relation_pass_028_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.32 seconds
+  Relationship pass 29/36: Defect Sample
+    checkpoint: batch_002_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.21 seconds
+  Relationship pass 30/36: Ceria Particle
+    checkpoint: batch_002_relation_pass_030_raw_output.json
+    triples returned: 3
+    pass elapsed: 8.19 seconds
+  Relationship pass 31/36: CMP Slurry
+    checkpoint: batch_002_relation_pass_031_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.45 seconds
+  Relationship pass 32/36: Post-CMP Cleaning
+    checkpoint: batch_002_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.02 seconds
+  Relationship pass 33/36: Silicon Nitride
+    checkpoint: batch_002_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.05 seconds
+  Relationship pass 34/36: Silicon Oxide
+    checkpoint: batch_002_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.78 seconds
+  Relationship pass 35/36: Low-k Dielectric
+    checkpoint: batch_002_relation_pass_035_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.73 seconds
+  Relationship pass 36/36: Circuit Layout
+    checkpoint: batch_002_relation_pass_036_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.65 seconds
+  Relationship raw triples: 58
+  Relationship merged triples: 58
+  Relationship duplicates removed: 0
+  Batch model elapsed: 373.14 seconds
+  Relationship discovery elapsed: 348.57 seconds
+Completed batch_002
+  patents:         10
+  entities:        36
+  triples:         58
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_003
+  Entity discovery elapsed: 28.76 seconds
+  Relationship subject passes: 36
+  Relationship pass 1/36: Wafer
+    checkpoint: batch_003_relation_pass_001_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.26 seconds
+  Relationship pass 2/36: Photomask
+    checkpoint: batch_003_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.39 seconds
+  Relationship pass 3/36: Lithographic Apparatus
+    checkpoint: batch_003_relation_pass_003_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.77 seconds
+  Relationship pass 4/36: Lithography Process
+    checkpoint: batch_003_relation_pass_004_raw_output.json
+    triples returned: 3
+    pass elapsed: 13.46 seconds
+  Relationship pass 5/36: Photoresist
+    checkpoint: batch_003_relation_pass_005_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.42 seconds
+  Relationship pass 6/36: Defect
+    checkpoint: batch_003_relation_pass_006_raw_output.json
+    triples returned: 3
+    pass elapsed: 28.46 seconds
+  Relationship pass 7/36: Scanning Electron Microscope
+    checkpoint: batch_003_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.53 seconds
+  Relationship pass 8/36: Optical Measuring Tool
+    checkpoint: batch_003_relation_pass_008_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.35 seconds
+  Relationship pass 9/36: Aerial Image
+    checkpoint: batch_003_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 14.39 seconds
+  Relationship pass 10/36: Overlay
+    checkpoint: batch_003_relation_pass_010_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.29 seconds
+  Relationship pass 11/36: Overlay Measurement
+    checkpoint: batch_003_relation_pass_011_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.88 seconds
+  Relationship pass 12/36: Critical Dimension
+    checkpoint: batch_003_relation_pass_012_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.75 seconds
+  Relationship pass 13/36: Metrology Target
+    checkpoint: batch_003_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 16.28 seconds
+  Relationship pass 14/36: Grating
+    checkpoint: batch_003_relation_pass_014_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.90 seconds
+  Relationship pass 15/36: Scatterometer
+    checkpoint: batch_003_relation_pass_015_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.44 seconds
+  Relationship pass 16/36: Inspection Apparatus
+    checkpoint: batch_003_relation_pass_016_raw_output.json
+    triples returned: 1
+    pass elapsed: 18.23 seconds
+  Relationship pass 17/36: Chemical Mechanical Planarization
+    checkpoint: batch_003_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 28.77 seconds
+  Relationship pass 18/36: Post-CMP Cleaning Composition
+    checkpoint: batch_003_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.47 seconds
+  Relationship pass 19/36: Metal Particle
+    checkpoint: batch_003_relation_pass_019_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.04 seconds
+  Relationship pass 20/36: Tungsten-Containing Layer
+    checkpoint: batch_003_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.14 seconds
+  Relationship pass 21/36: Low-k Dielectric
+    checkpoint: batch_003_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.88 seconds
+  Relationship pass 22/36: Copper Interconnect
+    checkpoint: batch_003_relation_pass_022_raw_output.json
+    triples returned: 2
+    pass elapsed: 18.33 seconds
+  Relationship pass 23/36: Overlay Error Measuring Device
+    checkpoint: batch_003_relation_pass_023_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.80 seconds
+  Relationship pass 24/36: Mueller Matrix
+    checkpoint: batch_003_relation_pass_024_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.64 seconds
+  Relationship pass 25/36: Phase Retarder
+    checkpoint: batch_003_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.05 seconds
+  Relationship pass 26/36: Polarizer
+    checkpoint: batch_003_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.38 seconds
+  Relationship pass 27/36: Analyzer
+    checkpoint: batch_003_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.24 seconds
+  Relationship pass 28/36: Detector
+    checkpoint: batch_003_relation_pass_028_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.68 seconds
+  Relationship pass 29/36: Extreme Ultraviolet Radiation
+    checkpoint: batch_003_relation_pass_029_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.03 seconds
+  Relationship pass 30/36: Aperture Array
+    checkpoint: batch_003_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.11 seconds
+  Relationship pass 31/36: Electron Beam
+    checkpoint: batch_003_relation_pass_031_raw_output.json
+    triples returned: 2
+    pass elapsed: 20.68 seconds
+  Relationship pass 32/36: EUV Mirror
+    checkpoint: batch_003_relation_pass_032_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.37 seconds
+  Relationship pass 33/36: EUV Absorbing Structure
+    checkpoint: batch_003_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.37 seconds
+  Relationship pass 34/36: Self-Assembled Monolayer
+    checkpoint: batch_003_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.04 seconds
+  Relationship pass 35/36: Cleavable Surfactant
+    checkpoint: batch_003_relation_pass_035_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.77 seconds
+  Relationship pass 36/36: Semiconductor Substrate Cleaning
+    checkpoint: batch_003_relation_pass_036_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.68 seconds
+  Relationship raw triples: 53
+  Relationship merged triples: 53
+  Relationship duplicates removed: 0
+  Batch model elapsed: 436.11 seconds
+  Relationship discovery elapsed: 407.35 seconds
+Completed batch_003
+  patents:         10
+  entities:        36
+  triples:         53
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_004
+  Entity discovery elapsed: 46.78 seconds
+  Relationship subject passes: 35
+  Relationship pass 1/35: Wafer
+    checkpoint: batch_004_relation_pass_001_raw_output.json
+    triples returned: 3
+    pass elapsed: 20.07 seconds
+  Relationship pass 2/35: Lithography Process
+    checkpoint: batch_004_relation_pass_002_raw_output.json
+    triples returned: 3
+    pass elapsed: 13.42 seconds
+  Relationship pass 3/35: Patterning Device
+    checkpoint: batch_004_relation_pass_003_raw_output.json
+    triples returned: 1
+    pass elapsed: 13.72 seconds
+  Relationship pass 4/35: Mask
+    checkpoint: batch_004_relation_pass_004_raw_output.json
+    triples returned: 3
+    pass elapsed: 8.18 seconds
+  Relationship pass 5/35: Photoresist
+    checkpoint: batch_004_relation_pass_005_raw_output.json
+    triples returned: 3
+    pass elapsed: 9.33 seconds
+  Relationship pass 6/35: Exposure Process
+    checkpoint: batch_004_relation_pass_006_raw_output.json
+    triples returned: 4
+    pass elapsed: 16.38 seconds
+  Relationship pass 7/35: Etching
+    checkpoint: batch_004_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.75 seconds
+  Relationship pass 8/35: Deposition
+    checkpoint: batch_004_relation_pass_008_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.24 seconds
+  Relationship pass 9/35: Chemical Mechanical Polishing
+    checkpoint: batch_004_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.60 seconds
+  Relationship pass 10/35: Ion Implantation
+    checkpoint: batch_004_relation_pass_010_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.68 seconds
+  Relationship pass 11/35: Metrology Tool
+    checkpoint: batch_004_relation_pass_011_raw_output.json
+    triples returned: 3
+    pass elapsed: 16.07 seconds
+  Relationship pass 12/35: Inspection Tool
+    checkpoint: batch_004_relation_pass_012_raw_output.json
+    triples returned: 4
+    pass elapsed: 15.36 seconds
+  Relationship pass 13/35: Defect
+    checkpoint: batch_004_relation_pass_013_raw_output.json
+    triples returned: 4
+    pass elapsed: 11.68 seconds
+  Relationship pass 14/35: Overlay
+    checkpoint: batch_004_relation_pass_014_raw_output.json
+    triples returned: 2
+    pass elapsed: 13.20 seconds
+  Relationship pass 15/35: Critical Dimension
+    checkpoint: batch_004_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.09 seconds
+  Relationship pass 16/35: Overlay Mark
+    checkpoint: batch_004_relation_pass_016_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.59 seconds
+  Relationship pass 17/35: Alignment Mark
+    checkpoint: batch_004_relation_pass_017_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.09 seconds
+  Relationship pass 18/35: Exposure Field
+    checkpoint: batch_004_relation_pass_018_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.29 seconds
+  Relationship pass 19/35: Die
+    checkpoint: batch_004_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.94 seconds
+  Relationship pass 20/35: Process Correction Parameter
+    checkpoint: batch_004_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.83 seconds
+  Relationship pass 21/35: Process Apparatus
+    checkpoint: batch_004_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.47 seconds
+  Relationship pass 22/35: Wafer Deformation
+    checkpoint: batch_004_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.76 seconds
+  Relationship pass 23/35: Measurement Recipe
+    checkpoint: batch_004_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.45 seconds
+  Relationship pass 24/35: X-ray Scatterometry
+    checkpoint: batch_004_relation_pass_024_raw_output.json
+    triples returned: 2
+    pass elapsed: 16.59 seconds
+  Relationship pass 25/35: Soft X-ray
+    checkpoint: batch_004_relation_pass_025_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.53 seconds
+  Relationship pass 26/35: Optical Filter
+    checkpoint: batch_004_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.43 seconds
+  Relationship pass 27/35: Multilayer Optic
+    checkpoint: batch_004_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.41 seconds
+  Relationship pass 28/35: Higher Harmonic Generation Source
+    checkpoint: batch_004_relation_pass_028_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.17 seconds
+  Relationship pass 29/35: Gas Jet
+    checkpoint: batch_004_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.88 seconds
+  Relationship pass 30/35: E-beam Irradiator
+    checkpoint: batch_004_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.83 seconds
+  Relationship pass 31/35: Detector
+    checkpoint: batch_004_relation_pass_031_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.60 seconds
+  Relationship pass 32/35: Camera
+    checkpoint: batch_004_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.42 seconds
+  Relationship pass 33/35: Stage
+    checkpoint: batch_004_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 14.85 seconds
+  Relationship pass 34/35: Wafer Surface
+    checkpoint: batch_004_relation_pass_034_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.09 seconds
+  Relationship pass 35/35: Resist Development
+    checkpoint: batch_004_relation_pass_035_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.17 seconds
+  Relationship raw triples: 62
+  Relationship merged triples: 62
+  Relationship duplicates removed: 0
+  Batch model elapsed: 400.99 seconds
+  Relationship discovery elapsed: 354.21 seconds
+Completed batch_004
+  patents:         10
+  entities:        35
+  triples:         62
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_005
+  Entity discovery elapsed: 31.32 seconds
+  Relationship subject passes: 36
+  Relationship pass 1/36: Wafer
+    checkpoint: batch_005_relation_pass_001_raw_output.json
+    triples returned: 2
+    pass elapsed: 23.35 seconds
+  Relationship pass 2/36: Lithography Process
+    checkpoint: batch_005_relation_pass_002_raw_output.json
+    triples returned: 5
+    pass elapsed: 22.83 seconds
+  Relationship pass 3/36: Photoresist
+    checkpoint: batch_005_relation_pass_003_raw_output.json
+    triples returned: 2
+    pass elapsed: 21.71 seconds
+  Relationship pass 4/36: Mask
+    checkpoint: batch_005_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.62 seconds
+  Relationship pass 5/36: Lithographic Apparatus
+    checkpoint: batch_005_relation_pass_005_raw_output.json
+    triples returned: 4
+    pass elapsed: 18.53 seconds
+  Relationship pass 6/36: Metrology Tool
+    checkpoint: batch_005_relation_pass_006_raw_output.json
+    triples returned: 4
+    pass elapsed: 10.54 seconds
+  Relationship pass 7/36: Inspection Tool
+    checkpoint: batch_005_relation_pass_007_raw_output.json
+    triples returned: 0
+    pass elapsed: 11.16 seconds
+  Relationship pass 8/36: Scanning Electron Microscope
+    checkpoint: batch_005_relation_pass_008_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.37 seconds
+  Relationship pass 9/36: Overlay
+    checkpoint: batch_005_relation_pass_009_raw_output.json
+    triples returned: 2
+    pass elapsed: 14.54 seconds
+  Relationship pass 10/36: Overlay Measurement
+    checkpoint: batch_005_relation_pass_010_raw_output.json
+    triples returned: 1
+    pass elapsed: 27.54 seconds
+  Relationship pass 11/36: Critical Dimension
+    checkpoint: batch_005_relation_pass_011_raw_output.json
+    triples returned: 3
+    pass elapsed: 16.18 seconds
+  Relationship pass 12/36: Focus
+    checkpoint: batch_005_relation_pass_012_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.97 seconds
+  Relationship pass 13/36: Exposure Dose
+    checkpoint: batch_005_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 24.68 seconds
+  Relationship pass 14/36: Film Thickness
+    checkpoint: batch_005_relation_pass_014_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.22 seconds
+  Relationship pass 15/36: In-Plane Displacement
+    checkpoint: batch_005_relation_pass_015_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.75 seconds
+  Relationship pass 16/36: Wafer Geometry
+    checkpoint: batch_005_relation_pass_016_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.32 seconds
+  Relationship pass 17/36: Film Stress
+    checkpoint: batch_005_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.60 seconds
+  Relationship pass 18/36: Backside Film
+    checkpoint: batch_005_relation_pass_018_raw_output.json
+    triples returned: 3
+    pass elapsed: 13.62 seconds
+  Relationship pass 19/36: Lithographic Pattern
+    checkpoint: batch_005_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.42 seconds
+  Relationship pass 20/36: Process Window
+    checkpoint: batch_005_relation_pass_020_raw_output.json
+    triples returned: 3
+    pass elapsed: 9.01 seconds
+  Relationship pass 21/36: Pattern Defect
+    checkpoint: batch_005_relation_pass_021_raw_output.json
+    triples returned: 3
+    pass elapsed: 27.75 seconds
+  Relationship pass 22/36: Bridging Defect
+    checkpoint: batch_005_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 13.01 seconds
+  Relationship pass 23/36: Line Break Defect
+    checkpoint: batch_005_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 18.02 seconds
+  Relationship pass 24/36: Metal Interconnect
+    checkpoint: batch_005_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.63 seconds
+  Relationship pass 25/36: Dielectric Layer
+    checkpoint: batch_005_relation_pass_025_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.22 seconds
+  Relationship pass 26/36: Trench
+    checkpoint: batch_005_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.45 seconds
+  Relationship pass 27/36: Diffusion Barrier Liner
+    checkpoint: batch_005_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.83 seconds
+  Relationship pass 28/36: Copper
+    checkpoint: batch_005_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.50 seconds
+  Relationship pass 29/36: Etching
+    checkpoint: batch_005_relation_pass_029_raw_output.json
+    triples returned: 3
+    pass elapsed: 9.63 seconds
+  Relationship pass 30/36: Deposition
+    checkpoint: batch_005_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 14.64 seconds
+  Relationship pass 31/36: Chemical Mechanical Planarization
+    checkpoint: batch_005_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 18.13 seconds
+  Relationship pass 32/36: Optical Scatterometry
+    checkpoint: batch_005_relation_pass_032_raw_output.json
+    triples returned: 2
+    pass elapsed: 4.71 seconds
+  Relationship pass 33/36: Small-Angle X-ray Scattering
+    checkpoint: batch_005_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.47 seconds
+  Relationship pass 34/36: Photocathode
+    checkpoint: batch_005_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.92 seconds
+  Relationship pass 35/36: Electron Beam
+    checkpoint: batch_005_relation_pass_035_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.16 seconds
+  Relationship pass 36/36: Microlens Array
+    checkpoint: batch_005_relation_pass_036_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.73 seconds
+  Relationship raw triples: 60
+  Relationship merged triples: 60
+  Relationship duplicates removed: 0
+  Batch model elapsed: 488.14 seconds
+  Relationship discovery elapsed: 456.82 seconds
+Completed batch_005
+  patents:         10
+  entities:        36
+  triples:         60
+  entity valid:    True
+  relation valid:  True
+Discovery stage elapsed: 2130.25 seconds
+
+
+Merge input summary
+-------------------
+  discovery ontologies:        5
+  total entities:            177
+  unique entities:           129
+  entities in 2+ batches:    27
+  entities in all batches:   1
+  entity duplicate rate:     0.271
+  total triples:             297
+  unique triples:            281
+  triples in 2+ batches:     11
+  triple duplicate rate:     0.054
+  unique relations:          17
+  summary file:              /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_214521_gpt-6-luna/analysis/discovery_stage_summary.json
+  Semantic refinement elapsed: 83.94 seconds
+
+Completed curation ontology
+  discovery ontologies:  5
+  discovery entities:    177
+  discovery triples:     297
+  consolidated entities: 129
+  consolidated triples:  281
+  refinement entities:   129
+  refinement triples:    281
+  semantic entities:     123
+  semantic triples:      275
+  final entities:        123
+  final triples:         275
+  entity evidence:       177
+  triple evidence:       295
+  supporting patents:    50
+  valid JSON:            True
+  invalid endpoint triples removed: 0
+Curation stage elapsed: 83.98 seconds
+
+
+Merge effect summary
+--------------------
+  entities:      177 raw / 129 unique -> 123 final
+  retained exact: 123
+  likely curationd:  3
+  removed:        3
+  added by curation: 0
+  triples:       297 raw / 281 unique -> 275 final
+  relations:     17 -> 17
+  summary file:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_214521_gpt-6-luna/analysis/curation_effect_summary.json
+
+exp12_domain_adaptive_v_generic complete
+-------------------------------------
+Run summary:          /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_214521_gpt-6-luna/run_summary.json
+Final ontology:       /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_214521_gpt-6-luna/final_ontology/ontology_output.json
+Final entities:       123
+Final triples:        275
+Discovery runtime:    2130.25s
+Curation runtime:     83.98s
+Pipeline runtime:     2214.23s
+Semantic refinement:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_214521_gpt-6-luna/final_ontology/semantic_refinement_output.json
+Rehydration metadata: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_214521_gpt-6-luna/final_ontology/rehydration_metadata.json
+
+Next scoring command:
+python /home/kevin/repos/praxis/python/score_ontology_output_v3.py --gold-dir /home/kevin/repos/praxis/gold_standard/gold_standard_v1_0 --llm-output /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_214521_gpt-6-luna/final_ontology/ontology_output.json --out-dir /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_214521_gpt-6-luna/scoring --ontology-version gold_standard_v1_0 
+
+============================================================
+COMPLETED GPT-6 Luna
+Condition: domain_adaptive
+Run:       3
+Finished:  Mon Oct 26 10:22:15 PM PDT 2026
+============================================================
+
+
+============================================================
+Starting GPT-6 Luna
+Condition: generic
+Run:       1
+Started:   Mon Oct 26 10:22:15 PM PDT 2026
+============================================================
+
+Resume mode:           disabled
+---------------------------------------------
+Experiment name:       exp12_domain_adaptive_v_generic
+Output directory:      /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_222216_gpt-6-luna
+Ontology version:      gold_standard_v1_0
+Extraction version:    ontology_corpus_induction_v1_8
+Provider:              openai
+Model:                 gpt-6-luna
+Reasoning effort:      medium
+Notes:                 Experiment 12 GPT-6 Luna generic production run 1; frozen 50-patent corpus; reasoning effort medium
+Sample size:           50
+Sample seed:           42
+Batch size:            10
+Discovery mode:        batch
+Claims to use:         2
+Chunks to use:         2
+Discovery protocol:    v4.2_split_discovery
+Prompt condition:      generic
+Entity prompt:         v4.2-G_entity_discovery
+Relation prompt:       v4.4-G_relation_discovery
+Curation prompt:       v3-G_corpus_curation
+---------------------------------------------
+
+Using frozen patent selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/corpus_selection.json
+Validated frozen corpus (50 patents, 5 batches).
+Selected patents: 50
+Patent batches:   5
+  batch_001: 10 patents
+  batch_002: 10 patents
+  batch_003: 10 patents
+  batch_004: 10 patents
+  batch_005: 10 patents
+
+Wrote corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_222216_gpt-6-luna/corpus_selection.json
+
+
+Running two-stage discovery ontology induction for batch_001
+  Entity discovery elapsed: 22.72 seconds
+  Relationship subject passes: 34
+  Relationship pass 1/34: Semiconductor inspection tool
+    checkpoint: batch_001_relation_pass_001_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.87 seconds
+  Relationship pass 2/34: Stochastic defect
+    checkpoint: batch_001_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.53 seconds
+  Relationship pass 3/34: Stochastic failure metric
+    checkpoint: batch_001_relation_pass_003_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.03 seconds
+  Relationship pass 4/34: Integrated circuit design file
+    checkpoint: batch_001_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.94 seconds
+  Relationship pass 5/34: Neural network
+    checkpoint: batch_001_relation_pass_005_raw_output.json
+    triples returned: 0
+    pass elapsed: 13.32 seconds
+  Relationship pass 6/34: Electron source
+    checkpoint: batch_001_relation_pass_006_raw_output.json
+    triples returned: 3
+    pass elapsed: 19.45 seconds
+  Relationship pass 7/34: Silicon emitter structure
+    checkpoint: batch_001_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.55 seconds
+  Relationship pass 8/34: Graphene coating
+    checkpoint: batch_001_relation_pass_008_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.47 seconds
+  Relationship pass 9/34: Photoemissive material
+    checkpoint: batch_001_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.12 seconds
+  Relationship pass 10/34: Reference substrate
+    checkpoint: batch_001_relation_pass_010_raw_output.json
+    triples returned: 0
+    pass elapsed: 9.11 seconds
+  Relationship pass 11/34: Calibration surface feature
+    checkpoint: batch_001_relation_pass_011_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.32 seconds
+  Relationship pass 12/34: Particle defect
+    checkpoint: batch_001_relation_pass_012_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.29 seconds
+  Relationship pass 13/34: Optical subsystem
+    checkpoint: batch_001_relation_pass_013_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.16 seconds
+  Relationship pass 14/34: Cleaning liquid composition
+    checkpoint: batch_001_relation_pass_014_raw_output.json
+    triples returned: 3
+    pass elapsed: 10.51 seconds
+  Relationship pass 15/34: Copper wiring
+    checkpoint: batch_001_relation_pass_015_raw_output.json
+    triples returned: 0
+    pass elapsed: 9.25 seconds
+  Relationship pass 16/34: Barrier metal layer
+    checkpoint: batch_001_relation_pass_016_raw_output.json
+    triples returned: 0
+    pass elapsed: 12.63 seconds
+  Relationship pass 17/34: Nitrogen-containing heterocyclic aromatic compound
+    checkpoint: batch_001_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.59 seconds
+  Relationship pass 18/34: Chemical mechanical planarization slurry
+    checkpoint: batch_001_relation_pass_018_raw_output.json
+    triples returned: 3
+    pass elapsed: 10.65 seconds
+  Relationship pass 19/34: Anionic colloidal silica particle
+    checkpoint: batch_001_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.02 seconds
+  Relationship pass 20/34: Amine carboxylic acid
+    checkpoint: batch_001_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.50 seconds
+  Relationship pass 21/34: Anionic surfactant
+    checkpoint: batch_001_relation_pass_021_raw_output.json
+    triples returned: 2
+    pass elapsed: 4.81 seconds
+  Relationship pass 22/34: Selective deposition process
+    checkpoint: batch_001_relation_pass_022_raw_output.json
+    triples returned: 4
+    pass elapsed: 12.80 seconds
+  Relationship pass 23/34: Plasma process chamber
+    checkpoint: batch_001_relation_pass_023_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.35 seconds
+  Relationship pass 24/34: X-ray photoelectron spectroscopy
+    checkpoint: batch_001_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.17 seconds
+  Relationship pass 25/34: Passivation layer
+    checkpoint: batch_001_relation_pass_025_raw_output.json
+    triples returned: 2
+    pass elapsed: 5.94 seconds
+  Relationship pass 26/34: Selectivity figure of merit
+    checkpoint: batch_001_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.21 seconds
+  Relationship pass 27/34: Wafer geometry metric
+    checkpoint: batch_001_relation_pass_027_raw_output.json
+    triples returned: 0
+    pass elapsed: 11.88 seconds
+  Relationship pass 28/34: Flatness inspection tool
+    checkpoint: batch_001_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.35 seconds
+  Relationship pass 29/34: Wafer surface profile
+    checkpoint: batch_001_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.92 seconds
+  Relationship pass 30/34: Programmed defect
+    checkpoint: batch_001_relation_pass_030_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.94 seconds
+  Relationship pass 31/34: Overlay error
+    checkpoint: batch_001_relation_pass_031_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.96 seconds
+  Relationship pass 32/34: Polishing pad
+    checkpoint: batch_001_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.19 seconds
+  Relationship pass 33/34: Polyurea polishing layer
+    checkpoint: batch_001_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.46 seconds
+  Relationship pass 34/34: Polymeric microelement
+    checkpoint: batch_001_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.40 seconds
+  Relationship raw triples: 39
+  Relationship merged triples: 39
+  Relationship duplicates removed: 0
+  Batch model elapsed: 302.46 seconds
+  Relationship discovery elapsed: 279.74 seconds
+Completed batch_001
+  patents:         10
+  entities:        34
+  triples:         39
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_002
+  Entity discovery elapsed: 29.79 seconds
+  Relationship subject passes: 35
+  Relationship pass 1/35: Semiconductor wafer
+    checkpoint: batch_002_relation_pass_001_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.80 seconds
+  Relationship pass 2/35: Wafer distortion
+    checkpoint: batch_002_relation_pass_002_raw_output.json
+    triples returned: 2
+    pass elapsed: 13.61 seconds
+  Relationship pass 3/35: Global wafer distortion
+    checkpoint: batch_002_relation_pass_003_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.55 seconds
+  Relationship pass 4/35: Local wafer distortion
+    checkpoint: batch_002_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.71 seconds
+  Relationship pass 5/35: Wafer bow
+    checkpoint: batch_002_relation_pass_005_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.56 seconds
+  Relationship pass 6/35: Overlay
+    checkpoint: batch_002_relation_pass_006_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.38 seconds
+  Relationship pass 7/35: Backside layer
+    checkpoint: batch_002_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.53 seconds
+  Relationship pass 8/35: Defect
+    checkpoint: batch_002_relation_pass_008_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.29 seconds
+  Relationship pass 9/35: Defect sample
+    checkpoint: batch_002_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.73 seconds
+  Relationship pass 10/35: Array cell type
+    checkpoint: batch_002_relation_pass_010_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.32 seconds
+  Relationship pass 11/35: Metrology target
+    checkpoint: batch_002_relation_pass_011_raw_output.json
+    triples returned: 1
+    pass elapsed: 20.69 seconds
+  Relationship pass 12/35: Measurement recipe
+    checkpoint: batch_002_relation_pass_012_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.60 seconds
+  Relationship pass 13/35: Measurement condition
+    checkpoint: batch_002_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.35 seconds
+  Relationship pass 14/35: Defect classifier
+    checkpoint: batch_002_relation_pass_014_raw_output.json
+    triples returned: 0
+    pass elapsed: 9.93 seconds
+  Relationship pass 15/35: Nuisance event
+    checkpoint: batch_002_relation_pass_015_raw_output.json
+    triples returned: 0
+    pass elapsed: 11.37 seconds
+  Relationship pass 16/35: Optical inspection tool
+    checkpoint: batch_002_relation_pass_016_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.46 seconds
+  Relationship pass 17/35: Time-delay integration sensor
+    checkpoint: batch_002_relation_pass_017_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.29 seconds
+  Relationship pass 18/35: Leading beam
+    checkpoint: batch_002_relation_pass_018_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.88 seconds
+  Relationship pass 19/35: Main beam
+    checkpoint: batch_002_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.23 seconds
+  Relationship pass 20/35: Metrology process
+    checkpoint: batch_002_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.73 seconds
+  Relationship pass 21/35: Alignment mark
+    checkpoint: batch_002_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.37 seconds
+  Relationship pass 22/35: Overlay mold
+    checkpoint: batch_002_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.49 seconds
+  Relationship pass 23/35: Photoresist
+    checkpoint: batch_002_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.70 seconds
+  Relationship pass 24/35: Circuit layout
+    checkpoint: batch_002_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.14 seconds
+  Relationship pass 25/35: Individualization data
+    checkpoint: batch_002_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.52 seconds
+  Relationship pass 26/35: Semiconductor chip
+    checkpoint: batch_002_relation_pass_026_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.73 seconds
+  Relationship pass 27/35: Cryptographic key
+    checkpoint: batch_002_relation_pass_027_raw_output.json
+    triples returned: 2
+    pass elapsed: 17.51 seconds
+  Relationship pass 28/35: CMP cleaning composition
+    checkpoint: batch_002_relation_pass_028_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.32 seconds
+  Relationship pass 29/35: Ceria particle
+    checkpoint: batch_002_relation_pass_029_raw_output.json
+    triples returned: 0
+    pass elapsed: 3.65 seconds
+  Relationship pass 30/35: Surfactant
+    checkpoint: batch_002_relation_pass_030_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.10 seconds
+  Relationship pass 31/35: Complexing agent
+    checkpoint: batch_002_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.54 seconds
+  Relationship pass 32/35: Wafer bow measurement system
+    checkpoint: batch_002_relation_pass_032_raw_output.json
+    triples returned: 4
+    pass elapsed: 12.27 seconds
+  Relationship pass 33/35: Optical sensor
+    checkpoint: batch_002_relation_pass_033_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.64 seconds
+  Relationship pass 34/35: Calibration standard
+    checkpoint: batch_002_relation_pass_034_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.06 seconds
+  Relationship pass 35/35: Reference wafer
+    checkpoint: batch_002_relation_pass_035_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.06 seconds
+  Relationship raw triples: 45
+  Relationship merged triples: 45
+  Relationship duplicates removed: 0
+  Batch model elapsed: 353.99 seconds
+  Relationship discovery elapsed: 324.21 seconds
+Completed batch_002
+  patents:         10
+  entities:        35
+  triples:         45
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_003
+  Entity discovery elapsed: 36.34 seconds
+  Relationship subject passes: 39
+  Relationship pass 1/39: Photolithography process
+    checkpoint: batch_003_relation_pass_001_raw_output.json
+    triples returned: 3
+    pass elapsed: 15.76 seconds
+  Relationship pass 2/39: Photomask
+    checkpoint: batch_003_relation_pass_002_raw_output.json
+    triples returned: 2
+    pass elapsed: 13.31 seconds
+  Relationship pass 3/39: Wafer
+    checkpoint: batch_003_relation_pass_003_raw_output.json
+    triples returned: 1
+    pass elapsed: 17.61 seconds
+  Relationship pass 4/39: Measuring apparatus
+    checkpoint: batch_003_relation_pass_004_raw_output.json
+    triples returned: 2
+    pass elapsed: 17.21 seconds
+  Relationship pass 5/39: Scanning electron microscope
+    checkpoint: batch_003_relation_pass_005_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.36 seconds
+  Relationship pass 6/39: Optical measuring tool
+    checkpoint: batch_003_relation_pass_006_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.95 seconds
+  Relationship pass 7/39: Transformation model
+    checkpoint: batch_003_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.54 seconds
+  Relationship pass 8/39: Aerial image
+    checkpoint: batch_003_relation_pass_008_raw_output.json
+    triples returned: 1
+    pass elapsed: 22.77 seconds
+  Relationship pass 9/39: Defect map
+    checkpoint: batch_003_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.65 seconds
+  Relationship pass 10/39: Quality measure
+    checkpoint: batch_003_relation_pass_010_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.40 seconds
+  Relationship pass 11/39: Target structure
+    checkpoint: batch_003_relation_pass_011_raw_output.json
+    triples returned: 3
+    pass elapsed: 16.48 seconds
+  Relationship pass 12/39: Grating
+    checkpoint: batch_003_relation_pass_012_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.29 seconds
+  Relationship pass 13/39: Overlay error
+    checkpoint: batch_003_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.08 seconds
+  Relationship pass 14/39: Diffraction
+    checkpoint: batch_003_relation_pass_014_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.40 seconds
+  Relationship pass 15/39: Diagnostic system
+    checkpoint: batch_003_relation_pass_015_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.65 seconds
+  Relationship pass 16/39: Probabilistic network
+    checkpoint: batch_003_relation_pass_016_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.88 seconds
+  Relationship pass 17/39: Object data
+    checkpoint: batch_003_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.78 seconds
+  Relationship pass 18/39: Chemical mechanical polishing
+    checkpoint: batch_003_relation_pass_018_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.08 seconds
+  Relationship pass 19/39: Post-CMP cleaning composition
+    checkpoint: batch_003_relation_pass_019_raw_output.json
+    triples returned: 3
+    pass elapsed: 13.51 seconds
+  Relationship pass 20/39: Metal chelating agent
+    checkpoint: batch_003_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.42 seconds
+  Relationship pass 21/39: Polyelectrolyte
+    checkpoint: batch_003_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.09 seconds
+  Relationship pass 22/39: Tungsten-containing layer
+    checkpoint: batch_003_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.73 seconds
+  Relationship pass 23/39: Mueller matrix
+    checkpoint: batch_003_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.53 seconds
+  Relationship pass 24/39: Phase retarder
+    checkpoint: batch_003_relation_pass_024_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.47 seconds
+  Relationship pass 25/39: Polarizer
+    checkpoint: batch_003_relation_pass_025_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.14 seconds
+  Relationship pass 26/39: Optical detector
+    checkpoint: batch_003_relation_pass_026_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.60 seconds
+  Relationship pass 27/39: Radiation sensor
+    checkpoint: batch_003_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.94 seconds
+  Relationship pass 28/39: Optical coating
+    checkpoint: batch_003_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.60 seconds
+  Relationship pass 29/39: Metrology recipe
+    checkpoint: batch_003_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.81 seconds
+  Relationship pass 30/39: Measurement sampling scheme
+    checkpoint: batch_003_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.06 seconds
+  Relationship pass 31/39: Mathematical model
+    checkpoint: batch_003_relation_pass_031_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.33 seconds
+  Relationship pass 32/39: Aperture array
+    checkpoint: batch_003_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.34 seconds
+  Relationship pass 33/39: Electron beam
+    checkpoint: batch_003_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.54 seconds
+  Relationship pass 34/39: Extreme ultraviolet reticle
+    checkpoint: batch_003_relation_pass_034_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.14 seconds
+  Relationship pass 35/39: Extreme ultraviolet mirror
+    checkpoint: batch_003_relation_pass_035_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.68 seconds
+  Relationship pass 36/39: Absorbing structure
+    checkpoint: batch_003_relation_pass_036_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.24 seconds
+  Relationship pass 37/39: Cleavable additive
+    checkpoint: batch_003_relation_pass_037_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.91 seconds
+  Relationship pass 38/39: Cleavable surfactant
+    checkpoint: batch_003_relation_pass_038_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.97 seconds
+  Relationship pass 39/39: Semiconductor substrate
+    checkpoint: batch_003_relation_pass_039_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.10 seconds
+  Relationship raw triples: 50
+  Relationship merged triples: 50
+  Relationship duplicates removed: 0
+  Batch model elapsed: 412.80 seconds
+  Relationship discovery elapsed: 376.47 seconds
+Completed batch_003
+  patents:         10
+  entities:        39
+  triples:         50
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_004
+  Entity discovery elapsed: 48.18 seconds
+  Relationship subject passes: 36
+  Relationship pass 1/36: Semiconductor wafer
+    checkpoint: batch_004_relation_pass_001_raw_output.json
+    triples returned: 1
+    pass elapsed: 19.55 seconds
+  Relationship pass 2/36: Lithographic apparatus
+    checkpoint: batch_004_relation_pass_002_raw_output.json
+    triples returned: 4
+    pass elapsed: 16.69 seconds
+  Relationship pass 3/36: Patterning device
+    checkpoint: batch_004_relation_pass_003_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.29 seconds
+  Relationship pass 4/36: Design layout
+    checkpoint: batch_004_relation_pass_004_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.58 seconds
+  Relationship pass 5/36: Photoresist
+    checkpoint: batch_004_relation_pass_005_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.77 seconds
+  Relationship pass 6/36: Patterning process
+    checkpoint: batch_004_relation_pass_006_raw_output.json
+    triples returned: 2
+    pass elapsed: 14.43 seconds
+  Relationship pass 7/36: Metrology process
+    checkpoint: batch_004_relation_pass_007_raw_output.json
+    triples returned: 5
+    pass elapsed: 12.80 seconds
+  Relationship pass 8/36: Wafer inspection
+    checkpoint: batch_004_relation_pass_008_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.26 seconds
+  Relationship pass 9/36: Defect
+    checkpoint: batch_004_relation_pass_009_raw_output.json
+    triples returned: 4
+    pass elapsed: 12.90 seconds
+  Relationship pass 10/36: Critical dimension
+    checkpoint: batch_004_relation_pass_010_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.17 seconds
+  Relationship pass 11/36: Overlay
+    checkpoint: batch_004_relation_pass_011_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.88 seconds
+  Relationship pass 12/36: Overlay mark
+    checkpoint: batch_004_relation_pass_012_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.93 seconds
+  Relationship pass 13/36: Mask
+    checkpoint: batch_004_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.68 seconds
+  Relationship pass 14/36: Mask inspection apparatus
+    checkpoint: batch_004_relation_pass_014_raw_output.json
+    triples returned: 4
+    pass elapsed: 17.10 seconds
+  Relationship pass 15/36: Electron beam
+    checkpoint: batch_004_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.94 seconds
+  Relationship pass 16/36: Detector
+    checkpoint: batch_004_relation_pass_016_raw_output.json
+    triples returned: 2
+    pass elapsed: 15.77 seconds
+  Relationship pass 17/36: Mask registration
+    checkpoint: batch_004_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.29 seconds
+  Relationship pass 18/36: Wafer image
+    checkpoint: batch_004_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.58 seconds
+  Relationship pass 19/36: Image segmentation
+    checkpoint: batch_004_relation_pass_019_raw_output.json
+    triples returned: 3
+    pass elapsed: 9.93 seconds
+  Relationship pass 20/36: Pixel range attribute
+    checkpoint: batch_004_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.30 seconds
+  Relationship pass 21/36: X-ray radiation
+    checkpoint: batch_004_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.14 seconds
+  Relationship pass 22/36: X-ray optical element
+    checkpoint: batch_004_relation_pass_022_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.39 seconds
+  Relationship pass 23/36: Integrated optical filter
+    checkpoint: batch_004_relation_pass_023_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.09 seconds
+  Relationship pass 24/36: Multilayer X-ray optic
+    checkpoint: batch_004_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.50 seconds
+  Relationship pass 25/36: Higher harmonic generation radiation source
+    checkpoint: batch_004_relation_pass_025_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.07 seconds
+  Relationship pass 26/36: Gaseous medium
+    checkpoint: batch_004_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.13 seconds
+  Relationship pass 27/36: Measurement recipe
+    checkpoint: batch_004_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.27 seconds
+  Relationship pass 28/36: Measurement system parameter
+    checkpoint: batch_004_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.11 seconds
+  Relationship pass 29/36: Measurement model
+    checkpoint: batch_004_relation_pass_029_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.95 seconds
+  Relationship pass 30/36: Process apparatus
+    checkpoint: batch_004_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.48 seconds
+  Relationship pass 31/36: Process correction parameter
+    checkpoint: batch_004_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.03 seconds
+  Relationship pass 32/36: Virtual inspection
+    checkpoint: batch_004_relation_pass_032_raw_output.json
+    triples returned: 3
+    pass elapsed: 10.13 seconds
+  Relationship pass 33/36: Wafer map data
+    checkpoint: batch_004_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.91 seconds
+  Relationship pass 34/36: Wafer disposition
+    checkpoint: batch_004_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.15 seconds
+  Relationship pass 35/36: Inline inspection system
+    checkpoint: batch_004_relation_pass_035_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.42 seconds
+  Relationship pass 36/36: Defect type classification
+    checkpoint: batch_004_relation_pass_036_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.73 seconds
+  Relationship raw triples: 59
+  Relationship merged triples: 59
+  Relationship duplicates removed: 0
+  Batch model elapsed: 402.59 seconds
+  Relationship discovery elapsed: 354.40 seconds
+Completed batch_004
+  patents:         10
+  entities:        36
+  triples:         59
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_005
+  Entity discovery elapsed: 24.06 seconds
+  Relationship subject passes: 34
+  Relationship pass 1/34: Semiconductor wafer
+    checkpoint: batch_005_relation_pass_001_raw_output.json
+    triples returned: 1
+    pass elapsed: 21.91 seconds
+  Relationship pass 2/34: Lithographic pattern
+    checkpoint: batch_005_relation_pass_002_raw_output.json
+    triples returned: 2
+    pass elapsed: 17.40 seconds
+  Relationship pass 3/34: Photoresist
+    checkpoint: batch_005_relation_pass_003_raw_output.json
+    triples returned: 3
+    pass elapsed: 12.70 seconds
+  Relationship pass 4/34: Patterning device
+    checkpoint: batch_005_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.98 seconds
+  Relationship pass 5/34: Lithography process
+    checkpoint: batch_005_relation_pass_005_raw_output.json
+    triples returned: 4
+    pass elapsed: 8.50 seconds
+  Relationship pass 6/34: Metrology tool
+    checkpoint: batch_005_relation_pass_006_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.78 seconds
+  Relationship pass 7/34: Inspection image
+    checkpoint: batch_005_relation_pass_007_raw_output.json
+    triples returned: 0
+    pass elapsed: 9.11 seconds
+  Relationship pass 8/34: Lithographic defect
+    checkpoint: batch_005_relation_pass_008_raw_output.json
+    triples returned: 2
+    pass elapsed: 15.86 seconds
+  Relationship pass 9/34: Critical dimension
+    checkpoint: batch_005_relation_pass_009_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.77 seconds
+  Relationship pass 10/34: Overlay
+    checkpoint: batch_005_relation_pass_010_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.71 seconds
+  Relationship pass 11/34: Process window
+    checkpoint: batch_005_relation_pass_011_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.57 seconds
+  Relationship pass 12/34: Parameter map
+    checkpoint: batch_005_relation_pass_012_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.88 seconds
+  Relationship pass 13/34: Process correction
+    checkpoint: batch_005_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 18.65 seconds
+  Relationship pass 14/34: Performance parameter
+    checkpoint: batch_005_relation_pass_014_raw_output.json
+    triples returned: 2
+    pass elapsed: 15.35 seconds
+  Relationship pass 15/34: Machine learning model
+    checkpoint: batch_005_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.09 seconds
+  Relationship pass 16/34: Photoresist thickness probability distribution
+    checkpoint: batch_005_relation_pass_016_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.43 seconds
+  Relationship pass 17/34: Stochastic defect
+    checkpoint: batch_005_relation_pass_017_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.45 seconds
+  Relationship pass 18/34: Wafer geometry characterization
+    checkpoint: batch_005_relation_pass_018_raw_output.json
+    triples returned: 3
+    pass elapsed: 14.75 seconds
+  Relationship pass 19/34: Film force
+    checkpoint: batch_005_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.48 seconds
+  Relationship pass 20/34: In-plane displacement
+    checkpoint: batch_005_relation_pass_020_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.16 seconds
+  Relationship pass 21/34: Film deposition process
+    checkpoint: batch_005_relation_pass_021_raw_output.json
+    triples returned: 2
+    pass elapsed: 13.31 seconds
+  Relationship pass 22/34: Metal interconnect structure
+    checkpoint: batch_005_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.76 seconds
+  Relationship pass 23/34: Dielectric layer
+    checkpoint: batch_005_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.24 seconds
+  Relationship pass 24/34: Diffusion barrier liner
+    checkpoint: batch_005_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 14.45 seconds
+  Relationship pass 25/34: Interconnect void
+    checkpoint: batch_005_relation_pass_025_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.09 seconds
+  Relationship pass 26/34: Metal reflow
+    checkpoint: batch_005_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.72 seconds
+  Relationship pass 27/34: Measurement signal
+    checkpoint: batch_005_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 18.74 seconds
+  Relationship pass 28/34: Model-based metrology
+    checkpoint: batch_005_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.83 seconds
+  Relationship pass 29/34: Optical scatterometry
+    checkpoint: batch_005_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.11 seconds
+  Relationship pass 30/34: Small-angle X-ray scattering
+    checkpoint: batch_005_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.80 seconds
+  Relationship pass 31/34: Electron beam
+    checkpoint: batch_005_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.14 seconds
+  Relationship pass 32/34: Photocathode
+    checkpoint: batch_005_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.09 seconds
+  Relationship pass 33/34: Diffractive optical element
+    checkpoint: batch_005_relation_pass_033_raw_output.json
+    triples returned: 0
+    pass elapsed: 3.79 seconds
+  Relationship pass 34/34: Microlens array
+    checkpoint: batch_005_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.40 seconds
+  Relationship raw triples: 52
+  Relationship merged triples: 52
+  Relationship duplicates removed: 0
+  Batch model elapsed: 384.11 seconds
+  Relationship discovery elapsed: 360.05 seconds
+Completed batch_005
+  patents:         10
+  entities:        34
+  triples:         52
+  entity valid:    True
+  relation valid:  True
+Discovery stage elapsed: 1856.01 seconds
+
+
+Merge input summary
+-------------------
+  discovery ontologies:        5
+  total entities:            178
+  unique entities:           163
+  entities in 2+ batches:    11
+  entities in all batches:   0
+  entity duplicate rate:     0.084
+  total triples:             245
+  unique triples:            243
+  triples in 2+ batches:     2
+  triple duplicate rate:     0.008
+  unique relations:          19
+  summary file:              /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_222216_gpt-6-luna/analysis/discovery_stage_summary.json
+  Semantic refinement elapsed: 134.83 seconds
+
+Completed curation ontology
+  discovery ontologies:  5
+  discovery entities:    178
+  discovery triples:     245
+  consolidated entities: 163
+  consolidated triples:  243
+  refinement entities:   163
+  refinement triples:    243
+  semantic entities:     163
+  semantic triples:      243
+  final entities:        163
+  final triples:         243
+  entity evidence:       178
+  triple evidence:       245
+  supporting patents:    50
+  valid JSON:            True
+  invalid endpoint triples removed: 0
+Curation stage elapsed: 134.87 seconds
+
+
+Merge effect summary
+--------------------
+  entities:      178 raw / 163 unique -> 163 final
+  retained exact: 163
+  likely curationd:  0
+  removed:        0
+  added by curation: 0
+  triples:       245 raw / 243 unique -> 243 final
+  relations:     19 -> 19
+  summary file:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_222216_gpt-6-luna/analysis/curation_effect_summary.json
+
+exp12_domain_adaptive_v_generic complete
+-------------------------------------
+Run summary:          /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_222216_gpt-6-luna/run_summary.json
+Final ontology:       /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_222216_gpt-6-luna/final_ontology/ontology_output.json
+Final entities:       163
+Final triples:        243
+Discovery runtime:    1856.01s
+Curation runtime:     134.87s
+Pipeline runtime:     1990.88s
+Semantic refinement:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_222216_gpt-6-luna/final_ontology/semantic_refinement_output.json
+Rehydration metadata: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_222216_gpt-6-luna/final_ontology/rehydration_metadata.json
+
+Next scoring command:
+python /home/kevin/repos/praxis/python/score_ontology_output_v3.py --gold-dir /home/kevin/repos/praxis/gold_standard/gold_standard_v1_0 --llm-output /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_222216_gpt-6-luna/final_ontology/ontology_output.json --out-dir /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_222216_gpt-6-luna/scoring --ontology-version gold_standard_v1_0 
+
+============================================================
+COMPLETED GPT-6 Luna
+Condition: generic
+Run:       1
+Finished:  Mon Oct 26 10:55:27 PM PDT 2026
+============================================================
+
+
+============================================================
+Starting GPT-6 Luna
+Condition: generic
+Run:       2
+Started:   Mon Oct 26 10:55:27 PM PDT 2026
+============================================================
+
+Resume mode:           disabled
+---------------------------------------------
+Experiment name:       exp12_domain_adaptive_v_generic
+Output directory:      /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_225528_gpt-6-luna
+Ontology version:      gold_standard_v1_0
+Extraction version:    ontology_corpus_induction_v1_8
+Provider:              openai
+Model:                 gpt-6-luna
+Reasoning effort:      medium
+Notes:                 Experiment 12 GPT-6 Luna generic production run 2; frozen 50-patent corpus; reasoning effort medium
+Sample size:           50
+Sample seed:           42
+Batch size:            10
+Discovery mode:        batch
+Claims to use:         2
+Chunks to use:         2
+Discovery protocol:    v4.2_split_discovery
+Prompt condition:      generic
+Entity prompt:         v4.2-G_entity_discovery
+Relation prompt:       v4.4-G_relation_discovery
+Curation prompt:       v3-G_corpus_curation
+---------------------------------------------
+
+Using frozen patent selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/corpus_selection.json
+Validated frozen corpus (50 patents, 5 batches).
+Selected patents: 50
+Patent batches:   5
+  batch_001: 10 patents
+  batch_002: 10 patents
+  batch_003: 10 patents
+  batch_004: 10 patents
+  batch_005: 10 patents
+
+Wrote corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_225528_gpt-6-luna/corpus_selection.json
+
+
+Running two-stage discovery ontology induction for batch_001
+  Entity discovery elapsed: 29.86 seconds
+  Relationship subject passes: 38
+  Relationship pass 1/38: Semiconductor wafer
+    checkpoint: batch_001_relation_pass_001_raw_output.json
+    triples returned: 4
+    pass elapsed: 18.95 seconds
+  Relationship pass 2/38: Semiconductor inspection tool
+    checkpoint: batch_001_relation_pass_002_raw_output.json
+    triples returned: 3
+    pass elapsed: 15.26 seconds
+  Relationship pass 3/38: Metrology process
+    checkpoint: batch_001_relation_pass_003_raw_output.json
+    triples returned: 3
+    pass elapsed: 16.09 seconds
+  Relationship pass 4/38: Stochastic defect
+    checkpoint: batch_001_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 13.81 seconds
+  Relationship pass 5/38: Stochastic failure metric
+    checkpoint: batch_001_relation_pass_005_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.22 seconds
+  Relationship pass 6/38: Integrated circuit design file
+    checkpoint: batch_001_relation_pass_006_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.83 seconds
+  Relationship pass 7/38: Electron emitter
+    checkpoint: batch_001_relation_pass_007_raw_output.json
+    triples returned: 4
+    pass elapsed: 14.13 seconds
+  Relationship pass 8/38: Silicon emitter structure
+    checkpoint: batch_001_relation_pass_008_raw_output.json
+    triples returned: 2
+    pass elapsed: 14.27 seconds
+  Relationship pass 9/38: Graphene coating
+    checkpoint: batch_001_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.44 seconds
+  Relationship pass 10/38: Photoemissive material
+    checkpoint: batch_001_relation_pass_010_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.82 seconds
+  Relationship pass 11/38: Electron emitter array
+    checkpoint: batch_001_relation_pass_011_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.35 seconds
+  Relationship pass 12/38: Reference substrate
+    checkpoint: batch_001_relation_pass_012_raw_output.json
+    triples returned: 0
+    pass elapsed: 8.70 seconds
+  Relationship pass 13/38: Environmentally inert surface feature
+    checkpoint: batch_001_relation_pass_013_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.99 seconds
+  Relationship pass 14/38: Optical inspection system
+    checkpoint: batch_001_relation_pass_014_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.24 seconds
+  Relationship pass 15/38: Light-scattering waveform data
+    checkpoint: batch_001_relation_pass_015_raw_output.json
+    triples returned: 0
+    pass elapsed: 4.10 seconds
+  Relationship pass 16/38: Cleaning liquid composition
+    checkpoint: batch_001_relation_pass_016_raw_output.json
+    triples returned: 3
+    pass elapsed: 14.95 seconds
+  Relationship pass 17/38: Copper wiring
+    checkpoint: batch_001_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.88 seconds
+  Relationship pass 18/38: Nitrogen-containing heterocyclic aromatic compound
+    checkpoint: batch_001_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.32 seconds
+  Relationship pass 19/38: Phosphonic acid chelating agent
+    checkpoint: batch_001_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.02 seconds
+  Relationship pass 20/38: Chemical mechanical planarization composition
+    checkpoint: batch_001_relation_pass_020_raw_output.json
+    triples returned: 3
+    pass elapsed: 7.47 seconds
+  Relationship pass 21/38: Colloidal silica abrasive
+    checkpoint: batch_001_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.65 seconds
+  Relationship pass 22/38: Amine carboxylic acid
+    checkpoint: batch_001_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.43 seconds
+  Relationship pass 23/38: Anionic surfactant
+    checkpoint: batch_001_relation_pass_023_raw_output.json
+    triples returned: 2
+    pass elapsed: 5.42 seconds
+  Relationship pass 24/38: Selective deposition process
+    checkpoint: batch_001_relation_pass_024_raw_output.json
+    triples returned: 5
+    pass elapsed: 11.65 seconds
+  Relationship pass 25/38: Plasma process chamber
+    checkpoint: batch_001_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.12 seconds
+  Relationship pass 26/38: Process plasma
+    checkpoint: batch_001_relation_pass_026_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.10 seconds
+  Relationship pass 27/38: X-ray photoelectron spectroscopy
+    checkpoint: batch_001_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 21.19 seconds
+  Relationship pass 28/38: Passivation layer
+    checkpoint: batch_001_relation_pass_028_raw_output.json
+    triples returned: 2
+    pass elapsed: 14.64 seconds
+  Relationship pass 29/38: Selectivity figure of merit
+    checkpoint: batch_001_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 14.44 seconds
+  Relationship pass 30/38: Wafer geometry metric
+    checkpoint: batch_001_relation_pass_030_raw_output.json
+    triples returned: 0
+    pass elapsed: 9.02 seconds
+  Relationship pass 31/38: Flatness inspection tool
+    checkpoint: batch_001_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.28 seconds
+  Relationship pass 32/38: Programmed defect
+    checkpoint: batch_001_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.75 seconds
+  Relationship pass 33/38: Multi-pattern structure
+    checkpoint: batch_001_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.57 seconds
+  Relationship pass 34/38: Overlay error
+    checkpoint: batch_001_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 20.51 seconds
+  Relationship pass 35/38: Chemical mechanical planarization polishing pad
+    checkpoint: batch_001_relation_pass_035_raw_output.json
+    triples returned: 1
+    pass elapsed: 18.13 seconds
+  Relationship pass 36/38: Polyurea matrix
+    checkpoint: batch_001_relation_pass_036_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.80 seconds
+  Relationship pass 37/38: Polymeric microelement
+    checkpoint: batch_001_relation_pass_037_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.28 seconds
+  Relationship pass 38/38: Fluorine-rich phase
+    checkpoint: batch_001_relation_pass_038_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.53 seconds
+  Relationship raw triples: 57
+  Relationship merged triples: 57
+  Relationship duplicates removed: 0
+  Batch model elapsed: 418.28 seconds
+  Relationship discovery elapsed: 388.42 seconds
+Completed batch_001
+  patents:         10
+  entities:        38
+  triples:         57
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_002
+  Entity discovery elapsed: 33.57 seconds
+  Relationship subject passes: 38
+  Relationship pass 1/38: Semiconductor wafer
+    checkpoint: batch_002_relation_pass_001_raw_output.json
+    triples returned: 3
+    pass elapsed: 18.84 seconds
+  Relationship pass 2/38: Global wafer distortion
+    checkpoint: batch_002_relation_pass_002_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.01 seconds
+  Relationship pass 3/38: Local wafer distortion
+    checkpoint: batch_002_relation_pass_003_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.01 seconds
+  Relationship pass 4/38: Wafer bow
+    checkpoint: batch_002_relation_pass_004_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.62 seconds
+  Relationship pass 5/38: Overlay
+    checkpoint: batch_002_relation_pass_005_raw_output.json
+    triples returned: 2
+    pass elapsed: 13.42 seconds
+  Relationship pass 6/38: Backside layer
+    checkpoint: batch_002_relation_pass_006_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.89 seconds
+  Relationship pass 7/38: Defect
+    checkpoint: batch_002_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.85 seconds
+  Relationship pass 8/38: Array region
+    checkpoint: batch_002_relation_pass_008_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.51 seconds
+  Relationship pass 9/38: Array cell type
+    checkpoint: batch_002_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.73 seconds
+  Relationship pass 10/38: Design information
+    checkpoint: batch_002_relation_pass_010_raw_output.json
+    triples returned: 0
+    pass elapsed: 22.22 seconds
+  Relationship pass 11/38: Defect sample
+    checkpoint: batch_002_relation_pass_011_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.88 seconds
+  Relationship pass 12/38: Metrology target
+    checkpoint: batch_002_relation_pass_012_raw_output.json
+    triples returned: 1
+    pass elapsed: 26.93 seconds
+  Relationship pass 13/38: Measurement recipe
+    checkpoint: batch_002_relation_pass_013_raw_output.json
+    triples returned: 0
+    pass elapsed: 11.15 seconds
+  Relationship pass 14/38: Lithographic apparatus
+    checkpoint: batch_002_relation_pass_014_raw_output.json
+    triples returned: 3
+    pass elapsed: 10.66 seconds
+  Relationship pass 15/38: Patterning device
+    checkpoint: batch_002_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.82 seconds
+  Relationship pass 16/38: Resist layer
+    checkpoint: batch_002_relation_pass_016_raw_output.json
+    triples returned: 2
+    pass elapsed: 17.31 seconds
+  Relationship pass 17/38: Leading beam
+    checkpoint: batch_002_relation_pass_017_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.68 seconds
+  Relationship pass 18/38: Main beam
+    checkpoint: batch_002_relation_pass_018_raw_output.json
+    triples returned: 0
+    pass elapsed: 4.09 seconds
+  Relationship pass 19/38: Time-delay and integration sensor
+    checkpoint: batch_002_relation_pass_019_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.24 seconds
+  Relationship pass 20/38: Defect classifier
+    checkpoint: batch_002_relation_pass_020_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.72 seconds
+  Relationship pass 21/38: Defect of interest
+    checkpoint: batch_002_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.59 seconds
+  Relationship pass 22/38: Nuisance event
+    checkpoint: batch_002_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.91 seconds
+  Relationship pass 23/38: Metrology process
+    checkpoint: batch_002_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.91 seconds
+  Relationship pass 24/38: Alignment mark
+    checkpoint: batch_002_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.47 seconds
+  Relationship pass 25/38: Overlay mold
+    checkpoint: batch_002_relation_pass_025_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.98 seconds
+  Relationship pass 26/38: Ceria particle
+    checkpoint: batch_002_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.22 seconds
+  Relationship pass 27/38: Chemical mechanical polishing slurry
+    checkpoint: batch_002_relation_pass_027_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.01 seconds
+  Relationship pass 28/38: Cleaning composition
+    checkpoint: batch_002_relation_pass_028_raw_output.json
+    triples returned: 3
+    pass elapsed: 4.81 seconds
+  Relationship pass 29/38: Surfactant
+    checkpoint: batch_002_relation_pass_029_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.60 seconds
+  Relationship pass 30/38: Complexing agent
+    checkpoint: batch_002_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.45 seconds
+  Relationship pass 31/38: Semiconductor chip
+    checkpoint: batch_002_relation_pass_031_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.17 seconds
+  Relationship pass 32/38: Circuit layout
+    checkpoint: batch_002_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.78 seconds
+  Relationship pass 33/38: Individualization data
+    checkpoint: batch_002_relation_pass_033_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.70 seconds
+  Relationship pass 34/38: Error-correcting code
+    checkpoint: batch_002_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.50 seconds
+  Relationship pass 35/38: Optical sensor
+    checkpoint: batch_002_relation_pass_035_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.31 seconds
+  Relationship pass 36/38: Calibration standard
+    checkpoint: batch_002_relation_pass_036_raw_output.json
+    triples returned: 0
+    pass elapsed: 4.46 seconds
+  Relationship pass 37/38: Reference wafer
+    checkpoint: batch_002_relation_pass_037_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.96 seconds
+  Relationship pass 38/38: Diffracted light
+    checkpoint: batch_002_relation_pass_038_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.01 seconds
+  Relationship raw triples: 50
+  Relationship merged triples: 50
+  Relationship duplicates removed: 0
+  Batch model elapsed: 400.07 seconds
+  Relationship discovery elapsed: 366.50 seconds
+Completed batch_002
+  patents:         10
+  entities:        38
+  triples:         50
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_003
+  Entity discovery elapsed: 42.79 seconds
+  Relationship subject passes: 31
+  Relationship pass 1/31: Lithographic process
+    checkpoint: batch_003_relation_pass_001_raw_output.json
+    triples returned: 4
+    pass elapsed: 15.87 seconds
+  Relationship pass 2/31: Semiconductor wafer
+    checkpoint: batch_003_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.24 seconds
+  Relationship pass 3/31: Photomask
+    checkpoint: batch_003_relation_pass_003_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.01 seconds
+  Relationship pass 4/31: Metrology target
+    checkpoint: batch_003_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.88 seconds
+  Relationship pass 5/31: Target structure
+    checkpoint: batch_003_relation_pass_005_raw_output.json
+    triples returned: 4
+    pass elapsed: 14.64 seconds
+  Relationship pass 6/31: Overlay error
+    checkpoint: batch_003_relation_pass_006_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.50 seconds
+  Relationship pass 7/31: Metrology apparatus
+    checkpoint: batch_003_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.47 seconds
+  Relationship pass 8/31: Diffracted radiation
+    checkpoint: batch_003_relation_pass_008_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.27 seconds
+  Relationship pass 9/31: Measurement data
+    checkpoint: batch_003_relation_pass_009_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.37 seconds
+  Relationship pass 10/31: Transformation model
+    checkpoint: batch_003_relation_pass_010_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.58 seconds
+  Relationship pass 11/31: Machine learning model
+    checkpoint: batch_003_relation_pass_011_raw_output.json
+    triples returned: 3
+    pass elapsed: 17.71 seconds
+  Relationship pass 12/31: Quality measure
+    checkpoint: batch_003_relation_pass_012_raw_output.json
+    triples returned: 0
+    pass elapsed: 9.93 seconds
+  Relationship pass 13/31: Diagnostic system
+    checkpoint: batch_003_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 20.07 seconds
+  Relationship pass 14/31: Probabilistic network
+    checkpoint: batch_003_relation_pass_014_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.47 seconds
+  Relationship pass 15/31: Measurement sampling scheme
+    checkpoint: batch_003_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.84 seconds
+  Relationship pass 16/31: Mueller matrix
+    checkpoint: batch_003_relation_pass_016_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.99 seconds
+  Relationship pass 17/31: Phase retarder
+    checkpoint: batch_003_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.39 seconds
+  Relationship pass 18/31: Detector
+    checkpoint: batch_003_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 24.98 seconds
+  Relationship pass 19/31: Aperture array
+    checkpoint: batch_003_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.51 seconds
+  Relationship pass 20/31: Electron beam
+    checkpoint: batch_003_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 20.35 seconds
+  Relationship pass 21/31: Extreme ultraviolet mirror
+    checkpoint: batch_003_relation_pass_021_raw_output.json
+    triples returned: 0
+    pass elapsed: 3.22 seconds
+  Relationship pass 22/31: Extreme ultraviolet absorbing structure
+    checkpoint: batch_003_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.78 seconds
+  Relationship pass 23/31: Chemical mechanical polishing
+    checkpoint: batch_003_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 14.43 seconds
+  Relationship pass 24/31: Post-CMP cleaning composition
+    checkpoint: batch_003_relation_pass_024_raw_output.json
+    triples returned: 3
+    pass elapsed: 8.19 seconds
+  Relationship pass 25/31: Metal chelating agent
+    checkpoint: batch_003_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.99 seconds
+  Relationship pass 26/31: Polyelectrolyte
+    checkpoint: batch_003_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.12 seconds
+  Relationship pass 27/31: Tungsten-containing layer
+    checkpoint: batch_003_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.45 seconds
+  Relationship pass 28/31: Semiconductor substrate
+    checkpoint: batch_003_relation_pass_028_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.17 seconds
+  Relationship pass 29/31: Cleavable surfactant
+    checkpoint: batch_003_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.60 seconds
+  Relationship pass 30/31: Photoresist
+    checkpoint: batch_003_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.86 seconds
+  Relationship pass 31/31: Overlay grating
+    checkpoint: batch_003_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.17 seconds
+  Relationship raw triples: 42
+  Relationship merged triples: 42
+  Relationship duplicates removed: 0
+  Batch model elapsed: 352.92 seconds
+  Relationship discovery elapsed: 310.13 seconds
+Completed batch_003
+  patents:         10
+  entities:        31
+  triples:         42
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_004
+  Entity discovery elapsed: 46.32 seconds
+  Relationship subject passes: 32
+  Relationship pass 1/32: Lithography apparatus
+    checkpoint: batch_004_relation_pass_001_raw_output.json
+    triples returned: 2
+    pass elapsed: 17.51 seconds
+  Relationship pass 2/32: Patterning device
+    checkpoint: batch_004_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.16 seconds
+  Relationship pass 3/32: Design layout
+    checkpoint: batch_004_relation_pass_003_raw_output.json
+    triples returned: 2
+    pass elapsed: 15.14 seconds
+  Relationship pass 4/32: Semiconductor wafer
+    checkpoint: batch_004_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 17.31 seconds
+  Relationship pass 5/32: Metrology process
+    checkpoint: batch_004_relation_pass_005_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.90 seconds
+  Relationship pass 6/32: Critical dimension
+    checkpoint: batch_004_relation_pass_006_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.76 seconds
+  Relationship pass 7/32: Wafer inspection
+    checkpoint: batch_004_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.91 seconds
+  Relationship pass 8/32: Wafer defect
+    checkpoint: batch_004_relation_pass_008_raw_output.json
+    triples returned: 2
+    pass elapsed: 14.85 seconds
+  Relationship pass 9/32: Wafer image
+    checkpoint: batch_004_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.17 seconds
+  Relationship pass 10/32: Image segmentation
+    checkpoint: batch_004_relation_pass_010_raw_output.json
+    triples returned: 3
+    pass elapsed: 7.47 seconds
+  Relationship pass 11/32: Pixel intensity range
+    checkpoint: batch_004_relation_pass_011_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.61 seconds
+  Relationship pass 12/32: Mask inspection apparatus
+    checkpoint: batch_004_relation_pass_012_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.45 seconds
+  Relationship pass 13/32: Electron beam
+    checkpoint: batch_004_relation_pass_013_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.67 seconds
+  Relationship pass 14/32: Pattern registration
+    checkpoint: batch_004_relation_pass_014_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.04 seconds
+  Relationship pass 15/32: Higher harmonic generation
+    checkpoint: batch_004_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.36 seconds
+  Relationship pass 16/32: Radiation source arrangement
+    checkpoint: batch_004_relation_pass_016_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.34 seconds
+  Relationship pass 17/32: Soft x-ray radiation
+    checkpoint: batch_004_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.44 seconds
+  Relationship pass 18/32: Integrated optical filter
+    checkpoint: batch_004_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.64 seconds
+  Relationship pass 19/32: Multilayer x-ray optic
+    checkpoint: batch_004_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.08 seconds
+  Relationship pass 20/32: Measurement recipe
+    checkpoint: batch_004_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.76 seconds
+  Relationship pass 21/32: Metrology system parameter
+    checkpoint: batch_004_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.88 seconds
+  Relationship pass 22/32: Measurement model
+    checkpoint: batch_004_relation_pass_022_raw_output.json
+    triples returned: 0
+    pass elapsed: 22.94 seconds
+  Relationship pass 23/32: Regularized cost function
+    checkpoint: batch_004_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.24 seconds
+  Relationship pass 24/32: Inline inspection system
+    checkpoint: batch_004_relation_pass_024_raw_output.json
+    triples returned: 3
+    pass elapsed: 10.55 seconds
+  Relationship pass 25/32: Line scan camera
+    checkpoint: batch_004_relation_pass_025_raw_output.json
+    triples returned: 2
+    pass elapsed: 5.94 seconds
+  Relationship pass 26/32: Virtual inspection
+    checkpoint: batch_004_relation_pass_026_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.80 seconds
+  Relationship pass 27/32: Wafer disposition
+    checkpoint: batch_004_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.73 seconds
+  Relationship pass 28/32: Process apparatus
+    checkpoint: batch_004_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.70 seconds
+  Relationship pass 29/32: Overlay mark
+    checkpoint: batch_004_relation_pass_029_raw_output.json
+    triples returned: 2
+    pass elapsed: 14.23 seconds
+  Relationship pass 30/32: Overlay measurement tool
+    checkpoint: batch_004_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.43 seconds
+  Relationship pass 31/32: Process correction parameter
+    checkpoint: batch_004_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.82 seconds
+  Relationship pass 32/32: Exposure field
+    checkpoint: batch_004_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.97 seconds
+  Relationship raw triples: 42
+  Relationship merged triples: 42
+  Relationship duplicates removed: 0
+  Batch model elapsed: 347.18 seconds
+  Relationship discovery elapsed: 300.85 seconds
+Completed batch_004
+  patents:         10
+  entities:        32
+  triples:         42
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_005
+  Entity discovery elapsed: 26.30 seconds
+  Relationship subject passes: 32
+  Relationship pass 1/32: Semiconductor wafer
+    checkpoint: batch_005_relation_pass_001_raw_output.json
+    triples returned: 1
+    pass elapsed: 14.74 seconds
+  Relationship pass 2/32: Lithographic pattern
+    checkpoint: batch_005_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 28.41 seconds
+  Relationship pass 3/32: Photoresist
+    checkpoint: batch_005_relation_pass_003_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.72 seconds
+  Relationship pass 4/32: Mask pattern
+    checkpoint: batch_005_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.60 seconds
+  Relationship pass 5/32: Photoresist thickness probability distribution
+    checkpoint: batch_005_relation_pass_005_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.24 seconds
+  Relationship pass 6/32: Machine learning model
+    checkpoint: batch_005_relation_pass_006_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.55 seconds
+  Relationship pass 7/32: Metrology data
+    checkpoint: batch_005_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.40 seconds
+  Relationship pass 8/32: Parameter map
+    checkpoint: batch_005_relation_pass_008_raw_output.json
+    triples returned: 1
+    pass elapsed: 19.45 seconds
+  Relationship pass 9/32: Patterning process
+    checkpoint: batch_005_relation_pass_009_raw_output.json
+    triples returned: 4
+    pass elapsed: 19.46 seconds
+  Relationship pass 10/32: Process correction
+    checkpoint: batch_005_relation_pass_010_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.06 seconds
+  Relationship pass 11/32: Overlay
+    checkpoint: batch_005_relation_pass_011_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.44 seconds
+  Relationship pass 12/32: In-plane displacement
+    checkpoint: batch_005_relation_pass_012_raw_output.json
+    triples returned: 3
+    pass elapsed: 13.76 seconds
+  Relationship pass 13/32: Film force
+    checkpoint: batch_005_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.37 seconds
+  Relationship pass 14/32: Wafer geometry characterization
+    checkpoint: batch_005_relation_pass_014_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.54 seconds
+  Relationship pass 15/32: Film property characterization
+    checkpoint: batch_005_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.26 seconds
+  Relationship pass 16/32: Lithographic defect
+    checkpoint: batch_005_relation_pass_016_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.62 seconds
+  Relationship pass 17/32: Region of interest
+    checkpoint: batch_005_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.29 seconds
+  Relationship pass 18/32: Inspection image
+    checkpoint: batch_005_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.52 seconds
+  Relationship pass 19/32: Process window
+    checkpoint: batch_005_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 14.13 seconds
+  Relationship pass 20/32: Metal interconnect
+    checkpoint: batch_005_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.37 seconds
+  Relationship pass 21/32: Dielectric layer
+    checkpoint: batch_005_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.22 seconds
+  Relationship pass 22/32: Diffusion barrier liner
+    checkpoint: batch_005_relation_pass_022_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.34 seconds
+  Relationship pass 23/32: Metal void
+    checkpoint: batch_005_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.14 seconds
+  Relationship pass 24/32: Image-based measurement model
+    checkpoint: batch_005_relation_pass_024_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.83 seconds
+  Relationship pass 25/32: Measurement signal synthesis model
+    checkpoint: batch_005_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.19 seconds
+  Relationship pass 26/32: Electron beam
+    checkpoint: batch_005_relation_pass_026_raw_output.json
+    triples returned: 0
+    pass elapsed: 4.61 seconds
+  Relationship pass 27/32: Photocathode
+    checkpoint: batch_005_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.02 seconds
+  Relationship pass 28/32: Diffractive optical element
+    checkpoint: batch_005_relation_pass_028_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.86 seconds
+  Relationship pass 29/32: Microlens array
+    checkpoint: batch_005_relation_pass_029_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.73 seconds
+  Relationship pass 30/32: Small-angle X-ray scattering
+    checkpoint: batch_005_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.86 seconds
+  Relationship pass 31/32: Optical scatterometry
+    checkpoint: batch_005_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.43 seconds
+  Relationship pass 32/32: Critical dimension
+    checkpoint: batch_005_relation_pass_032_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.83 seconds
+  Relationship raw triples: 38
+  Relationship merged triples: 38
+  Relationship duplicates removed: 0
+  Batch model elapsed: 342.36 seconds
+  Relationship discovery elapsed: 316.06 seconds
+Completed batch_005
+  patents:         10
+  entities:        32
+  triples:         38
+  entity valid:    True
+  relation valid:  True
+Discovery stage elapsed: 1860.86 seconds
+
+
+Merge input summary
+-------------------
+  discovery ontologies:        5
+  total entities:            171
+  unique entities:           155
+  entities in 2+ batches:    11
+  entities in all batches:   1
+  entity duplicate rate:     0.094
+  total triples:             229
+  unique triples:            227
+  triples in 2+ batches:     2
+  triple duplicate rate:     0.009
+  unique relations:          19
+  summary file:              /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_225528_gpt-6-luna/analysis/discovery_stage_summary.json
+  Semantic refinement elapsed: 122.52 seconds
+
+Completed curation ontology
+  discovery ontologies:  5
+  discovery entities:    171
+  discovery triples:     229
+  consolidated entities: 155
+  consolidated triples:  227
+  refinement entities:   155
+  refinement triples:    227
+  semantic entities:     154
+  semantic triples:      225
+  final entities:        154
+  final triples:         225
+  entity evidence:       171
+  triple evidence:       229
+  supporting patents:    49
+  valid JSON:            True
+  invalid endpoint triples removed: 0
+Curation stage elapsed: 122.56 seconds
+
+
+Merge effect summary
+--------------------
+  entities:      171 raw / 155 unique -> 154 final
+  retained exact: 154
+  likely curationd:  0
+  removed:        1
+  added by curation: 0
+  triples:       229 raw / 227 unique -> 225 final
+  relations:     19 -> 19
+  summary file:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_225528_gpt-6-luna/analysis/curation_effect_summary.json
+
+exp12_domain_adaptive_v_generic complete
+-------------------------------------
+Run summary:          /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_225528_gpt-6-luna/run_summary.json
+Final ontology:       /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_225528_gpt-6-luna/final_ontology/ontology_output.json
+Final entities:       154
+Final triples:        225
+Discovery runtime:    1860.86s
+Curation runtime:     122.56s
+Pipeline runtime:     1983.42s
+Semantic refinement:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_225528_gpt-6-luna/final_ontology/semantic_refinement_output.json
+Rehydration metadata: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_225528_gpt-6-luna/final_ontology/rehydration_metadata.json
+
+Next scoring command:
+python /home/kevin/repos/praxis/python/score_ontology_output_v3.py --gold-dir /home/kevin/repos/praxis/gold_standard/gold_standard_v1_0 --llm-output /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_225528_gpt-6-luna/final_ontology/ontology_output.json --out-dir /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_225528_gpt-6-luna/scoring --ontology-version gold_standard_v1_0 
+
+============================================================
+COMPLETED GPT-6 Luna
+Condition: generic
+Run:       2
+Finished:  Mon Oct 26 11:28:31 PM PDT 2026
+============================================================
+
+
+============================================================
+Starting GPT-6 Luna
+Condition: generic
+Run:       3
+Started:   Mon Oct 26 11:28:31 PM PDT 2026
+============================================================
+
+Resume mode:           disabled
+---------------------------------------------
+Experiment name:       exp12_domain_adaptive_v_generic
+Output directory:      /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_232832_gpt-6-luna
+Ontology version:      gold_standard_v1_0
+Extraction version:    ontology_corpus_induction_v1_8
+Provider:              openai
+Model:                 gpt-6-luna
+Reasoning effort:      medium
+Notes:                 Experiment 12 GPT-6 Luna generic production run 3; frozen 50-patent corpus; reasoning effort medium
+Sample size:           50
+Sample seed:           42
+Batch size:            10
+Discovery mode:        batch
+Claims to use:         2
+Chunks to use:         2
+Discovery protocol:    v4.2_split_discovery
+Prompt condition:      generic
+Entity prompt:         v4.2-G_entity_discovery
+Relation prompt:       v4.4-G_relation_discovery
+Curation prompt:       v3-G_corpus_curation
+---------------------------------------------
+
+Using frozen patent selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/corpus_selection.json
+Validated frozen corpus (50 patents, 5 batches).
+Selected patents: 50
+Patent batches:   5
+  batch_001: 10 patents
+  batch_002: 10 patents
+  batch_003: 10 patents
+  batch_004: 10 patents
+  batch_005: 10 patents
+
+Wrote corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_232832_gpt-6-luna/corpus_selection.json
+
+
+Running two-stage discovery ontology induction for batch_001
+  Entity discovery elapsed: 27.50 seconds
+  Relationship subject passes: 35
+  Relationship pass 1/35: Semiconductor wafer
+    checkpoint: batch_001_relation_pass_001_raw_output.json
+    triples returned: 3
+    pass elapsed: 22.72 seconds
+  Relationship pass 2/35: Semiconductor inspection tool
+    checkpoint: batch_001_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 15.06 seconds
+  Relationship pass 3/35: Metrology process
+    checkpoint: batch_001_relation_pass_003_raw_output.json
+    triples returned: 5
+    pass elapsed: 26.63 seconds
+  Relationship pass 4/35: Stochastic defect
+    checkpoint: batch_001_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.78 seconds
+  Relationship pass 5/35: Stochastic failure metric
+    checkpoint: batch_001_relation_pass_005_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.14 seconds
+  Relationship pass 6/35: Integrated circuit design file
+    checkpoint: batch_001_relation_pass_006_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.21 seconds
+  Relationship pass 7/35: Electron source
+    checkpoint: batch_001_relation_pass_007_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.36 seconds
+  Relationship pass 8/35: Silicon emitter structure
+    checkpoint: batch_001_relation_pass_008_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.71 seconds
+  Relationship pass 9/35: Graphene coating
+    checkpoint: batch_001_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.80 seconds
+  Relationship pass 10/35: Photoemissive material
+    checkpoint: batch_001_relation_pass_010_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.22 seconds
+  Relationship pass 11/35: Field emission
+    checkpoint: batch_001_relation_pass_011_raw_output.json
+    triples returned: 0
+    pass elapsed: 4.30 seconds
+  Relationship pass 12/35: Reference substrate
+    checkpoint: batch_001_relation_pass_012_raw_output.json
+    triples returned: 2
+    pass elapsed: 14.33 seconds
+  Relationship pass 13/35: Environmentally inert surface feature
+    checkpoint: batch_001_relation_pass_013_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.98 seconds
+  Relationship pass 14/35: Inspection reference standard
+    checkpoint: batch_001_relation_pass_014_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.19 seconds
+  Relationship pass 15/35: Light-scattering response data
+    checkpoint: batch_001_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.09 seconds
+  Relationship pass 16/35: Cleaning liquid composition
+    checkpoint: batch_001_relation_pass_016_raw_output.json
+    triples returned: 4
+    pass elapsed: 16.77 seconds
+  Relationship pass 17/35: Copper wiring
+    checkpoint: batch_001_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.88 seconds
+  Relationship pass 18/35: Barrier metal layer
+    checkpoint: batch_001_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.74 seconds
+  Relationship pass 19/35: Organic residue
+    checkpoint: batch_001_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.11 seconds
+  Relationship pass 20/35: Nitrogen-containing heterocyclic aromatic compound
+    checkpoint: batch_001_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.32 seconds
+  Relationship pass 21/35: Chemical mechanical planarization slurry
+    checkpoint: batch_001_relation_pass_021_raw_output.json
+    triples returned: 4
+    pass elapsed: 10.65 seconds
+  Relationship pass 22/35: Anionic colloidal silica particle
+    checkpoint: batch_001_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.53 seconds
+  Relationship pass 23/35: Amine carboxylic acid
+    checkpoint: batch_001_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.06 seconds
+  Relationship pass 24/35: Silicon nitride
+    checkpoint: batch_001_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.57 seconds
+  Relationship pass 25/35: Selective deposition
+    checkpoint: batch_001_relation_pass_025_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.76 seconds
+  Relationship pass 26/35: Plasma process chamber
+    checkpoint: batch_001_relation_pass_026_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.78 seconds
+  Relationship pass 27/35: X-ray photoelectron spectroscopy
+    checkpoint: batch_001_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.94 seconds
+  Relationship pass 28/35: Passivation layer
+    checkpoint: batch_001_relation_pass_028_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.70 seconds
+  Relationship pass 29/35: Wafer geometry metric
+    checkpoint: batch_001_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 13.82 seconds
+  Relationship pass 30/35: Wafer flatness
+    checkpoint: batch_001_relation_pass_030_raw_output.json
+    triples returned: 2
+    pass elapsed: 12.39 seconds
+  Relationship pass 31/35: Programmed defect
+    checkpoint: batch_001_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.50 seconds
+  Relationship pass 32/35: Overlay error
+    checkpoint: batch_001_relation_pass_032_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.52 seconds
+  Relationship pass 33/35: Polishing pad
+    checkpoint: batch_001_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.06 seconds
+  Relationship pass 34/35: Polyurea polishing layer
+    checkpoint: batch_001_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.92 seconds
+  Relationship pass 35/35: Polymeric microelement
+    checkpoint: batch_001_relation_pass_035_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.98 seconds
+  Relationship raw triples: 54
+  Relationship merged triples: 54
+  Relationship duplicates removed: 0
+  Batch model elapsed: 376.09 seconds
+  Relationship discovery elapsed: 348.59 seconds
+Completed batch_001
+  patents:         10
+  entities:        35
+  triples:         54
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_002
+  Entity discovery elapsed: 27.94 seconds
+  Relationship subject passes: 35
+  Relationship pass 1/35: Semiconductor wafer
+    checkpoint: batch_002_relation_pass_001_raw_output.json
+    triples returned: 3
+    pass elapsed: 15.19 seconds
+  Relationship pass 2/35: Wafer distortion
+    checkpoint: batch_002_relation_pass_002_raw_output.json
+    triples returned: 0
+    pass elapsed: 11.36 seconds
+  Relationship pass 3/35: Global wafer distortion
+    checkpoint: batch_002_relation_pass_003_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.34 seconds
+  Relationship pass 4/35: Local wafer distortion
+    checkpoint: batch_002_relation_pass_004_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.89 seconds
+  Relationship pass 5/35: Wafer bow
+    checkpoint: batch_002_relation_pass_005_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.08 seconds
+  Relationship pass 6/35: Wafer shape data
+    checkpoint: batch_002_relation_pass_006_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.22 seconds
+  Relationship pass 7/35: Wafer pixel
+    checkpoint: batch_002_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.78 seconds
+  Relationship pass 8/35: Backside layer
+    checkpoint: batch_002_relation_pass_008_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.68 seconds
+  Relationship pass 9/35: Defect
+    checkpoint: batch_002_relation_pass_009_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.99 seconds
+  Relationship pass 10/35: Defect sample
+    checkpoint: batch_002_relation_pass_010_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.55 seconds
+  Relationship pass 11/35: Array region
+    checkpoint: batch_002_relation_pass_011_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.12 seconds
+  Relationship pass 12/35: Array cell type
+    checkpoint: batch_002_relation_pass_012_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.22 seconds
+  Relationship pass 13/35: Design information
+    checkpoint: batch_002_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.03 seconds
+  Relationship pass 14/35: Defect classifier
+    checkpoint: batch_002_relation_pass_014_raw_output.json
+    triples returned: 0
+    pass elapsed: 8.18 seconds
+  Relationship pass 15/35: Nuisance event
+    checkpoint: batch_002_relation_pass_015_raw_output.json
+    triples returned: 0
+    pass elapsed: 7.28 seconds
+  Relationship pass 16/35: Wafer inspection tool
+    checkpoint: batch_002_relation_pass_016_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.24 seconds
+  Relationship pass 17/35: Metrology target
+    checkpoint: batch_002_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 18.54 seconds
+  Relationship pass 18/35: Metrology measurement recipe
+    checkpoint: batch_002_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.80 seconds
+  Relationship pass 19/35: Measurement condition
+    checkpoint: batch_002_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.12 seconds
+  Relationship pass 20/35: Measurement performance indicator
+    checkpoint: batch_002_relation_pass_020_raw_output.json
+    triples returned: 0
+    pass elapsed: 4.71 seconds
+  Relationship pass 21/35: Overlay
+    checkpoint: batch_002_relation_pass_021_raw_output.json
+    triples returned: 0
+    pass elapsed: 4.87 seconds
+  Relationship pass 22/35: Overlay mark
+    checkpoint: batch_002_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 14.59 seconds
+  Relationship pass 23/35: Optical sensor
+    checkpoint: batch_002_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.77 seconds
+  Relationship pass 24/35: Time-delay integration sensor
+    checkpoint: batch_002_relation_pass_024_raw_output.json
+    triples returned: 0
+    pass elapsed: 11.98 seconds
+  Relationship pass 25/35: Leading beam
+    checkpoint: batch_002_relation_pass_025_raw_output.json
+    triples returned: 2
+    pass elapsed: 17.82 seconds
+  Relationship pass 26/35: Main beam
+    checkpoint: batch_002_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 17.61 seconds
+  Relationship pass 27/35: Semiconductor chip
+    checkpoint: batch_002_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.29 seconds
+  Relationship pass 28/35: Circuit layout
+    checkpoint: batch_002_relation_pass_028_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.06 seconds
+  Relationship pass 29/35: Individualization data
+    checkpoint: batch_002_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.89 seconds
+  Relationship pass 30/35: Cryptographic key
+    checkpoint: batch_002_relation_pass_030_raw_output.json
+    triples returned: 2
+    pass elapsed: 5.68 seconds
+  Relationship pass 31/35: CMP cleaning composition
+    checkpoint: batch_002_relation_pass_031_raw_output.json
+    triples returned: 4
+    pass elapsed: 8.76 seconds
+  Relationship pass 32/35: Ceria particle
+    checkpoint: batch_002_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.55 seconds
+  Relationship pass 33/35: Surfactant
+    checkpoint: batch_002_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.94 seconds
+  Relationship pass 34/35: Complexing agent
+    checkpoint: batch_002_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.67 seconds
+  Relationship pass 35/35: Reducing agent
+    checkpoint: batch_002_relation_pass_035_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.07 seconds
+  Relationship raw triples: 38
+  Relationship merged triples: 38
+  Relationship duplicates removed: 0
+  Batch model elapsed: 347.86 seconds
+  Relationship discovery elapsed: 319.92 seconds
+Completed batch_002
+  patents:         10
+  entities:        35
+  triples:         38
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_003
+  Entity discovery elapsed: 40.54 seconds
+  Relationship subject passes: 37
+  Relationship pass 1/37: Photolithography process
+    checkpoint: batch_003_relation_pass_001_raw_output.json
+    triples returned: 3
+    pass elapsed: 22.42 seconds
+  Relationship pass 2/37: Photomask
+    checkpoint: batch_003_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.21 seconds
+  Relationship pass 3/37: Wafer
+    checkpoint: batch_003_relation_pass_003_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.04 seconds
+  Relationship pass 4/37: Transformation model
+    checkpoint: batch_003_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.45 seconds
+  Relationship pass 5/37: Scanning particle microscope
+    checkpoint: batch_003_relation_pass_005_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.68 seconds
+  Relationship pass 6/37: Optical measuring tool
+    checkpoint: batch_003_relation_pass_006_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.85 seconds
+  Relationship pass 7/37: Aerial image
+    checkpoint: batch_003_relation_pass_007_raw_output.json
+    triples returned: 2
+    pass elapsed: 18.74 seconds
+  Relationship pass 8/37: Quality measure
+    checkpoint: batch_003_relation_pass_008_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.65 seconds
+  Relationship pass 9/37: Defect map
+    checkpoint: batch_003_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.71 seconds
+  Relationship pass 10/37: Metrology target
+    checkpoint: batch_003_relation_pass_010_raw_output.json
+    triples returned: 1
+    pass elapsed: 18.84 seconds
+  Relationship pass 11/37: Overlay error
+    checkpoint: batch_003_relation_pass_011_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.01 seconds
+  Relationship pass 12/37: Target structure
+    checkpoint: batch_003_relation_pass_012_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.88 seconds
+  Relationship pass 13/37: Inspection apparatus
+    checkpoint: batch_003_relation_pass_013_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.01 seconds
+  Relationship pass 14/37: Detection system
+    checkpoint: batch_003_relation_pass_014_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.24 seconds
+  Relationship pass 15/37: Illumination system
+    checkpoint: batch_003_relation_pass_015_raw_output.json
+    triples returned: 0
+    pass elapsed: 4.20 seconds
+  Relationship pass 16/37: Diagnostic system
+    checkpoint: batch_003_relation_pass_016_raw_output.json
+    triples returned: 2
+    pass elapsed: 5.63 seconds
+  Relationship pass 17/37: Probabilistic network
+    checkpoint: batch_003_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 14.86 seconds
+  Relationship pass 18/37: Object data
+    checkpoint: batch_003_relation_pass_018_raw_output.json
+    triples returned: 0
+    pass elapsed: 3.78 seconds
+  Relationship pass 19/37: Post-CMP cleaning composition
+    checkpoint: batch_003_relation_pass_019_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.69 seconds
+  Relationship pass 20/37: Metal chelating agent
+    checkpoint: batch_003_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.11 seconds
+  Relationship pass 21/37: Polyelectrolyte
+    checkpoint: batch_003_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.20 seconds
+  Relationship pass 22/37: Tungsten-containing layer
+    checkpoint: batch_003_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.43 seconds
+  Relationship pass 23/37: Mueller matrix
+    checkpoint: batch_003_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.70 seconds
+  Relationship pass 24/37: Phase retarder
+    checkpoint: batch_003_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.84 seconds
+  Relationship pass 25/37: Overlay error measuring device
+    checkpoint: batch_003_relation_pass_025_raw_output.json
+    triples returned: 3
+    pass elapsed: 9.11 seconds
+  Relationship pass 26/37: Radiation detector
+    checkpoint: batch_003_relation_pass_026_raw_output.json
+    triples returned: 0
+    pass elapsed: 8.80 seconds
+  Relationship pass 27/37: Diffraction grating
+    checkpoint: batch_003_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 15.25 seconds
+  Relationship pass 28/37: Aperture array
+    checkpoint: batch_003_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.33 seconds
+  Relationship pass 29/37: Electron beam
+    checkpoint: batch_003_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 13.82 seconds
+  Relationship pass 30/37: Extreme ultraviolet reticle
+    checkpoint: batch_003_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.88 seconds
+  Relationship pass 31/37: Extreme ultraviolet mirror
+    checkpoint: batch_003_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.81 seconds
+  Relationship pass 32/37: Extreme ultraviolet absorbing structure
+    checkpoint: batch_003_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.91 seconds
+  Relationship pass 33/37: Cleavable additive
+    checkpoint: batch_003_relation_pass_033_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.49 seconds
+  Relationship pass 34/37: Surfactant
+    checkpoint: batch_003_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.50 seconds
+  Relationship pass 35/37: Semiconductor substrate
+    checkpoint: batch_003_relation_pass_035_raw_output.json
+    triples returned: 0
+    pass elapsed: 15.79 seconds
+  Relationship pass 36/37: Measurement sampling scheme
+    checkpoint: batch_003_relation_pass_036_raw_output.json
+    triples returned: 0
+    pass elapsed: 4.81 seconds
+  Relationship pass 37/37: Mathematical model
+    checkpoint: batch_003_relation_pass_037_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.94 seconds
+  Relationship raw triples: 40
+  Relationship merged triples: 40
+  Relationship duplicates removed: 0
+  Batch model elapsed: 376.22 seconds
+  Relationship discovery elapsed: 335.68 seconds
+Completed batch_003
+  patents:         10
+  entities:        37
+  triples:         40
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_004
+  Entity discovery elapsed: 50.42 seconds
+  Relationship subject passes: 37
+  Relationship pass 1/37: Semiconductor wafer
+    checkpoint: batch_004_relation_pass_001_raw_output.json
+    triples returned: 1
+    pass elapsed: 15.41 seconds
+  Relationship pass 2/37: Lithography apparatus
+    checkpoint: batch_004_relation_pass_002_raw_output.json
+    triples returned: 2
+    pass elapsed: 18.84 seconds
+  Relationship pass 3/37: Patterning device
+    checkpoint: batch_004_relation_pass_003_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.03 seconds
+  Relationship pass 4/37: Design layout
+    checkpoint: batch_004_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 18.65 seconds
+  Relationship pass 5/37: Patterning process
+    checkpoint: batch_004_relation_pass_005_raw_output.json
+    triples returned: 3
+    pass elapsed: 16.59 seconds
+  Relationship pass 6/37: Metrology process
+    checkpoint: batch_004_relation_pass_006_raw_output.json
+    triples returned: 4
+    pass elapsed: 15.36 seconds
+  Relationship pass 7/37: Critical dimension
+    checkpoint: batch_004_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.39 seconds
+  Relationship pass 8/37: Inspection system
+    checkpoint: batch_004_relation_pass_008_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.00 seconds
+  Relationship pass 9/37: Inline inspection
+    checkpoint: batch_004_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.71 seconds
+  Relationship pass 10/37: Defect
+    checkpoint: batch_004_relation_pass_010_raw_output.json
+    triples returned: 2
+    pass elapsed: 8.70 seconds
+  Relationship pass 11/37: Wafer image
+    checkpoint: batch_004_relation_pass_011_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.68 seconds
+  Relationship pass 12/37: Image segmentation
+    checkpoint: batch_004_relation_pass_012_raw_output.json
+    triples returned: 3
+    pass elapsed: 11.90 seconds
+  Relationship pass 13/37: Pixel intensity
+    checkpoint: batch_004_relation_pass_013_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.78 seconds
+  Relationship pass 14/37: Range attribute
+    checkpoint: batch_004_relation_pass_014_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.12 seconds
+  Relationship pass 15/37: Low-pass filter
+    checkpoint: batch_004_relation_pass_015_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.61 seconds
+  Relationship pass 16/37: Mask
+    checkpoint: batch_004_relation_pass_016_raw_output.json
+    triples returned: 2
+    pass elapsed: 18.84 seconds
+  Relationship pass 17/37: Mask registration
+    checkpoint: batch_004_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.75 seconds
+  Relationship pass 18/37: Electron beam
+    checkpoint: batch_004_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.51 seconds
+  Relationship pass 19/37: Overlay mark
+    checkpoint: batch_004_relation_pass_019_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.03 seconds
+  Relationship pass 20/37: Overlay error
+    checkpoint: batch_004_relation_pass_020_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.21 seconds
+  Relationship pass 21/37: Overlay model
+    checkpoint: batch_004_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.86 seconds
+  Relationship pass 22/37: Process correction parameter
+    checkpoint: batch_004_relation_pass_022_raw_output.json
+    triples returned: 1
+    pass elapsed: 17.51 seconds
+  Relationship pass 23/37: Exposure field
+    checkpoint: batch_004_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.37 seconds
+  Relationship pass 24/37: Virtual inspection
+    checkpoint: batch_004_relation_pass_024_raw_output.json
+    triples returned: 2
+    pass elapsed: 5.84 seconds
+  Relationship pass 25/37: Wafer map data
+    checkpoint: batch_004_relation_pass_025_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.04 seconds
+  Relationship pass 26/37: Deep learning model
+    checkpoint: batch_004_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.69 seconds
+  Relationship pass 27/37: Radiation source arrangement
+    checkpoint: batch_004_relation_pass_027_raw_output.json
+    triples returned: 3
+    pass elapsed: 10.90 seconds
+  Relationship pass 28/37: Higher harmonic generation
+    checkpoint: batch_004_relation_pass_028_raw_output.json
+    triples returned: 2
+    pass elapsed: 10.24 seconds
+  Relationship pass 29/37: Gaseous medium
+    checkpoint: batch_004_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.50 seconds
+  Relationship pass 30/37: Soft X-ray radiation
+    checkpoint: batch_004_relation_pass_030_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.03 seconds
+  Relationship pass 31/37: Optical filter
+    checkpoint: batch_004_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.73 seconds
+  Relationship pass 32/37: Multilayer optic
+    checkpoint: batch_004_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.67 seconds
+  Relationship pass 33/37: Measurement recipe
+    checkpoint: batch_004_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.57 seconds
+  Relationship pass 34/37: Measurement system parameter
+    checkpoint: batch_004_relation_pass_034_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.85 seconds
+  Relationship pass 35/37: Regularized cost function
+    checkpoint: batch_004_relation_pass_035_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.68 seconds
+  Relationship pass 36/37: Process apparatus
+    checkpoint: batch_004_relation_pass_036_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.29 seconds
+  Relationship pass 37/37: Substrate characteristic
+    checkpoint: batch_004_relation_pass_037_raw_output.json
+    triples returned: 2
+    pass elapsed: 13.72 seconds
+  Relationship raw triples: 52
+  Relationship merged triples: 52
+  Relationship duplicates removed: 0
+  Batch model elapsed: 421.07 seconds
+  Relationship discovery elapsed: 370.65 seconds
+Completed batch_004
+  patents:         10
+  entities:        37
+  triples:         52
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_005
+  Entity discovery elapsed: 29.68 seconds
+  Relationship subject passes: 36
+  Relationship pass 1/36: Semiconductor wafer
+    checkpoint: batch_005_relation_pass_001_raw_output.json
+    triples returned: 0
+    pass elapsed: 12.60 seconds
+  Relationship pass 2/36: Lithographic pattern
+    checkpoint: batch_005_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 19.45 seconds
+  Relationship pass 3/36: Photoresist
+    checkpoint: batch_005_relation_pass_003_raw_output.json
+    triples returned: 4
+    pass elapsed: 20.69 seconds
+  Relationship pass 4/36: Mask pattern
+    checkpoint: batch_005_relation_pass_004_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.84 seconds
+  Relationship pass 5/36: Photoresist thickness probability distribution
+    checkpoint: batch_005_relation_pass_005_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.43 seconds
+  Relationship pass 6/36: Stochastic defect
+    checkpoint: batch_005_relation_pass_006_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.77 seconds
+  Relationship pass 7/36: Machine learning model
+    checkpoint: batch_005_relation_pass_007_raw_output.json
+    triples returned: 2
+    pass elapsed: 6.14 seconds
+  Relationship pass 8/36: Metrology data
+    checkpoint: batch_005_relation_pass_008_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.82 seconds
+  Relationship pass 9/36: Parameter map
+    checkpoint: batch_005_relation_pass_009_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.03 seconds
+  Relationship pass 10/36: Overlay
+    checkpoint: batch_005_relation_pass_010_raw_output.json
+    triples returned: 2
+    pass elapsed: 9.83 seconds
+  Relationship pass 11/36: Critical dimension
+    checkpoint: batch_005_relation_pass_011_raw_output.json
+    triples returned: 4
+    pass elapsed: 8.09 seconds
+  Relationship pass 12/36: Patterning process
+    checkpoint: batch_005_relation_pass_012_raw_output.json
+    triples returned: 3
+    pass elapsed: 13.22 seconds
+  Relationship pass 13/36: Process correction
+    checkpoint: batch_005_relation_pass_013_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.64 seconds
+  Relationship pass 14/36: Manufacturing process sequence
+    checkpoint: batch_005_relation_pass_014_raw_output.json
+    triples returned: 1
+    pass elapsed: 17.30 seconds
+  Relationship pass 15/36: Performance parameter
+    checkpoint: batch_005_relation_pass_015_raw_output.json
+    triples returned: 3
+    pass elapsed: 19.97 seconds
+  Relationship pass 16/36: Film property characterization
+    checkpoint: batch_005_relation_pass_016_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.83 seconds
+  Relationship pass 17/36: In-plane displacement
+    checkpoint: batch_005_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 7.98 seconds
+  Relationship pass 18/36: Film stress
+    checkpoint: batch_005_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.20 seconds
+  Relationship pass 19/36: Inspection image
+    checkpoint: batch_005_relation_pass_019_raw_output.json
+    triples returned: 0
+    pass elapsed: 11.34 seconds
+  Relationship pass 20/36: Region of interest
+    checkpoint: batch_005_relation_pass_020_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.59 seconds
+  Relationship pass 21/36: Pattern feature
+    checkpoint: batch_005_relation_pass_021_raw_output.json
+    triples returned: 1
+    pass elapsed: 9.09 seconds
+  Relationship pass 22/36: Process window
+    checkpoint: batch_005_relation_pass_022_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.16 seconds
+  Relationship pass 23/36: Scanning electron microscope
+    checkpoint: batch_005_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.90 seconds
+  Relationship pass 24/36: Metal interconnect structure
+    checkpoint: batch_005_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.92 seconds
+  Relationship pass 25/36: Dielectric layer
+    checkpoint: batch_005_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.76 seconds
+  Relationship pass 26/36: Metal interconnect layer
+    checkpoint: batch_005_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 18.64 seconds
+  Relationship pass 27/36: Diffusion barrier liner
+    checkpoint: batch_005_relation_pass_027_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.55 seconds
+  Relationship pass 28/36: Interconnect void
+    checkpoint: batch_005_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.04 seconds
+  Relationship pass 29/36: Model-based metrology
+    checkpoint: batch_005_relation_pass_029_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.34 seconds
+  Relationship pass 30/36: Measurement signal
+    checkpoint: batch_005_relation_pass_030_raw_output.json
+    triples returned: 0
+    pass elapsed: 8.29 seconds
+  Relationship pass 31/36: Optical scatterometry
+    checkpoint: batch_005_relation_pass_031_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.83 seconds
+  Relationship pass 32/36: Small-angle X-ray scattering
+    checkpoint: batch_005_relation_pass_032_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.63 seconds
+  Relationship pass 33/36: Photocathode
+    checkpoint: batch_005_relation_pass_033_raw_output.json
+    triples returned: 1
+    pass elapsed: 5.23 seconds
+  Relationship pass 34/36: Diffractive optical element
+    checkpoint: batch_005_relation_pass_034_raw_output.json
+    triples returned: 0
+    pass elapsed: 5.62 seconds
+  Relationship pass 35/36: Microlens array
+    checkpoint: batch_005_relation_pass_035_raw_output.json
+    triples returned: 0
+    pass elapsed: 4.30 seconds
+  Relationship pass 36/36: Electron beam
+    checkpoint: batch_005_relation_pass_036_raw_output.json
+    triples returned: 1
+    pass elapsed: 8.50 seconds
+  Relationship raw triples: 42
+  Relationship merged triples: 42
+  Relationship duplicates removed: 0
+  Batch model elapsed: 372.32 seconds
+  Relationship discovery elapsed: 342.64 seconds
+Completed batch_005
+  patents:         10
+  entities:        36
+  triples:         42
+  entity valid:    True
+  relation valid:  True
+Discovery stage elapsed: 1893.62 seconds
+
+
+Merge input summary
+-------------------
+  discovery ontologies:        5
+  total entities:            180
+  unique entities:           164
+  entities in 2+ batches:    12
+  entities in all batches:   0
+  entity duplicate rate:     0.089
+  total triples:             226
+  unique triples:            226
+  triples in 2+ batches:     0
+  triple duplicate rate:     0.000
+  unique relations:          17
+  summary file:              /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_232832_gpt-6-luna/analysis/discovery_stage_summary.json
+  Semantic refinement elapsed: 130.79 seconds
+
+Completed curation ontology
+  discovery ontologies:  5
+  discovery entities:    180
+  discovery triples:     226
+  consolidated entities: 164
+  consolidated triples:  226
+  refinement entities:   164
+  refinement triples:    226
+  semantic entities:     163
+  semantic triples:      226
+  final entities:        163
+  final triples:         226
+  entity evidence:       180
+  triple evidence:       226
+  supporting patents:    49
+  valid JSON:            True
+  invalid endpoint triples removed: 0
+Curation stage elapsed: 130.83 seconds
+
+
+Merge effect summary
+--------------------
+  entities:      180 raw / 164 unique -> 163 final
+  retained exact: 163
+  likely curationd:  1
+  removed:        0
+  added by curation: 0
+  triples:       226 raw / 226 unique -> 226 final
+  relations:     17 -> 17
+  summary file:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_232832_gpt-6-luna/analysis/curation_effect_summary.json
+
+exp12_domain_adaptive_v_generic complete
+-------------------------------------
+Run summary:          /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_232832_gpt-6-luna/run_summary.json
+Final ontology:       /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_232832_gpt-6-luna/final_ontology/ontology_output.json
+Final entities:       163
+Final triples:        226
+Discovery runtime:    1893.62s
+Curation runtime:     130.83s
+Pipeline runtime:     2024.45s
+Semantic refinement:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_232832_gpt-6-luna/final_ontology/semantic_refinement_output.json
+Rehydration metadata: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_232832_gpt-6-luna/final_ontology/rehydration_metadata.json
+
+Next scoring command:
+python /home/kevin/repos/praxis/python/score_ontology_output_v3.py --gold-dir /home/kevin/repos/praxis/gold_standard/gold_standard_v1_0 --llm-output /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_232832_gpt-6-luna/final_ontology/ontology_output.json --out-dir /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261026_232832_gpt-6-luna/scoring --ontology-version gold_standard_v1_0 
+
+============================================================
+COMPLETED GPT-6 Luna
+Condition: generic
+Run:       3
+Finished:  Tue Oct 27 12:02:17 AM PDT 2026
+============================================================
+
+
+============================================================
+ALL REMAINING GPT-6 LUNA RUNS COMPLETED SUCCESSFULLY
+Finished: Tue Oct 27 12:02:17 AM PDT 2026
+============================================================

@@ -1,0 +1,11 @@
+{
+  "entities": 134,
+  "triples": 122,
+  "sources": 16,
+  "evidence_links": 256,
+  "unsupported_entities": 0,
+  "unsupported_triples": 0,
+  "dangling_triples": [],
+  "dangling_evidence": [],
+  "duplicate_spo_count": 0
+}
