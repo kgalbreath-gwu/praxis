@@ -1,0 +1,1736 @@
+
+============================================================
+EXPERIMENT 12 - CLAUDE SONNET 5
+============================================================
+
+Pipeline:       ontology_corpus_induction_v1_10
+Provider:       anthropic
+Model:          claude-sonnet-5
+
+Corpus:
+  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/corpus_selection.json
+
+Gold standard:
+  /home/kevin/repos/praxis/gold_standard/gold_standard_v1_0
+
+Sample size:    50
+Seed:           42
+Batch size:     10
+Claims/use:     2
+Chunks/use:     2
+Discovery max:  20000
+Curation max:   20000
+Relation part.: 250
+
+Run sequence:
+  1. Domain-Adaptive Run 2
+  2. Domain-Adaptive Run 3
+  3. Generic Run 1
+  4. Generic Run 2
+  5. Generic Run 3
+
+============================================================
+
+
+============================================================
+Starting Experiment 12 - Claude Sonnet 5
+
+Condition: domain_adaptive
+Run:       2
+Started:   Wed Oct 28 08:23:08 PM PDT 2026
+============================================================
+
+Resume mode:           disabled
+---------------------------------------------
+Experiment name:       exp12_domain_adaptive_v_generic
+Output directory:      /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5
+Ontology version:      gold_standard_v1_0
+Extraction version:    ontology_corpus_induction_v1_10
+Provider:              anthropic
+Model:                 claude-sonnet-5
+Notes:                 Experiment 12 Claude Sonnet 5 domain_adaptive production run 2; frozen 50-patent corpus
+Sample size:           50
+Sample seed:           42
+Batch size:            10
+Discovery mode:        batch
+Claims to use:         2
+Chunks to use:         2
+Discovery protocol:    v4.2_split_discovery
+Prompt condition:      domain_adaptive
+Entity prompt:         v4.2_entity_discovery
+Relation prompt:       v4.4_relation_discovery
+Curation prompt:       v3_corpus_curation
+---------------------------------------------
+
+Using frozen patent selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/corpus_selection.json
+Validated frozen corpus (50 patents, 5 batches).
+Selected patents: 50
+Patent batches:   5
+  batch_001: 10 patents
+  batch_002: 10 patents
+  batch_003: 10 patents
+  batch_004: 10 patents
+  batch_005: 10 patents
+
+Wrote corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/corpus_selection.json
+
+
+Running two-stage discovery ontology induction for batch_001
+Model provider: anthropic | model: claude-sonnet-5 | stage: Entity discovery for batch_001
+  Entity discovery elapsed: 70.69 seconds
+  Relationship subject passes: 58
+  Relationship pass 1/58: Semiconductor Wafer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 1
+    checkpoint: batch_001_relation_pass_001_raw_output.json
+    triples returned: 12
+    pass elapsed: 14.83 seconds
+  Relationship pass 2/58: Inspection Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 2
+    checkpoint: batch_001_relation_pass_002_raw_output.json
+    triples returned: 1
+    pass elapsed: 2.25 seconds
+  Relationship pass 3/58: Metrology Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 3
+    checkpoint: batch_001_relation_pass_003_raw_output.json
+    triples returned: 1
+    pass elapsed: 2.37 seconds
+  Relationship pass 4/58: Defect Review Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 4
+    checkpoint: batch_001_relation_pass_004_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.59 seconds
+  Relationship pass 5/58: Scanning Electron Microscope
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 5
+    checkpoint: batch_001_relation_pass_005_raw_output.json
+    triples returned: 7
+    pass elapsed: 9.01 seconds
+  Relationship pass 6/58: Stochastic Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 6
+    checkpoint: batch_001_relation_pass_006_raw_output.json
+    triples returned: 9
+    pass elapsed: 9.43 seconds
+  Relationship pass 7/58: Stochastic Calculation Engine
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 7
+    checkpoint: batch_001_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.37 seconds
+  Relationship pass 8/58: Critical Dimension
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 8
+    checkpoint: batch_001_relation_pass_008_raw_output.json
+    triples returned: 5
+    pass elapsed: 6.87 seconds
+  Relationship pass 9/58: Line Edge Roughness
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 9
+    checkpoint: batch_001_relation_pass_009_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.39 seconds
+  Relationship pass 10/58: Line Width Roughness
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 10
+    checkpoint: batch_001_relation_pass_010_raw_output.json
+    triples returned: 3
+    pass elapsed: 4.72 seconds
+  Relationship pass 11/58: Exposure Dose
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 11
+    checkpoint: batch_001_relation_pass_011_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.67 seconds
+  Relationship pass 12/58: Process Window Qualification
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 12
+    checkpoint: batch_001_relation_pass_012_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.71 seconds
+  Relationship pass 13/58: Photoresist
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 13
+    checkpoint: batch_001_relation_pass_013_raw_output.json
+    triples returned: 5
+    pass elapsed: 6.70 seconds
+  Relationship pass 14/58: Lithography
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 14
+    checkpoint: batch_001_relation_pass_014_raw_output.json
+    triples returned: 9
+    pass elapsed: 12.04 seconds
+  Relationship pass 15/58: Chemical Mechanical Polishing
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 15
+    checkpoint: batch_001_relation_pass_015_raw_output.json
+    triples returned: 11
+    pass elapsed: 13.48 seconds
+  Relationship pass 16/58: Etch
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 16
+    checkpoint: batch_001_relation_pass_016_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.05 seconds
+  Relationship pass 17/58: Deposition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 17
+    checkpoint: batch_001_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.07 seconds
+  Relationship pass 18/58: Ion Implantation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 18
+    checkpoint: batch_001_relation_pass_018_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.27 seconds
+  Relationship pass 19/58: Electron Emitter
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 19
+    checkpoint: batch_001_relation_pass_019_raw_output.json
+    triples returned: 7
+    pass elapsed: 9.40 seconds
+  Relationship pass 20/58: Cold Field Emission
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 20
+    checkpoint: batch_001_relation_pass_020_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.12 seconds
+  Relationship pass 21/58: Schottky Emitter
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 21
+    checkpoint: batch_001_relation_pass_021_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.73 seconds
+  Relationship pass 22/58: Graphene Coating
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 22
+    checkpoint: batch_001_relation_pass_022_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.87 seconds
+  Relationship pass 23/58: Photoemissive Material
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 23
+    checkpoint: batch_001_relation_pass_023_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.69 seconds
+  Relationship pass 24/58: Reference Substrate
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 24
+    checkpoint: batch_001_relation_pass_024_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.84 seconds
+  Relationship pass 25/58: Particle Contamination
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 25
+    checkpoint: batch_001_relation_pass_025_raw_output.json
+    triples returned: 8
+    pass elapsed: 10.62 seconds
+  Relationship pass 26/58: Void-Type Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 26
+    checkpoint: batch_001_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.20 seconds
+  Relationship pass 27/58: Cleaning Liquid Composition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 27
+    checkpoint: batch_001_relation_pass_027_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.49 seconds
+  Relationship pass 28/58: Barrier Metal Layer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 28
+    checkpoint: batch_001_relation_pass_028_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.54 seconds
+  Relationship pass 29/58: Organic Residue
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 29
+    checkpoint: batch_001_relation_pass_029_raw_output.json
+    triples returned: 7
+    pass elapsed: 10.14 seconds
+  Relationship pass 30/58: Damascene Process
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 30
+    checkpoint: batch_001_relation_pass_030_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.43 seconds
+  Relationship pass 31/58: CMP Slurry
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 31
+    checkpoint: batch_001_relation_pass_031_raw_output.json
+    triples returned: 10
+    pass elapsed: 13.58 seconds
+  Relationship pass 32/58: Colloidal Silica Particle
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 32
+    checkpoint: batch_001_relation_pass_032_raw_output.json
+    triples returned: 7
+    pass elapsed: 11.83 seconds
+  Relationship pass 33/58: Amine Carboxylic Acid
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 33
+    checkpoint: batch_001_relation_pass_033_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.25 seconds
+  Relationship pass 34/58: Shallow Trench Isolation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 34
+    checkpoint: batch_001_relation_pass_034_raw_output.json
+    triples returned: 4
+    pass elapsed: 8.27 seconds
+  Relationship pass 35/58: Removal Rate Selectivity
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 35
+    checkpoint: batch_001_relation_pass_035_raw_output.json
+    triples returned: 8
+    pass elapsed: 11.54 seconds
+  Relationship pass 36/58: Replacement Metal Gate
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 36
+    checkpoint: batch_001_relation_pass_036_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.06 seconds
+  Relationship pass 37/58: Plasma Process Chamber
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 37
+    checkpoint: batch_001_relation_pass_037_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.92 seconds
+  Relationship pass 38/58: Substrate Support
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 38
+    checkpoint: batch_001_relation_pass_038_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.71 seconds
+  Relationship pass 39/58: RF Power Source
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 39
+    checkpoint: batch_001_relation_pass_039_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.48 seconds
+  Relationship pass 40/58: Hardmask
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 40
+    checkpoint: batch_001_relation_pass_040_raw_output.json
+    triples returned: 3
+    pass elapsed: 14.33 seconds
+  Relationship pass 41/58: X-ray Photoelectron Spectroscopy
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 41
+    checkpoint: batch_001_relation_pass_041_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.34 seconds
+  Relationship pass 42/58: Selective Deposition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 42
+    checkpoint: batch_001_relation_pass_042_raw_output.json
+    triples returned: 9
+    pass elapsed: 10.83 seconds
+  Relationship pass 43/58: Self-Assembled Monolayer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 43
+    checkpoint: batch_001_relation_pass_043_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.99 seconds
+  Relationship pass 44/58: Atomic Layer Deposition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 44
+    checkpoint: batch_001_relation_pass_044_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.16 seconds
+  Relationship pass 45/58: Passivation Layer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 45
+    checkpoint: batch_001_relation_pass_045_raw_output.json
+    triples returned: 6
+    pass elapsed: 10.48 seconds
+  Relationship pass 46/58: Overlay
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 46
+    checkpoint: batch_001_relation_pass_046_raw_output.json
+    triples returned: 8
+    pass elapsed: 10.35 seconds
+  Relationship pass 47/58: Overlay Measurement
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 47
+    checkpoint: batch_001_relation_pass_047_raw_output.json
+    triples returned: 8
+    pass elapsed: 9.72 seconds
+  Relationship pass 48/58: Programmed Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 48
+    checkpoint: batch_001_relation_pass_048_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.74 seconds
+  Relationship pass 49/58: Wafer Geometry
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 49
+    checkpoint: batch_001_relation_pass_049_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.06 seconds
+  Relationship pass 50/58: Front-End Process Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 50
+    checkpoint: batch_001_relation_pass_050_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.55 seconds
+  Relationship pass 51/58: Flatness Inspection Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 51
+    checkpoint: batch_001_relation_pass_051_raw_output.json
+    triples returned: 6
+    pass elapsed: 9.84 seconds
+  Relationship pass 52/58: In-Plane Distortion
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 52
+    checkpoint: batch_001_relation_pass_052_raw_output.json
+    triples returned: 5
+    pass elapsed: 11.30 seconds
+  Relationship pass 53/58: Polishing Pad
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 53
+    checkpoint: batch_001_relation_pass_053_raw_output.json
+    triples returned: 9
+    pass elapsed: 11.58 seconds
+  Relationship pass 54/58: Polyurea Matrix
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 54
+    checkpoint: batch_001_relation_pass_054_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.68 seconds
+  Relationship pass 55/58: Zeta Potential
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 55
+    checkpoint: batch_001_relation_pass_055_raw_output.json
+    triples returned: 5
+    pass elapsed: 9.16 seconds
+  Relationship pass 56/58: Preston Equation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 56
+    checkpoint: batch_001_relation_pass_056_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.62 seconds
+  Relationship pass 57/58: Dielectric Film
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 57
+    checkpoint: batch_001_relation_pass_057_raw_output.json
+    triples returned: 8
+    pass elapsed: 11.63 seconds
+  Relationship pass 58/58: Yield Management
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_001 pass 58
+    checkpoint: batch_001_relation_pass_058_raw_output.json
+    triples returned: 7
+    pass elapsed: 10.07 seconds
+  Relationship raw triples: 300
+  Relationship merged triples: 299
+  Relationship duplicates removed: 1
+  Batch model elapsed: 540.82 seconds
+  Relationship discovery elapsed: 470.13 seconds
+Completed batch_001
+  patents:         10
+  entities:        58
+  triples:         299
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_002
+Model provider: anthropic | model: claude-sonnet-5 | stage: Entity discovery for batch_002
+  Entity discovery elapsed: 67.65 seconds
+  Relationship subject passes: 62
+  Relationship pass 1/62: Wafer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 1
+    checkpoint: batch_002_relation_pass_001_raw_output.json
+    triples returned: 12
+    pass elapsed: 12.60 seconds
+  Relationship pass 2/62: Wafer Bow
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 2
+    checkpoint: batch_002_relation_pass_002_raw_output.json
+    triples returned: 9
+    pass elapsed: 11.87 seconds
+  Relationship pass 3/62: Wafer Warp
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 3
+    checkpoint: batch_002_relation_pass_003_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.41 seconds
+  Relationship pass 4/62: Out-of-Plane Distortion
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 4
+    checkpoint: batch_002_relation_pass_004_raw_output.json
+    triples returned: 7
+    pass elapsed: 11.83 seconds
+  Relationship pass 5/62: In-Plane Distortion
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 5
+    checkpoint: batch_002_relation_pass_005_raw_output.json
+    triples returned: 5
+    pass elapsed: 6.27 seconds
+  Relationship pass 6/62: Overlay
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 6
+    checkpoint: batch_002_relation_pass_006_raw_output.json
+    triples returned: 9
+    pass elapsed: 10.29 seconds
+  Relationship pass 7/62: Overlay Error
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 7
+    checkpoint: batch_002_relation_pass_007_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.07 seconds
+  Relationship pass 8/62: Backside Layer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 8
+    checkpoint: batch_002_relation_pass_008_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.27 seconds
+  Relationship pass 9/62: Wafer Chuck
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 9
+    checkpoint: batch_002_relation_pass_009_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.60 seconds
+  Relationship pass 10/62: Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 10
+    checkpoint: batch_002_relation_pass_010_raw_output.json
+    triples returned: 12
+    pass elapsed: 14.06 seconds
+  Relationship pass 11/62: Defect Sample
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 11
+    checkpoint: batch_002_relation_pass_011_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.71 seconds
+  Relationship pass 12/62: Defect Review
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 12
+    checkpoint: batch_002_relation_pass_012_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.90 seconds
+  Relationship pass 13/62: Inspection Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 13
+    checkpoint: batch_002_relation_pass_013_raw_output.json
+    triples returned: 9
+    pass elapsed: 9.24 seconds
+  Relationship pass 14/62: Array Region
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 14
+    checkpoint: batch_002_relation_pass_014_raw_output.json
+    triples returned: 4
+    pass elapsed: 5.99 seconds
+  Relationship pass 15/62: Design Data
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 15
+    checkpoint: batch_002_relation_pass_015_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.41 seconds
+  Relationship pass 16/62: Nuisance
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 16
+    checkpoint: batch_002_relation_pass_016_raw_output.json
+    triples returned: 8
+    pass elapsed: 10.43 seconds
+  Relationship pass 17/62: Defect Classifier
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 17
+    checkpoint: batch_002_relation_pass_017_raw_output.json
+    triples returned: 9
+    pass elapsed: 10.16 seconds
+  Relationship pass 18/62: Defect of Interest
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 18
+    checkpoint: batch_002_relation_pass_018_raw_output.json
+    triples returned: 8
+    pass elapsed: 10.42 seconds
+  Relationship pass 19/62: Cap Rate
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 19
+    checkpoint: batch_002_relation_pass_019_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.60 seconds
+  Relationship pass 20/62: Nuisance Rate
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 20
+    checkpoint: batch_002_relation_pass_020_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.10 seconds
+  Relationship pass 21/62: Confusion Matrix
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 21
+    checkpoint: batch_002_relation_pass_021_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.47 seconds
+  Relationship pass 22/62: Scanning Electron Microscope
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 22
+    checkpoint: batch_002_relation_pass_022_raw_output.json
+    triples returned: 5
+    pass elapsed: 6.60 seconds
+  Relationship pass 23/62: Broadband Plasma Inspection Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 23
+    checkpoint: batch_002_relation_pass_023_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.53 seconds
+  Relationship pass 24/62: Metrology Target
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 24
+    checkpoint: batch_002_relation_pass_024_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.21 seconds
+  Relationship pass 25/62: Metrology Target Measurement Recipe
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 25
+    checkpoint: batch_002_relation_pass_025_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.88 seconds
+  Relationship pass 26/62: Critical Dimension
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 26
+    checkpoint: batch_002_relation_pass_026_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.24 seconds
+  Relationship pass 27/62: Lithographic Apparatus
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 27
+    checkpoint: batch_002_relation_pass_027_raw_output.json
+    triples returned: 10
+    pass elapsed: 12.52 seconds
+  Relationship pass 28/62: Patterning Device
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 28
+    checkpoint: batch_002_relation_pass_028_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.35 seconds
+  Relationship pass 29/62: Resist
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 29
+    checkpoint: batch_002_relation_pass_029_raw_output.json
+    triples returned: 8
+    pass elapsed: 10.85 seconds
+  Relationship pass 30/62: Aerial Image
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 30
+    checkpoint: batch_002_relation_pass_030_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.69 seconds
+  Relationship pass 31/62: Resist Image
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 31
+    checkpoint: batch_002_relation_pass_031_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.41 seconds
+  Relationship pass 32/62: Post-Exposure Bake
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 32
+    checkpoint: batch_002_relation_pass_032_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.13 seconds
+  Relationship pass 33/62: Scatterometer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 33
+    checkpoint: batch_002_relation_pass_033_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.49 seconds
+  Relationship pass 34/62: Alignment Mark
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 34
+    checkpoint: batch_002_relation_pass_034_raw_output.json
+    triples returned: 5
+    pass elapsed: 9.45 seconds
+  Relationship pass 35/62: Overlay Mark
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 35
+    checkpoint: batch_002_relation_pass_035_raw_output.json
+    triples returned: 6
+    pass elapsed: 7.74 seconds
+  Relationship pass 36/62: Chemical-Mechanical Polishing
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 36
+    checkpoint: batch_002_relation_pass_036_raw_output.json
+    triples returned: 8
+    pass elapsed: 11.07 seconds
+  Relationship pass 37/62: CMP Slurry
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 37
+    checkpoint: batch_002_relation_pass_037_raw_output.json
+    triples returned: 6
+    pass elapsed: 7.82 seconds
+  Relationship pass 38/62: Ceria Particle
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 38
+    checkpoint: batch_002_relation_pass_038_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.25 seconds
+  Relationship pass 39/62: Post-CMP Residue
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 39
+    checkpoint: batch_002_relation_pass_039_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.35 seconds
+  Relationship pass 40/62: Low-k Dielectric
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 40
+    checkpoint: batch_002_relation_pass_040_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.43 seconds
+  Relationship pass 41/62: Barrier Material
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 41
+    checkpoint: batch_002_relation_pass_041_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.95 seconds
+  Relationship pass 42/62: Shallow Trench Isolation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 42
+    checkpoint: batch_002_relation_pass_042_raw_output.json
+    triples returned: 5
+    pass elapsed: 5.98 seconds
+  Relationship pass 43/62: Etching
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 43
+    checkpoint: batch_002_relation_pass_043_raw_output.json
+    triples returned: 9
+    pass elapsed: 11.55 seconds
+  Relationship pass 44/62: Deposition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 44
+    checkpoint: batch_002_relation_pass_044_raw_output.json
+    triples returned: 8
+    pass elapsed: 9.78 seconds
+  Relationship pass 45/62: Ion Implantation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 45
+    checkpoint: batch_002_relation_pass_045_raw_output.json
+    triples returned: 1
+    pass elapsed: 1.93 seconds
+  Relationship pass 46/62: Photolithography
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 46
+    checkpoint: batch_002_relation_pass_046_raw_output.json
+    triples returned: 9
+    pass elapsed: 11.13 seconds
+  Relationship pass 47/62: Electron-Beam Lithography
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 47
+    checkpoint: batch_002_relation_pass_047_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.91 seconds
+  Relationship pass 48/62: Physical Unclonable Function
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 48
+    checkpoint: batch_002_relation_pass_048_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.19 seconds
+  Relationship pass 49/62: Circuit Layout
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 49
+    checkpoint: batch_002_relation_pass_049_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.69 seconds
+  Relationship pass 50/62: Time-Delay and Integration Sensor
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 50
+    checkpoint: batch_002_relation_pass_050_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.91 seconds
+  Relationship pass 51/62: Charge-Coupled Device
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 51
+    checkpoint: batch_002_relation_pass_051_raw_output.json
+    triples returned: 2
+    pass elapsed: 4.80 seconds
+  Relationship pass 52/62: Defect Ablation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 52
+    checkpoint: batch_002_relation_pass_052_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.24 seconds
+  Relationship pass 53/62: Laser Power Modulation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 53
+    checkpoint: batch_002_relation_pass_053_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.55 seconds
+  Relationship pass 54/62: Photomultiplier Tube
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 54
+    checkpoint: batch_002_relation_pass_054_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.21 seconds
+  Relationship pass 55/62: Optical Sensor
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 55
+    checkpoint: batch_002_relation_pass_055_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.15 seconds
+  Relationship pass 56/62: Wafer Bow Measurement System
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 56
+    checkpoint: batch_002_relation_pass_056_raw_output.json
+    triples returned: 7
+    pass elapsed: 8.31 seconds
+  Relationship pass 57/62: Reference Wafer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 57
+    checkpoint: batch_002_relation_pass_057_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.44 seconds
+  Relationship pass 58/62: Calibration Standard
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 58
+    checkpoint: batch_002_relation_pass_058_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.25 seconds
+  Relationship pass 59/62: Bevel Etcher
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 59
+    checkpoint: batch_002_relation_pass_059_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.69 seconds
+  Relationship pass 60/62: Electrostatic Chuck
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 60
+    checkpoint: batch_002_relation_pass_060_raw_output.json
+    triples returned: 2
+    pass elapsed: 4.58 seconds
+  Relationship pass 61/62: Projection System
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 61
+    checkpoint: batch_002_relation_pass_061_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.82 seconds
+  Relationship pass 62/62: Illuminator
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_002 pass 62
+    checkpoint: batch_002_relation_pass_062_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.49 seconds
+  Relationship raw triples: 319
+  Relationship merged triples: 319
+  Relationship duplicates removed: 0
+  Batch model elapsed: 539.05 seconds
+  Relationship discovery elapsed: 471.40 seconds
+Completed batch_002
+  patents:         10
+  entities:        62
+  triples:         318
+  entity valid:    True
+  relation valid:  True
+  relationship endpoint violations removed: 1
+
+Running two-stage discovery ontology induction for batch_003
+Model provider: anthropic | model: claude-sonnet-5 | stage: Entity discovery for batch_003
+  Entity discovery elapsed: 57.31 seconds
+  Relationship subject passes: 47
+  Relationship pass 1/47: Photolithographic Mask
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 1
+    checkpoint: batch_003_relation_pass_001_raw_output.json
+    triples returned: 7
+    pass elapsed: 9.75 seconds
+  Relationship pass 2/47: Wafer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 2
+    checkpoint: batch_003_relation_pass_002_raw_output.json
+    triples returned: 10
+    pass elapsed: 11.64 seconds
+  Relationship pass 3/47: Scanning Electron Microscope
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 3
+    checkpoint: batch_003_relation_pass_003_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.91 seconds
+  Relationship pass 4/47: Aerial Image Metrology System
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 4
+    checkpoint: batch_003_relation_pass_004_raw_output.json
+    triples returned: 6
+    pass elapsed: 9.72 seconds
+  Relationship pass 5/47: Transformation Model
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 5
+    checkpoint: batch_003_relation_pass_005_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.63 seconds
+  Relationship pass 6/47: Repair Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 6
+    checkpoint: batch_003_relation_pass_006_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.78 seconds
+  Relationship pass 7/47: Defect Map
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 7
+    checkpoint: batch_003_relation_pass_007_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.31 seconds
+  Relationship pass 8/47: Critical Dimension
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 8
+    checkpoint: batch_003_relation_pass_008_raw_output.json
+    triples returned: 6
+    pass elapsed: 7.62 seconds
+  Relationship pass 9/47: Overlay
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 9
+    checkpoint: batch_003_relation_pass_009_raw_output.json
+    triples returned: 9
+    pass elapsed: 11.17 seconds
+  Relationship pass 10/47: Scatterometer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 10
+    checkpoint: batch_003_relation_pass_010_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.31 seconds
+  Relationship pass 11/47: Metrology Target
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 11
+    checkpoint: batch_003_relation_pass_011_raw_output.json
+    triples returned: 8
+    pass elapsed: 10.50 seconds
+  Relationship pass 12/47: Lithographic Apparatus
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 12
+    checkpoint: batch_003_relation_pass_012_raw_output.json
+    triples returned: 9
+    pass elapsed: 11.28 seconds
+  Relationship pass 13/47: Patterning Device
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 13
+    checkpoint: batch_003_relation_pass_013_raw_output.json
+    triples returned: 7
+    pass elapsed: 11.42 seconds
+  Relationship pass 14/47: Projection System
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 14
+    checkpoint: batch_003_relation_pass_014_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.12 seconds
+  Relationship pass 15/47: Alignment Sensor
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 15
+    checkpoint: batch_003_relation_pass_015_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.83 seconds
+  Relationship pass 16/47: Level Sensor
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 16
+    checkpoint: batch_003_relation_pass_016_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.16 seconds
+  Relationship pass 17/47: Diagnostic System
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 17
+    checkpoint: batch_003_relation_pass_017_raw_output.json
+    triples returned: 1
+    pass elapsed: 4.79 seconds
+  Relationship pass 18/47: Overlay Error Measuring Device
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 18
+    checkpoint: batch_003_relation_pass_018_raw_output.json
+    triples returned: 6
+    pass elapsed: 9.19 seconds
+  Relationship pass 19/47: Mueller Matrix
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 19
+    checkpoint: batch_003_relation_pass_019_raw_output.json
+    triples returned: 3
+    pass elapsed: 7.83 seconds
+  Relationship pass 20/47: Phase Retarder
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 20
+    checkpoint: batch_003_relation_pass_020_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.11 seconds
+  Relationship pass 21/47: Optical Detector
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 21
+    checkpoint: batch_003_relation_pass_021_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.72 seconds
+  Relationship pass 22/47: High Harmonic Generation Source
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 22
+    checkpoint: batch_003_relation_pass_022_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.59 seconds
+  Relationship pass 23/47: Diffraction Grating
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 23
+    checkpoint: batch_003_relation_pass_023_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.43 seconds
+  Relationship pass 24/47: Spectrometer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 24
+    checkpoint: batch_003_relation_pass_024_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.53 seconds
+  Relationship pass 25/47: Metrology Recipe
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 25
+    checkpoint: batch_003_relation_pass_025_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.36 seconds
+  Relationship pass 26/47: Inspection Apparatus
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 26
+    checkpoint: batch_003_relation_pass_026_raw_output.json
+    triples returned: 6
+    pass elapsed: 9.81 seconds
+  Relationship pass 27/47: Multi-Beam Array System
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 27
+    checkpoint: batch_003_relation_pass_027_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.79 seconds
+  Relationship pass 28/47: Aperture Array
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 28
+    checkpoint: batch_003_relation_pass_028_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.14 seconds
+  Relationship pass 29/47: Hot Spot Inspection
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 29
+    checkpoint: batch_003_relation_pass_029_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.18 seconds
+  Relationship pass 30/47: Extreme Ultraviolet Mirror
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 30
+    checkpoint: batch_003_relation_pass_030_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.96 seconds
+  Relationship pass 31/47: EUV Absorber Material
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 31
+    checkpoint: batch_003_relation_pass_031_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.05 seconds
+  Relationship pass 32/47: Mask 3D Effect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 32
+    checkpoint: batch_003_relation_pass_032_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.53 seconds
+  Relationship pass 33/47: Chemical Mechanical Polishing
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 33
+    checkpoint: batch_003_relation_pass_033_raw_output.json
+    triples returned: 8
+    pass elapsed: 10.06 seconds
+  Relationship pass 34/47: Post-CMP Cleaning Composition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 34
+    checkpoint: batch_003_relation_pass_034_raw_output.json
+    triples returned: 6
+    pass elapsed: 9.25 seconds
+  Relationship pass 35/47: Metal Chelating Agent
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 35
+    checkpoint: batch_003_relation_pass_035_raw_output.json
+    triples returned: 2
+    pass elapsed: 5.60 seconds
+  Relationship pass 36/47: Polyelectrolyte
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 36
+    checkpoint: batch_003_relation_pass_036_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.60 seconds
+  Relationship pass 37/47: Low-k Dielectric Material
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 37
+    checkpoint: batch_003_relation_pass_037_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.63 seconds
+  Relationship pass 38/47: Barrier Layer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 38
+    checkpoint: batch_003_relation_pass_038_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.30 seconds
+  Relationship pass 39/47: Tungsten Containing Layer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 39
+    checkpoint: batch_003_relation_pass_039_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.42 seconds
+  Relationship pass 40/47: Cleavable Surfactant
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 40
+    checkpoint: batch_003_relation_pass_040_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.60 seconds
+  Relationship pass 41/47: Photoresist
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 41
+    checkpoint: batch_003_relation_pass_041_raw_output.json
+    triples returned: 8
+    pass elapsed: 9.44 seconds
+  Relationship pass 42/47: Pattern Collapse
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 42
+    checkpoint: batch_003_relation_pass_042_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.38 seconds
+  Relationship pass 43/47: Line Edge Roughness
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 43
+    checkpoint: batch_003_relation_pass_043_raw_output.json
+    triples returned: 3
+    pass elapsed: 4.76 seconds
+  Relationship pass 44/47: Watermark Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 44
+    checkpoint: batch_003_relation_pass_044_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.83 seconds
+  Relationship pass 45/47: Plasma Ashing
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 45
+    checkpoint: batch_003_relation_pass_045_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.92 seconds
+  Relationship pass 46/47: Atomic Layer Deposition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 46
+    checkpoint: batch_003_relation_pass_046_raw_output.json
+    triples returned: 0
+    pass elapsed: 6.02 seconds
+  Relationship pass 47/47: Ion Implantation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_003 pass 47
+    checkpoint: batch_003_relation_pass_047_raw_output.json
+    triples returned: 1
+    pass elapsed: 6.01 seconds
+  Relationship raw triples: 211
+  Relationship merged triples: 211
+  Relationship duplicates removed: 0
+  Batch model elapsed: 412.43 seconds
+  Relationship discovery elapsed: 355.11 seconds
+Completed batch_003
+  patents:         10
+  entities:        47
+  triples:         211
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_004
+Model provider: anthropic | model: claude-sonnet-5 | stage: Entity discovery for batch_004
+  Entity discovery elapsed: 58.25 seconds
+  Relationship subject passes: 49
+  Relationship pass 1/49: Wafer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 1
+    checkpoint: batch_004_relation_pass_001_raw_output.json
+    triples returned: 12
+    pass elapsed: 12.57 seconds
+  Relationship pass 2/49: Patterning Device
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 2
+    checkpoint: batch_004_relation_pass_002_raw_output.json
+    triples returned: 9
+    pass elapsed: 10.20 seconds
+  Relationship pass 3/49: Lithography Apparatus
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 3
+    checkpoint: batch_004_relation_pass_003_raw_output.json
+    triples returned: 10
+    pass elapsed: 12.68 seconds
+  Relationship pass 4/49: Projection Optics
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 4
+    checkpoint: batch_004_relation_pass_004_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.10 seconds
+  Relationship pass 5/49: Resist
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 5
+    checkpoint: batch_004_relation_pass_005_raw_output.json
+    triples returned: 6
+    pass elapsed: 7.09 seconds
+  Relationship pass 6/49: Critical Dimension
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 6
+    checkpoint: batch_004_relation_pass_006_raw_output.json
+    triples returned: 9
+    pass elapsed: 10.89 seconds
+  Relationship pass 7/49: Overlay
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 7
+    checkpoint: batch_004_relation_pass_007_raw_output.json
+    triples returned: 8
+    pass elapsed: 9.78 seconds
+  Relationship pass 8/49: Overlay Mark
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 8
+    checkpoint: batch_004_relation_pass_008_raw_output.json
+    triples returned: 6
+    pass elapsed: 6.83 seconds
+  Relationship pass 9/49: Alignment Mark
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 9
+    checkpoint: batch_004_relation_pass_009_raw_output.json
+    triples returned: 5
+    pass elapsed: 6.61 seconds
+  Relationship pass 10/49: Overlay Measurement Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 10
+    checkpoint: batch_004_relation_pass_010_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.65 seconds
+  Relationship pass 11/49: Scatterometer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 11
+    checkpoint: batch_004_relation_pass_011_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.21 seconds
+  Relationship pass 12/49: Inspection Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 12
+    checkpoint: batch_004_relation_pass_012_raw_output.json
+    triples returned: 9
+    pass elapsed: 9.79 seconds
+  Relationship pass 13/49: Metrology Process
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 13
+    checkpoint: batch_004_relation_pass_013_raw_output.json
+    triples returned: 12
+    pass elapsed: 13.76 seconds
+  Relationship pass 14/49: Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 14
+    checkpoint: batch_004_relation_pass_014_raw_output.json
+    triples returned: 11
+    pass elapsed: 10.95 seconds
+  Relationship pass 15/49: Nuisance Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 15
+    checkpoint: batch_004_relation_pass_015_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.26 seconds
+  Relationship pass 16/49: Defect of Interest
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 16
+    checkpoint: batch_004_relation_pass_016_raw_output.json
+    triples returned: 4
+    pass elapsed: 5.92 seconds
+  Relationship pass 17/49: Image Segmentation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 17
+    checkpoint: batch_004_relation_pass_017_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.06 seconds
+  Relationship pass 18/49: E-Beam Irradiator
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 18
+    checkpoint: batch_004_relation_pass_018_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.83 seconds
+  Relationship pass 19/49: Electron Gun
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 19
+    checkpoint: batch_004_relation_pass_019_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.98 seconds
+  Relationship pass 20/49: Mask Inspection Apparatus
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 20
+    checkpoint: batch_004_relation_pass_020_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.28 seconds
+  Relationship pass 21/49: Registration
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 21
+    checkpoint: batch_004_relation_pass_021_raw_output.json
+    triples returned: 5
+    pass elapsed: 6.73 seconds
+  Relationship pass 22/49: Exposure Apparatus
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 22
+    checkpoint: batch_004_relation_pass_022_raw_output.json
+    triples returned: 10
+    pass elapsed: 12.65 seconds
+  Relationship pass 23/49: Virtual Inspection
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 23
+    checkpoint: batch_004_relation_pass_023_raw_output.json
+    triples returned: 6
+    pass elapsed: 7.60 seconds
+  Relationship pass 24/49: Depth of Focus
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 24
+    checkpoint: batch_004_relation_pass_024_raw_output.json
+    triples returned: 2
+    pass elapsed: 4.83 seconds
+  Relationship pass 25/49: Wafer Disposition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 25
+    checkpoint: batch_004_relation_pass_025_raw_output.json
+    triples returned: 1
+    pass elapsed: 2.90 seconds
+  Relationship pass 26/49: Multilayer X-Ray Reflecting Optic
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 26
+    checkpoint: batch_004_relation_pass_026_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.51 seconds
+  Relationship pass 27/49: Integrated Optical Filter
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 27
+    checkpoint: batch_004_relation_pass_027_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.79 seconds
+  Relationship pass 28/49: Diffusion Barrier Layer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 28
+    checkpoint: batch_004_relation_pass_028_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.92 seconds
+  Relationship pass 29/49: X-Ray Illumination Source
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 29
+    checkpoint: batch_004_relation_pass_029_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.94 seconds
+  Relationship pass 30/49: Measurement Recipe
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 30
+    checkpoint: batch_004_relation_pass_030_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.16 seconds
+  Relationship pass 31/49: Metrology Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 31
+    checkpoint: batch_004_relation_pass_031_raw_output.json
+    triples returned: 8
+    pass elapsed: 9.98 seconds
+  Relationship pass 32/49: Film Thickness
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 32
+    checkpoint: batch_004_relation_pass_032_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.05 seconds
+  Relationship pass 33/49: Line Scan Camera
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 33
+    checkpoint: batch_004_relation_pass_033_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.73 seconds
+  Relationship pass 34/49: Inline Inspection
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 34
+    checkpoint: batch_004_relation_pass_034_raw_output.json
+    triples returned: 7
+    pass elapsed: 8.53 seconds
+  Relationship pass 35/49: Chemical-Mechanical Polishing
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 35
+    checkpoint: batch_004_relation_pass_035_raw_output.json
+    triples returned: 3
+    pass elapsed: 4.96 seconds
+  Relationship pass 36/49: Etch Process
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 36
+    checkpoint: batch_004_relation_pass_036_raw_output.json
+    triples returned: 7
+    pass elapsed: 9.15 seconds
+  Relationship pass 37/49: Deposition Process
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 37
+    checkpoint: batch_004_relation_pass_037_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.46 seconds
+  Relationship pass 38/49: Ion Implantation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 38
+    checkpoint: batch_004_relation_pass_038_raw_output.json
+    triples returned: 2
+    pass elapsed: 3.52 seconds
+  Relationship pass 39/49: Post-Exposure Bake
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 39
+    checkpoint: batch_004_relation_pass_039_raw_output.json
+    triples returned: 4
+    pass elapsed: 5.66 seconds
+  Relationship pass 40/49: Optical Proximity Correction
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 40
+    checkpoint: batch_004_relation_pass_040_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.75 seconds
+  Relationship pass 41/49: Design Layout
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 41
+    checkpoint: batch_004_relation_pass_041_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.26 seconds
+  Relationship pass 42/49: Higher Harmonic Generation Source
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 42
+    checkpoint: batch_004_relation_pass_042_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.01 seconds
+  Relationship pass 43/49: Alignment Sensor
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 43
+    checkpoint: batch_004_relation_pass_043_raw_output.json
+    triples returned: 4
+    pass elapsed: 5.39 seconds
+  Relationship pass 44/49: Level Sensor
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 44
+    checkpoint: batch_004_relation_pass_044_raw_output.json
+    triples returned: 3
+    pass elapsed: 4.89 seconds
+  Relationship pass 45/49: Process Correction Parameter
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 45
+    checkpoint: batch_004_relation_pass_045_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.21 seconds
+  Relationship pass 46/49: Measurement Station
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 46
+    checkpoint: batch_004_relation_pass_046_raw_output.json
+    triples returned: 5
+    pass elapsed: 6.89 seconds
+  Relationship pass 47/49: Lithography Baseliner System
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 47
+    checkpoint: batch_004_relation_pass_047_raw_output.json
+    triples returned: 6
+    pass elapsed: 7.94 seconds
+  Relationship pass 48/49: Reflective Mirror
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 48
+    checkpoint: batch_004_relation_pass_048_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.32 seconds
+  Relationship pass 49/49: Process Apparatus
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_004 pass 49
+    checkpoint: batch_004_relation_pass_049_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.15 seconds
+  Relationship raw triples: 270
+  Relationship merged triples: 270
+  Relationship duplicates removed: 0
+  Batch model elapsed: 433.64 seconds
+  Relationship discovery elapsed: 375.38 seconds
+Completed batch_004
+  patents:         10
+  entities:        49
+  triples:         269
+  entity valid:    True
+  relation valid:  True
+  relationship endpoint violations removed: 1
+
+Running two-stage discovery ontology induction for batch_005
+Model provider: anthropic | model: claude-sonnet-5 | stage: Entity discovery for batch_005
+  Entity discovery elapsed: 66.62 seconds
+  Relationship subject passes: 58
+  Relationship pass 1/58: Wafer
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 1
+    checkpoint: batch_005_relation_pass_001_raw_output.json
+    triples returned: 11
+    pass elapsed: 12.10 seconds
+  Relationship pass 2/58: Photoresist
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 2
+    checkpoint: batch_005_relation_pass_002_raw_output.json
+    triples returned: 10
+    pass elapsed: 11.58 seconds
+  Relationship pass 3/58: Lithographic Apparatus
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 3
+    checkpoint: batch_005_relation_pass_003_raw_output.json
+    triples returned: 12
+    pass elapsed: 12.99 seconds
+  Relationship pass 4/58: Patterning Device
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 4
+    checkpoint: batch_005_relation_pass_004_raw_output.json
+    triples returned: 8
+    pass elapsed: 9.48 seconds
+  Relationship pass 5/58: Overlay
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 5
+    checkpoint: batch_005_relation_pass_005_raw_output.json
+    triples returned: 7
+    pass elapsed: 8.47 seconds
+  Relationship pass 6/58: Critical Dimension
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 6
+    checkpoint: batch_005_relation_pass_006_raw_output.json
+    triples returned: 9
+    pass elapsed: 11.15 seconds
+  Relationship pass 7/58: Focus
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 7
+    checkpoint: batch_005_relation_pass_007_raw_output.json
+    triples returned: 8
+    pass elapsed: 10.39 seconds
+  Relationship pass 8/58: Dose
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 8
+    checkpoint: batch_005_relation_pass_008_raw_output.json
+    triples returned: 7
+    pass elapsed: 8.97 seconds
+  Relationship pass 9/58: Edge Placement Error
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 9
+    checkpoint: batch_005_relation_pass_009_raw_output.json
+    triples returned: 6
+    pass elapsed: 7.44 seconds
+  Relationship pass 10/58: Scanner
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 10
+    checkpoint: batch_005_relation_pass_010_raw_output.json
+    triples returned: 6
+    pass elapsed: 7.92 seconds
+  Relationship pass 11/58: Scanning Electron Microscope
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 11
+    checkpoint: batch_005_relation_pass_011_raw_output.json
+    triples returned: 7
+    pass elapsed: 8.92 seconds
+  Relationship pass 12/58: Inspection Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 12
+    checkpoint: batch_005_relation_pass_012_raw_output.json
+    triples returned: 8
+    pass elapsed: 8.76 seconds
+  Relationship pass 13/58: Metrology Tool
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 13
+    checkpoint: batch_005_relation_pass_013_raw_output.json
+    triples returned: 10
+    pass elapsed: 12.35 seconds
+  Relationship pass 14/58: Machine Learning Module
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 14
+    checkpoint: batch_005_relation_pass_014_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.19 seconds
+  Relationship pass 15/58: Convolutional Neural Network
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 15
+    checkpoint: batch_005_relation_pass_015_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.77 seconds
+  Relationship pass 16/58: Line Edge Roughness
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 16
+    checkpoint: batch_005_relation_pass_016_raw_output.json
+    triples returned: 5
+    pass elapsed: 6.46 seconds
+  Relationship pass 17/58: Line Width Roughness
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 17
+    checkpoint: batch_005_relation_pass_017_raw_output.json
+    triples returned: 4
+    pass elapsed: 5.93 seconds
+  Relationship pass 18/58: Stochastic Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 18
+    checkpoint: batch_005_relation_pass_018_raw_output.json
+    triples returned: 9
+    pass elapsed: 10.44 seconds
+  Relationship pass 19/58: Process Window
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 19
+    checkpoint: batch_005_relation_pass_019_raw_output.json
+    triples returned: 7
+    pass elapsed: 9.76 seconds
+  Relationship pass 20/58: Hotspot
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 20
+    checkpoint: batch_005_relation_pass_020_raw_output.json
+    triples returned: 7
+    pass elapsed: 9.54 seconds
+  Relationship pass 21/58: Design Layout
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 21
+    checkpoint: batch_005_relation_pass_021_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.08 seconds
+  Relationship pass 22/58: Optical Proximity Correction
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 22
+    checkpoint: batch_005_relation_pass_022_raw_output.json
+    triples returned: 2
+    pass elapsed: 7.80 seconds
+  Relationship pass 23/58: Chemical Mechanical Polishing
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 23
+    checkpoint: batch_005_relation_pass_023_raw_output.json
+    triples returned: 1
+    pass elapsed: 2.07 seconds
+  Relationship pass 24/58: Etch
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 24
+    checkpoint: batch_005_relation_pass_024_raw_output.json
+    triples returned: 1
+    pass elapsed: 2.18 seconds
+  Relationship pass 25/58: Deposition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 25
+    checkpoint: batch_005_relation_pass_025_raw_output.json
+    triples returned: 13
+    pass elapsed: 13.58 seconds
+  Relationship pass 26/58: Ion Implantation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 26
+    checkpoint: batch_005_relation_pass_026_raw_output.json
+    triples returned: 1
+    pass elapsed: 2.19 seconds
+  Relationship pass 27/58: Chemical Vapor Deposition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 27
+    checkpoint: batch_005_relation_pass_027_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.71 seconds
+  Relationship pass 28/58: Physical Vapor Deposition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 28
+    checkpoint: batch_005_relation_pass_028_raw_output.json
+    triples returned: 4
+    pass elapsed: 6.88 seconds
+  Relationship pass 29/58: Atomic Layer Deposition
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 29
+    checkpoint: batch_005_relation_pass_029_raw_output.json
+    triples returned: 3
+    pass elapsed: 6.11 seconds
+  Relationship pass 30/58: Interlayer Dielectric
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 30
+    checkpoint: batch_005_relation_pass_030_raw_output.json
+    triples returned: 7
+    pass elapsed: 10.51 seconds
+  Relationship pass 31/58: Metal Interconnect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 31
+    checkpoint: batch_005_relation_pass_031_raw_output.json
+    triples returned: 8
+    pass elapsed: 11.48 seconds
+  Relationship pass 32/58: Diffusion Barrier Liner
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 32
+    checkpoint: batch_005_relation_pass_032_raw_output.json
+    triples returned: 7
+    pass elapsed: 10.95 seconds
+  Relationship pass 33/58: Void Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 33
+    checkpoint: batch_005_relation_pass_033_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.54 seconds
+  Relationship pass 34/58: Thermal Anneal
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 34
+    checkpoint: batch_005_relation_pass_034_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.81 seconds
+  Relationship pass 35/58: Electroplating
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 35
+    checkpoint: batch_005_relation_pass_035_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.74 seconds
+  Relationship pass 36/58: Scatterometry
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 36
+    checkpoint: batch_005_relation_pass_036_raw_output.json
+    triples returned: 7
+    pass elapsed: 10.41 seconds
+  Relationship pass 37/58: Small Angle X-ray Scattering
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 37
+    checkpoint: batch_005_relation_pass_037_raw_output.json
+    triples returned: 7
+    pass elapsed: 11.12 seconds
+  Relationship pass 38/58: X-ray Reflectometry
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 38
+    checkpoint: batch_005_relation_pass_038_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.26 seconds
+  Relationship pass 39/58: Side Wall Angle
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 39
+    checkpoint: batch_005_relation_pass_039_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.37 seconds
+  Relationship pass 40/58: Image-Based Signal Response Metrology Model
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 40
+    checkpoint: batch_005_relation_pass_040_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.39 seconds
+  Relationship pass 41/58: Overlay Target
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 41
+    checkpoint: batch_005_relation_pass_041_raw_output.json
+    triples returned: 4
+    pass elapsed: 7.04 seconds
+  Relationship pass 42/58: Wafer Geometry Characterization
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 42
+    checkpoint: batch_005_relation_pass_042_raw_output.json
+    triples returned: 7
+    pass elapsed: 10.71 seconds
+  Relationship pass 43/58: In-Plane Displacement
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 43
+    checkpoint: batch_005_relation_pass_043_raw_output.json
+    triples returned: 6
+    pass elapsed: 9.06 seconds
+  Relationship pass 44/58: Film Force
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 44
+    checkpoint: batch_005_relation_pass_044_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.72 seconds
+  Relationship pass 45/58: Fingerprint
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 45
+    checkpoint: batch_005_relation_pass_045_raw_output.json
+    triples returned: 8
+    pass elapsed: 10.22 seconds
+  Relationship pass 46/58: Parameter Map
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 46
+    checkpoint: batch_005_relation_pass_046_raw_output.json
+    triples returned: 8
+    pass elapsed: 10.10 seconds
+  Relationship pass 47/58: Alignment Sensor
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 47
+    checkpoint: batch_005_relation_pass_047_raw_output.json
+    triples returned: 4
+    pass elapsed: 5.80 seconds
+  Relationship pass 48/58: Level Sensor
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 48
+    checkpoint: batch_005_relation_pass_048_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.37 seconds
+  Relationship pass 49/58: Electron Beam Source
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 49
+    checkpoint: batch_005_relation_pass_049_raw_output.json
+    triples returned: 6
+    pass elapsed: 8.11 seconds
+  Relationship pass 50/58: Photocathode
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 50
+    checkpoint: batch_005_relation_pass_050_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.40 seconds
+  Relationship pass 51/58: Diffractive Optical Element
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 51
+    checkpoint: batch_005_relation_pass_051_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.79 seconds
+  Relationship pass 52/58: Microlens Array
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 52
+    checkpoint: batch_005_relation_pass_052_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.29 seconds
+  Relationship pass 53/58: Multi-Beam Scanning Electron Microscope
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 53
+    checkpoint: batch_005_relation_pass_053_raw_output.json
+    triples returned: 5
+    pass elapsed: 8.12 seconds
+  Relationship pass 54/58: Thin Film Thickness
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 54
+    checkpoint: batch_005_relation_pass_054_raw_output.json
+    triples returned: 10
+    pass elapsed: 13.04 seconds
+  Relationship pass 55/58: FinFET
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 55
+    checkpoint: batch_005_relation_pass_055_raw_output.json
+    triples returned: 1
+    pass elapsed: 3.69 seconds
+  Relationship pass 56/58: Pattern Transfer Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 56
+    checkpoint: batch_005_relation_pass_056_raw_output.json
+    triples returned: 9
+    pass elapsed: 11.51 seconds
+  Relationship pass 57/58: Bridging Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 57
+    checkpoint: batch_005_relation_pass_057_raw_output.json
+    triples returned: 7
+    pass elapsed: 10.05 seconds
+  Relationship pass 58/58: Line Break Defect
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 58
+    checkpoint: batch_005_relation_pass_058_raw_output.json
+    triples returned: 9
+    pass elapsed: 12.34 seconds
+  Relationship raw triples: 351
+  Relationship merged triples: 351
+  Relationship duplicates removed: 0
+  Batch model elapsed: 560.93 seconds
+  Relationship discovery elapsed: 494.31 seconds
+Completed batch_005
+  patents:         10
+  entities:        58
+  triples:         351
+  entity valid:    True
+  relation valid:  True
+Discovery stage elapsed: 2486.96 seconds
+
+
+Merge input summary
+-------------------
+  discovery ontologies:        5
+  total entities:            274
+  unique entities:           212
+  entities in 2+ batches:    33
+  entities in all batches:   4
+  entity duplicate rate:     0.226
+  total triples:             1448
+  unique triples:            1405
+  triples in 2+ batches:     40
+  triple duplicate rate:     0.030
+  unique relations:          20
+  summary file:              /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/analysis/discovery_stage_summary.json
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology entity curation
+Traceback (most recent call last):
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_10.py", line 8894, in <module>
+    main()
+    ~~~~^^
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_10.py", line 8437, in main
+    curation_result = run_curation_ontology(
+        provider=args.provider,
+    ...<9 lines>...
+        relation_partition_size=args.curation_relation_partition_size,
+    )
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_10.py", line 7717, in run_curation_ontology
+    refinement_run = _run_partitioned_semantic_refinement(
+        provider=provider,
+    ...<5 lines>...
+        relation_partition_size=relation_partition_size,
+    )
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_10.py", line 7118, in _run_partitioned_semantic_refinement
+    entity_run = _call_refinement_part(
+        provider=provider, client=client, model=model, system_prompt=system_prompt,
+    ...<3 lines>...
+        stage_name="Corpus ontology entity curation",
+    )
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_10.py", line 7086, in _call_refinement_part
+    valid_json, parsed_payload, raw_text, parse_error = call_model_json(
+                                                        ~~~~~~~~~~~~~~~^
+        provider=provider, client=client, model=model, system_prompt=system_prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        user_prompt=user_prompt, response_schema=response_schema,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        max_output_tokens=max_output_tokens, stage_name=stage_name,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_10.py", line 4698, in call_model_json
+    return call_anthropic_json(
+        client=client,
+    ...<5 lines>...
+        stage_name=stage_name,
+    )
+  File "/home/kevin/repos/praxis/python/ontology_corpus_induction_v1_10.py", line 4353, in call_anthropic_json
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Corpus ontology entity curation response incomplete: stop_reason=max_tokens, usage=Usage(cache_creation=CacheCreation(ephemeral_1h_input_tokens=0, ephemeral_5m_input_tokens=0), cache_creation_input_tokens=0, cache_read_input_tokens=0, inference_geo='global', input_tokens=29156, output_tokens=20000, output_tokens_details=None, server_tool_use=None, service_tier='standard', speed='standard')
+Command 'python' not found, did you mean:
+  command 'python3' from deb python3
+  command 'python' from deb python-is-python3
+Resume mode:           enabled
+---------------------------------------------
+Experiment name:       exp12_domain_adaptive_v_generic
+Output directory:      /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5
+Ontology version:      gold_standard_v1_0
+Extraction version:    ontology_corpus_induction_v1_10
+Provider:              anthropic
+Model:                 claude-sonnet-5
+Notes:                 
+Sample size:           50
+Sample seed:           42
+Batch size:            10
+Discovery mode:        batch
+Claims to use:         2
+Chunks to use:         2
+Discovery protocol:    v4.2_split_discovery
+Prompt condition:      domain_adaptive
+Entity prompt:         v4.2_entity_discovery
+Relation prompt:       v4.4_relation_discovery
+Curation prompt:       v3_corpus_curation
+---------------------------------------------
+
+Validated resume configuration: current settings match interrupted run.
+Using corpus selection from resumed run: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/corpus_selection.json
+Validated frozen corpus (50 patents, 5 batches).
+Selected patents: 50
+Patent batches:   5
+  batch_001: 10 patents
+  batch_002: 10 patents
+  batch_003: 10 patents
+  batch_004: 10 patents
+  batch_005: 10 patents
+
+Preserved existing corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/corpus_selection.json
+
+
+Resume: reusing completed discovery batch batch_001
+  entities: 58
+  triples:  299
+
+Resume: reusing completed discovery batch batch_002
+  entities: 62
+  triples:  318
+
+Resume: reusing completed discovery batch batch_003
+  entities: 47
+  triples:  211
+
+Resume: reusing completed discovery batch batch_004
+  entities: 49
+  triples:  269
+
+Resume: reusing completed discovery batch batch_005
+  entities: 58
+  triples:  351
+Discovery stage elapsed: 0.00 seconds
+
+
+Merge input summary
+-------------------
+  discovery ontologies:        5
+  total entities:            274
+  unique entities:           212
+  entities in 2+ batches:    33
+  entities in all batches:   4
+  entity duplicate rate:     0.226
+  total triples:             1448
+  unique triples:            1405
+  triples in 2+ batches:     40
+  triple duplicate rate:     0.030
+  unique relations:          20
+  summary file:              /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/analysis/discovery_stage_summary.json
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology entity curation
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [affects 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [caused_by 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [contributes_to 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [controls 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [has_measurement 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [has_parameter 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [has_unit 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [is_a 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [located_in 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [measured_by 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [mitigated_by 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [monitors 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [occurs_during 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [part_of 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [produces 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [removes 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [reports 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [results_in 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [triggers 1/1]
+Model provider: anthropic | model: claude-sonnet-5 | stage: Corpus ontology relationship curation [uses 1/1]
+  Partitioned semantic refinement elapsed: 616.92 seconds
+  Entity curation: 212 -> 187
+  Relationship partitions: 20
+  Relationship curation: 1405 -> 1278
+
+Completed curation ontology
+  discovery ontologies:  5
+  discovery entities:    274
+  discovery triples:     1448
+  consolidated entities: 212
+  consolidated triples:  1405
+  refinement entities:   212
+  refinement triples:    1405
+  semantic entities:     187
+  semantic triples:      1278
+  final entities:        187
+  final triples:         1278
+  entity evidence:       274
+  triple evidence:       1359
+  supporting patents:    50
+  valid JSON:            True
+  invalid endpoint triples removed: 0
+Curation stage elapsed: 617.02 seconds
+
+
+Merge effect summary
+--------------------
+  entities:      274 raw / 212 unique -> 187 final
+  retained exact: 187
+  likely curationd:  14
+  removed:        11
+  added by curation: 0
+  triples:       1448 raw / 1405 unique -> 1278 final
+  relations:     20 -> 19
+  summary file:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/analysis/curation_effect_summary.json
+
+exp12_domain_adaptive_v_generic complete
+-------------------------------------
+Run summary:          /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/run_summary.json
+Final ontology:       /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/final_ontology/ontology_output.json
+Final entities:       187
+Final triples:        1278
+Discovery runtime:    0.00s
+Curation runtime:     617.02s
+Pipeline runtime:     617.03s
+Semantic refinement:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/final_ontology/semantic_refinement_output.json
+Rehydration metadata: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/final_ontology/rehydration_metadata.json
+
+Next scoring command:
+python /home/kevin/repos/praxis/python/score_ontology_output_v3.py --gold-dir /home/kevin/gx10_share/praxis/gold_standard_v1_0 --llm-output /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/final_ontology/ontology_output.json --out-dir /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261028_202309_claude-sonnet-5/scoring --ontology-version gold_standard_v1_0 
