@@ -2843,3 +2843,23 @@ Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discove
     pass elapsed: 5.13 seconds
   Relationship pass 22/48: Metrology Tool
 Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 22
+    checkpoint: batch_005_relation_pass_022_raw_output.json
+    triples returned: 5
+    pass elapsed: 5.92 seconds
+  Relationship pass 23/48: Small Angle X-ray Scattering
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 23
+    checkpoint: batch_005_relation_pass_023_raw_output.json
+    triples returned: 6
+    pass elapsed: 9.59 seconds
+  Relationship pass 24/48: Optical Scatterometry
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 24
+    checkpoint: batch_005_relation_pass_024_raw_output.json
+    triples returned: 5
+    pass elapsed: 7.70 seconds
+  Relationship pass 25/48: X-ray Illumination Source
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 25
+    checkpoint: batch_005_relation_pass_025_raw_output.json
+    triples returned: 3
+    pass elapsed: 5.80 seconds
+  Relationship pass 26/48: Image-Based Measurement Model
+Model provider: anthropic | model: claude-sonnet-5 | stage: Relationship discovery for batch_005 pass 26
