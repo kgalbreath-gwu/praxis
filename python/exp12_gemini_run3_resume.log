@@ -1,0 +1,137 @@
+Resume mode:           enabled
+---------------------------------------------
+Experiment name:       exp12_domain_adaptive_v_generic
+Output directory:      /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261103_204915_gemini-3.1-pro-preview
+Ontology version:      gold_standard_v1_0
+Extraction version:    ontology_corpus_induction_v1_11
+Provider:              google
+Model:                 gemini-3.1-pro-preview
+Notes:                 
+Sample size:           50
+Sample seed:           42
+Batch size:            10
+Discovery mode:        batch
+Claims to use:         2
+Chunks to use:         2
+Discovery protocol:    v4.2_split_discovery
+Prompt condition:      domain_adaptive
+Entity prompt:         v4.2_entity_discovery
+Relation prompt:       v4.4_relation_discovery
+Curation prompt:       v3_corpus_curation
+---------------------------------------------
+
+Validated resume configuration: current settings match interrupted run.
+Using corpus selection from resumed run: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261103_204915_gemini-3.1-pro-preview/corpus_selection.json
+Validated frozen corpus (50 patents, 5 batches).
+Selected patents: 50
+Patent batches:   5
+  batch_001: 10 patents
+  batch_002: 10 patents
+  batch_003: 10 patents
+  batch_004: 10 patents
+  batch_005: 10 patents
+
+Preserved existing corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261103_204915_gemini-3.1-pro-preview/corpus_selection.json
+
+
+Resume: reusing completed discovery batch batch_001
+  entities: 10
+  triples:  20
+
+Resume: reusing completed discovery batch batch_002
+  entities: 14
+  triples:  12
+
+Resume: reusing completed discovery batch batch_003
+  entities: 15
+  triples:  17
+
+Resume: reusing completed discovery batch batch_004
+  entities: 10
+  triples:  18
+
+Resume: reusing completed discovery batch batch_005
+  entities: 5
+  triples:  2
+Discovery stage elapsed: 0.00 seconds
+
+
+Merge input summary
+-------------------
+  discovery ontologies:        5
+  total entities:            54
+  unique entities:           44
+  entities in 2+ batches:    9
+  entities in all batches:   0
+  entity duplicate rate:     0.185
+  total triples:             69
+  unique triples:            69
+  triples in 2+ batches:     0
+  triple duplicate rate:     0.000
+  unique relations:          14
+  summary file:              /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261103_204915_gemini-3.1-pro-preview/analysis/discovery_stage_summary.json
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology entity curation
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [affects 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [contributes_to 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [has_measurement 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [has_parameter 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [is_a 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [located_in 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [measured_by 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [monitors 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [occurs_during 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [produces 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [removes 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [reports 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [results_in 1/1]
+Model provider: google | model: gemini-3.1-pro-preview | stage: Corpus ontology relationship curation [uses 1/1]
+  Partitioned semantic refinement elapsed: 111.53 seconds
+  Entity curation: 44 -> 37
+  Relationship partitions: 14
+  Relationship curation: 69 -> 61
+
+Completed curation ontology
+  discovery ontologies:  5
+  discovery entities:    54
+  discovery triples:     69
+  consolidated entities: 44
+  consolidated triples:  69
+  refinement entities:   44
+  refinement triples:    69
+  semantic entities:     37
+  semantic triples:      61
+  final entities:        37
+  final triples:         61
+  entity evidence:       103
+  triple evidence:       85
+  supporting patents:    38
+  valid JSON:            True
+  invalid endpoint triples removed: 0
+Curation stage elapsed: 111.55 seconds
+
+
+Merge effect summary
+--------------------
+  entities:      54 raw / 44 unique -> 37 final
+  retained exact: 37
+  likely curationd:  5
+  removed:        2
+  added by curation: 0
+  triples:       69 raw / 69 unique -> 61 final
+  relations:     14 -> 13
+  summary file:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261103_204915_gemini-3.1-pro-preview/analysis/curation_effect_summary.json
+
+exp12_domain_adaptive_v_generic complete
+-------------------------------------
+Run summary:          /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261103_204915_gemini-3.1-pro-preview/run_summary.json
+Final ontology:       /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261103_204915_gemini-3.1-pro-preview/final_ontology/ontology_output.json
+Final entities:       37
+Final triples:        61
+Discovery runtime:    0.00s
+Curation runtime:     111.55s
+Pipeline runtime:     111.55s
+Semantic refinement:  /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261103_204915_gemini-3.1-pro-preview/final_ontology/semantic_refinement_output.json
+Rehydration metadata: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261103_204915_gemini-3.1-pro-preview/final_ontology/rehydration_metadata.json
+
+Next scoring command:
+python /home/kevin/repos/praxis/python/score_ontology_output_v3.py --gold-dir /home/kevin/repos/praxis/gold_standard/gold_standard_v1_0 --llm-output /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261103_204915_gemini-3.1-pro-preview/final_ontology/ontology_output.json --out-dir /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261103_204915_gemini-3.1-pro-preview/scoring --ontology-version gold_standard_v1_0 

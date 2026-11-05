@@ -1,0 +1,218 @@
+Resume mode:           disabled
+---------------------------------------------
+Experiment name:       exp12_domain_adaptive_v_generic
+Output directory:      /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261104_201150_gemini-3.1-pro-preview
+Ontology version:      gold_standard_v1_0
+Extraction version:    ontology_corpus_induction_v1_11
+Provider:              google
+Model:                 gemini-3.1-pro-preview
+Notes:                 Experiment 12 Gemini 3.1 Pro generic run 1 - pipeline v1.11.1
+Sample size:           50
+Sample seed:           42
+Batch size:            10
+Discovery mode:        batch
+Claims to use:         2
+Chunks to use:         2
+Discovery protocol:    v4.2_split_discovery
+Prompt condition:      generic
+Entity prompt:         v4.2-G_entity_discovery
+Relation prompt:       v4.4-G_relation_discovery
+Curation prompt:       v3-G_corpus_curation
+---------------------------------------------
+
+Using frozen patent selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/corpus_selection.json
+Validated frozen corpus (50 patents, 5 batches).
+Selected patents: 50
+Patent batches:   5
+  batch_001: 10 patents
+  batch_002: 10 patents
+  batch_003: 10 patents
+  batch_004: 10 patents
+  batch_005: 10 patents
+
+Wrote corpus selection: /home/kevin/gx10_share/praxis/data/experiments/exp12_domain_adaptive_v_generic/seed42/corpus_run_20261104_201150_gemini-3.1-pro-preview/corpus_selection.json
+
+
+Running two-stage discovery ontology induction for batch_001
+Model provider: google | model: gemini-3.1-pro-preview | stage: Entity discovery for batch_001
+  Entity discovery elapsed: 24.39 seconds
+  Relationship subject passes: 10
+  Relationship pass 1/10: Stochastic Defect
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_001 pass 1
+    checkpoint: batch_001_relation_pass_001_raw_output.json
+    triples returned: 0
+    pass elapsed: 14.57 seconds
+  Relationship pass 2/10: Chemical-Mechanical Polishing
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_001 pass 2
+    checkpoint: batch_001_relation_pass_002_raw_output.json
+    triples returned: 2
+    pass elapsed: 17.17 seconds
+  Relationship pass 3/10: Scanning Electron Microscope
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_001 pass 3
+    checkpoint: batch_001_relation_pass_003_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.74 seconds
+  Relationship pass 4/10: Colloidal Silica
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_001 pass 4
+    checkpoint: batch_001_relation_pass_004_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.39 seconds
+  Relationship pass 5/10: Atomic Layer Deposition
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_001 pass 5
+    checkpoint: batch_001_relation_pass_005_raw_output.json
+    triples returned: 1
+    pass elapsed: 21.09 seconds
+  Relationship pass 6/10: X-Ray Photoelectron Spectroscopy
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_001 pass 6
+    checkpoint: batch_001_relation_pass_006_raw_output.json
+    triples returned: 1
+    pass elapsed: 21.09 seconds
+  Relationship pass 7/10: Lithography Tool
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_001 pass 7
+    checkpoint: batch_001_relation_pass_007_raw_output.json
+    triples returned: 0
+    pass elapsed: 11.53 seconds
+  Relationship pass 8/10: Polishing Pad
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_001 pass 8
+    checkpoint: batch_001_relation_pass_008_raw_output.json
+    triples returned: 0
+    pass elapsed: 16.42 seconds
+  Relationship pass 9/10: Reference Substrate
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_001 pass 9
+    checkpoint: batch_001_relation_pass_009_raw_output.json
+    triples returned: 0
+    pass elapsed: 12.08 seconds
+  Relationship pass 10/10: In-Plane Distortion
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_001 pass 10
+    checkpoint: batch_001_relation_pass_010_raw_output.json
+    triples returned: 0
+    pass elapsed: 12.80 seconds
+  Relationship raw triples: 5
+  Relationship merged triples: 5
+  Relationship duplicates removed: 0
+  Batch model elapsed: 173.27 seconds
+  Relationship discovery elapsed: 148.89 seconds
+Completed batch_001
+  patents:         10
+  entities:        10
+  triples:         5
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_002
+Model provider: google | model: gemini-3.1-pro-preview | stage: Entity discovery for batch_002
+  Entity discovery elapsed: 20.47 seconds
+  Relationship subject passes: 19
+  Relationship pass 1/19: Out-of-Plane Distortion
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 1
+    checkpoint: batch_002_relation_pass_001_raw_output.json
+    triples returned: 0
+    pass elapsed: 15.78 seconds
+  Relationship pass 2/19: In-Plane Distortion
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 2
+    checkpoint: batch_002_relation_pass_002_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.75 seconds
+  Relationship pass 3/19: Wafer Bow
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 3
+    checkpoint: batch_002_relation_pass_003_raw_output.json
+    triples returned: 2
+    pass elapsed: 11.06 seconds
+  Relationship pass 4/19: Global Wafer Distortion
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 4
+    checkpoint: batch_002_relation_pass_004_raw_output.json
+    triples returned: 0
+    pass elapsed: 13.10 seconds
+  Relationship pass 5/19: Local Wafer Distortion
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 5
+    checkpoint: batch_002_relation_pass_005_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.36 seconds
+  Relationship pass 6/19: Defect Sample
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 6
+    checkpoint: batch_002_relation_pass_006_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.01 seconds
+  Relationship pass 7/19: Nuisance Event
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 7
+    checkpoint: batch_002_relation_pass_007_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.75 seconds
+  Relationship pass 8/19: Aerial Image
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 8
+    checkpoint: batch_002_relation_pass_008_raw_output.json
+    triples returned: 1
+    pass elapsed: 10.04 seconds
+  Relationship pass 9/19: Resist Image
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 9
+    checkpoint: batch_002_relation_pass_009_raw_output.json
+    triples returned: 2
+    pass elapsed: 5.53 seconds
+  Relationship pass 10/19: Time-Delay and Integration Sensor
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 10
+    checkpoint: batch_002_relation_pass_010_raw_output.json
+    triples returned: 0
+    pass elapsed: 15.87 seconds
+  Relationship pass 11/19: Defect Ablation
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 11
+    checkpoint: batch_002_relation_pass_011_raw_output.json
+    triples returned: 1
+    pass elapsed: 12.70 seconds
+  Relationship pass 12/19: Cap Rate
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 12
+    checkpoint: batch_002_relation_pass_012_raw_output.json
+    triples returned: 1
+    pass elapsed: 11.57 seconds
+  Relationship pass 13/19: Nuisance Rate
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 13
+    checkpoint: batch_002_relation_pass_013_raw_output.json
+    triples returned: 0
+    pass elapsed: 11.97 seconds
+  Relationship pass 14/19: Ceria Particles
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 14
+    checkpoint: batch_002_relation_pass_014_raw_output.json
+    triples returned: 2
+    pass elapsed: 4.92 seconds
+  Relationship pass 15/19: Post-CMP Residue
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 15
+    checkpoint: batch_002_relation_pass_015_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.85 seconds
+  Relationship pass 16/19: Low-k Dielectric Material
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 16
+    checkpoint: batch_002_relation_pass_016_raw_output.json
+    triples returned: 0
+    pass elapsed: 10.50 seconds
+  Relationship pass 17/19: Complexing Agent
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 17
+    checkpoint: batch_002_relation_pass_017_raw_output.json
+    triples returned: 0
+    pass elapsed: 13.86 seconds
+  Relationship pass 18/19: Alignment Position Deviation Error
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 18
+    checkpoint: batch_002_relation_pass_018_raw_output.json
+    triples returned: 0
+    pass elapsed: 3.56 seconds
+  Relationship pass 19/19: Physical Unclonable Function
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_002 pass 19
+    checkpoint: batch_002_relation_pass_019_raw_output.json
+    triples returned: 0
+    pass elapsed: 8.36 seconds
+  Relationship raw triples: 10
+  Relationship merged triples: 10
+  Relationship duplicates removed: 0
+  Batch model elapsed: 222.04 seconds
+  Relationship discovery elapsed: 201.57 seconds
+Completed batch_002
+  patents:         10
+  entities:        19
+  triples:         10
+  entity valid:    True
+  relation valid:  True
+
+Running two-stage discovery ontology induction for batch_003
+Model provider: google | model: gemini-3.1-pro-preview | stage: Entity discovery for batch_003
+  Entity discovery elapsed: 25.13 seconds
+  Relationship subject passes: 13
+  Relationship pass 1/13: Photolithography Mask
+Model provider: google | model: gemini-3.1-pro-preview | stage: Relationship discovery for batch_003 pass 1
